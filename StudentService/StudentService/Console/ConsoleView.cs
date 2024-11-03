@@ -100,59 +100,59 @@ class ConsoleView
 
     private void HandleStudentsMenuInput(string input)
     {
-        switch (input)
-        {
-            case "1":
-                ShowAllStudents();
-                break;
-            case "2":
-                AddStudent();
-                break;
-            case "3":
-                UpdateStudent();
-                break;
-            case "4":
-                RemoveStudent();
-                break;
-        }
+        //switch (input)
+        //{
+        //    case "1":
+        //        ShowAllStudents();
+        //        break;
+        //    case "2":
+        //        AddStudent();
+        //        break;
+        //    case "3":
+        //        UpdateStudent();
+        //        break;
+        //    case "4":
+        //        RemoveStudent();
+        //        break;
+        //}
     }
 
     private void HandleProfessorsMenuInput(string input)
     {
-        switch (input)
-        {
-            case "1":
-                ShowAllProfessors();
-                break;
-            case "2":
-                AddProfessor();
-                break;
-            case "3":
-                UpdateProfessor();
-                break;
-            case "4":
-                RemoveProfessor();
-                break;
-        }
+        //switch (input)
+        //{
+        //    case "1":
+        //        ShowAllProfessors();
+        //        break;
+        //    case "2":
+        //        AddProfessor();
+        //        break;
+        //    case "3":
+        //        UpdateProfessor();
+        //        break;
+        //    case "4":
+        //        RemoveProfessor();
+        //        break;
+        //}
     }
 
     private void HandleSubjectsMenuInput(string input)
     {
-        switch (input)
-        {
-            case "1":
-                ShowAllSubjects();
-                break;
-            case "2":
-                AddSubject();
-                break;
-            case "3":
-                UpdateSubject();
-                break;
-            case "4":
-                RemoveSubject();
-                break;
-        }
+        //switch (input)
+        //{
+        //    case "1":
+        //        ShowAllSubjects();
+        //        break;
+        //    case "2":
+        //        AddSubject();
+        //        break;
+        //    case "3":
+        //        UpdateSubject();
+        //        break;
+        //    case "4":
+        //        RemoveSubject();
+        //        break;
+        //}
     }
 
     private void PrintStudents(List<Student> students)

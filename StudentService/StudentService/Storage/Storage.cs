@@ -6,7 +6,7 @@ namespace StudentService.Storage;
 // Preuzeto iz materijala sa vezbi 
 public class Storage<T> where T : ISerializable, new()
 {
-    private readonly string _fileName = @"../../../Data/{0}";   //Pitati asistenta???
+    private readonly string _fileName = @"../../../Data/{0}";  
     private readonly Serializer<T> _serializer = new();
 
     public Storage(string fileName)
@@ -15,8 +15,6 @@ public class Storage<T> where T : ISerializable, new()
     }
     public List<T> Load()
     {
-        // ukoliko fajl ne postoji napravi novi fajl i
-        // zatvori stream za pisanje u fajl
         if (!File.Exists(_fileName))
         {
             FileStream fs = File.Create(_fileName);
