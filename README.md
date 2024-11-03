@@ -1,4 +1,4 @@
-# Predmetni projekat iz pretmeta OISISI
+# Predmetni projekat iz predmeta OISISI
 
 Članovi tima:
 * RA30-2022  Dejan Mihajlović
