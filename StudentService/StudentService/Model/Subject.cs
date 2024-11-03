@@ -22,6 +22,8 @@ class Subject : ISerializable
 
     public List<Student> studentsNotPassed{ get; set; }
 
+
+    public Subject() { }
     public Subject(int subjectID, string name, Semester semester, int collegeYear, Professor subjectProfessor, int numberOfESPB, List<Student> studentsWhichPassed, List<Student> studentsNotPassed)
     {
         this.subjectID = subjectID;

@@ -28,6 +28,8 @@ class Professor : ISerializable
 
     public List<Subject> subjects { get; set; }
 
+
+    public Professor() { }
     public Professor(int id, string surname, string name, string address, DateTime birthDate, string emailAddress, string phoneNumber, int idCardNumber, string degree, float yearsOfExperience, List<Subject> subjects)
     {
         this.id = id;

@@ -32,6 +32,10 @@ class Student : ISerializable
 
     public List<Subject> uncompletedSubjects { get; set; }
 
+    public Student()
+    {
+    }
+
     public Student(int id, string surname, string name, string address, DateTime birthDate, string emailAddress, string phoneNumber, string indexNumber, int yearOfStudy, FinancingStatus status, float averageGrade, List<int> completedSubjectsGrades, List<Subject> uncompletedSubjects)
     {
         this.id = id;
