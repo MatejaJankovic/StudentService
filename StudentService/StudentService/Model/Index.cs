@@ -5,6 +5,8 @@ namespace StudentService.Model;
 
 class Index : ISerializable
 {
+
+    public int id { get; set; }
     public string majorDesignation { get; set; }
 
     public int enrollmentNumber { get; set; }
@@ -12,8 +14,9 @@ class Index : ISerializable
     public int yearOfEnrollment { get; set; }    
 
     public Index() { }
-    public Index(string majorDesignation, int enrollmentNumber, int yearOfEnrollment)
+    public Index(int id, string majorDesignation, int enrollmentNumber, int yearOfEnrollment)
     {
+        this.id = id;
         this.majorDesignation = majorDesignation;
         this.enrollmentNumber = enrollmentNumber;   
         this.yearOfEnrollment = yearOfEnrollment;
@@ -21,15 +24,17 @@ class Index : ISerializable
 
     public void FromCSV(string[] values)
     {
-        majorDesignation = values[0];
-        enrollmentNumber = int.Parse(values[1]);
-        yearOfEnrollment = int.Parse(values[2]);
+        id = int.Parse(values[0]);
+        majorDesignation = values[1];
+        enrollmentNumber = int.Parse(values[2]);
+        yearOfEnrollment = int.Parse(values[3]);
     }
 
     public string[] ToCSV()
     {
         string[] csvValues =
         {
+            id.ToString(),
             majorDesignation,
             enrollmentNumber.ToString(),
             yearOfEnrollment.ToString()
@@ -40,6 +45,7 @@ class Index : ISerializable
     public override string ToString()
     {
         StringBuilder sb = new StringBuilder();
+        sb.Append("ID: " + id + ", ");
         sb.Append("MAJOR_DESIGNATION: " + majorDesignation + ", ");
         sb.Append("ENROLLMENT_NUMBER: " + enrollmentNumber + ", ");
         sb.Append("YEAR_OF_ENROLLMENT: " + yearOfEnrollment);

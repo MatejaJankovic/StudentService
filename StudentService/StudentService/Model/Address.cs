@@ -5,6 +5,7 @@ namespace StudentService.Model;
 
 class Address : ISerializable
 {
+    public int id { get; set; }
     public string street { get; set; }
 
     public int streetNumber { get; set; }

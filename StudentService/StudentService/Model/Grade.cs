@@ -6,6 +6,7 @@ namespace StudentService.Model;
 
 class Grade : ISerializable
 {
+    public int id { get; set; }
     public int student { get; set; }
 
     public int subject { get; set; }
