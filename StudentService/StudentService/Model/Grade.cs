@@ -1,0 +1,56 @@
+﻿using StudentService.Serialization;
+using System.Text;
+
+namespace StudentService.Model;
+
+
+class Grade : ISerializable
+{
+    public int student { get; set; }
+
+    public int subject { get; set; }
+
+    public int grade { get; set; }   
+    
+    public DateTime examDate { get; set; }
+
+    public Grade() { }
+    public Grade(int student, int subject, int grade, DateTime examDate)
+    {
+        this.student = student;
+        this.subject = subject;
+        this.grade = grade;
+        this.examDate = examDate;
+    }
+
+    public void FromCSV(string[] values)
+    {
+        student = int.Parse(values[0]);
+        subject = int.Parse(values[1]); 
+        grade = int.Parse(values[2]);   
+        examDate = DateTime.Parse(values[3]);
+    }
+
+    public string[] ToCSV()
+    {
+        string[] csvValues =
+        {
+            student.ToString(),
+            subject.ToString(), 
+            grade.ToString(),   
+            examDate.ToString()
+        };
+        return csvValues;
+    }
+
+    public override string ToString()
+    {
+        StringBuilder sb = new StringBuilder();
+        sb.Append("STUDENT: " + student + ", ");
+        sb.Append("SUBJECT: " + subject + ", ");
+        sb.Append("GRADE: " + grade + ", ");
+        sb.Append("EXAM_DATE: " + examDate);
+
+        return sb.ToString();
+    }
+}
