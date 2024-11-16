@@ -52,7 +52,21 @@ class Student : ISerializable
         this.completedSubjectsGrades = completedSubjectsGrades;
         this.uncompletedSubjects = uncompletedSubjects;
     }
-
+    public Student(string surname, string name, string address, DateTime birthDate, string emailAddress, string phoneNumber, string indexNumber, int yearOfStudy, FinancingStatus status, float averageGrade, List<int> completedSubjectsGrades, List<Subject> uncompletedSubjects)
+    {
+        this.surname = surname;
+        this.name = name;
+        this.address = address;
+        this.birthDate = birthDate;
+        this.emailAddress = emailAddress;
+        this.phoneNumber = phoneNumber;
+        this.indexNumber = indexNumber;
+        this.yearOfStudy = yearOfStudy;
+        this.status = status;
+        this.averageGrade = averageGrade;
+        this.completedSubjectsGrades = completedSubjectsGrades;
+        this.uncompletedSubjects = uncompletedSubjects;
+    }
     public void FromCSV(string[] values)
     {
         id = int.Parse(values[0]);
