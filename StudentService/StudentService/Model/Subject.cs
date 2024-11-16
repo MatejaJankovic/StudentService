@@ -35,6 +35,16 @@ class Subject : ISerializable
         this.studentsWhichPassed = studentsWhichPassed;
         this.studentsNotPassed = studentsNotPassed;
     }
+    public Subject(string name, Semester semester, int collegeYear, Professor subjectProfessor, int numberOfESPB, List<Student> studentsWhichPassed, List<Student> studentsNotPassed)
+    {
+        this.name = name;
+        this.semester = semester;
+        this.collegeYear = collegeYear;
+        this.subjectProfessor = subjectProfessor;
+        this.numberOfESPB = numberOfESPB;
+        this.studentsWhichPassed = studentsWhichPassed;
+        this.studentsNotPassed = studentsNotPassed;
+    }
 
     public void FromCSV(string[] values)
     {

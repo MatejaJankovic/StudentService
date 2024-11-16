@@ -44,7 +44,19 @@ class Professor : ISerializable
         this.yearsOfExperience = yearsOfExperience;
         this.subjects = subjects;
     }
-
+    public Professor(string surname, string name, string address, DateTime birthDate, string emailAddress, string phoneNumber, int idCardNumber, string degree, float yearsOfExperience, List<Subject> subjects)
+    {
+        this.surname = surname;
+        this.name = name;
+        this.address = address;
+        this.birthDate = birthDate;
+        this.emailAddress = emailAddress;
+        this.phoneNumber = phoneNumber;
+        this.idCardNumber = idCardNumber;
+        this.degree = degree;
+        this.yearsOfExperience = yearsOfExperience;
+        this.subjects = subjects;
+    }
     public void FromCSV(string[] values)
     {
         id = int.Parse(values[0]);
