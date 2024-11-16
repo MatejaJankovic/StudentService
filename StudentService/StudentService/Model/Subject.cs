@@ -14,7 +14,7 @@ class Subject : ISerializable
 
     public int collegeYear { get; set; }
 
-    public Professor subjectProfessor { get; set; }
+    public int subjectProfessor { get; set; }
 
     public int numberOfESPB { get; set; }
 
@@ -24,7 +24,7 @@ class Subject : ISerializable
 
 
     public Subject() { }
-    public Subject(int subjectID, string name, Semester semester, int collegeYear, Professor subjectProfessor, int numberOfESPB, List<Student> studentsWhichPassed, List<Student> studentsNotPassed)
+    public Subject(int subjectID, string name, Semester semester, int collegeYear, int subjectProfessor, int numberOfESPB, List<Student> studentsWhichPassed, List<Student> studentsNotPassed)
     {
         this.subjectID = subjectID;
         this.name = name;
@@ -35,7 +35,7 @@ class Subject : ISerializable
         this.studentsWhichPassed = studentsWhichPassed;
         this.studentsNotPassed = studentsNotPassed;
     }
-    public Subject(string name, Semester semester, int collegeYear, Professor subjectProfessor, int numberOfESPB, List<Student> studentsWhichPassed, List<Student> studentsNotPassed)
+    public Subject(string name, Semester semester, int collegeYear, int subjectProfessor, int numberOfESPB, List<Student> studentsWhichPassed, List<Student> studentsNotPassed)
     {
         this.name = name;
         this.semester = semester;

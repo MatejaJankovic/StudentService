@@ -39,9 +39,6 @@ class ConsoleView
                 case "3":
                     HandleSubjectsMenuInput(userInputSubMenu);
                     break;
-                //case "4":
-                //    HandleMenuInput(userInputSubMenu);
-                //    break;
             }
         }
     }
@@ -189,9 +186,7 @@ class ConsoleView
         System.Console.WriteLine("Enter student address: ");
         string address = System.Console.ReadLine() ?? string.Empty;
         System.Console.WriteLine("Enter student birthdate: ");
-        string birthdate = System.Console.ReadLine() ?? string.Empty;
-        DateTime birthdatezapravo = DateTime.Parse(birthdate);
-        //sigurni ulaz
+        DateTime birthdatezapravo = ConsoleViewUtils.SafeInputDate();
         System.Console.WriteLine("Enter student email: ");
         string email = System.Console.ReadLine() ?? string.Empty;
         System.Console.WriteLine("Enter student phone number: ");
@@ -343,16 +338,14 @@ class ConsoleView
         Semester semestar = ConsoleViewUtils.SafeInputSemester();
         System.Console.WriteLine("Enter subject's year: ");
         int godina = ConsoleViewUtils.SafeInputYearOfStudy();
-        System.Console.WriteLine("Enter subject's professor ID card number: ");
-        string address = System.Console.ReadLine() ?? string.Empty;
-        Professor p = new Professor();
+        //System.Console.WriteLine("Enter subject's professor id: ");
         System.Console.WriteLine("Enter subject's number of ESPB: ");
         int bodovi = ConsoleViewUtils.SafeInputInt();
         
         List<Student> passed = [];
         List<Student> notpassed = [];
 
-        return new Subject(name, semestar, godina, p, bodovi, passed, notpassed);
+        return new Subject(name, semestar, godina, 0, bodovi, passed, notpassed);
     }
     private void UpdateSubject()
     {

@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
@@ -26,7 +27,7 @@ static class ConsoleViewUtils
 
     public static int SafeInputYearOfStudy()
     {
-        int input = 0;
+        int input;
 
         string rawInput = System.Console.ReadLine() ?? string.Empty;
 
@@ -39,10 +40,30 @@ static class ConsoleViewUtils
 
         return input;
     }
+    public static DateTime SafeInputDate()
+    {
+        DateTime input;
+        string[] formats = { "d.M.yyyy.", "dd.MM.yyyy." };
 
+        //Iz zvanicne C# dokumentacije
+        string rawInput = System.Console.ReadLine() ?? string.Empty;
+        while (!DateTime.TryParseExact(
+                rawInput,
+                formats,
+                CultureInfo.InvariantCulture,
+                DateTimeStyles.None,
+                out input))
+        {
+            System.Console.WriteLine("Not a valid date, try again (dd.MM.yyyy.): ");
+
+            rawInput = System.Console.ReadLine() ?? string.Empty;
+        }
+
+        return input;
+    }
     public static Semester SafeInputSemester()
     {
-        Semester semestar = 0;
+        Semester semestar;
 
         string rawInput = System.Console.ReadLine() ?? string.Empty;
 
