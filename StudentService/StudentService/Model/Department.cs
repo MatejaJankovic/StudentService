@@ -11,13 +11,19 @@ class Department : ISerializable
 
     public string headOfTheDepartment { get; set; }    
 
-    public List<Professor> professors { get; set; }
+    public List<int> professors { get; set; }
 
     public Department() { }
 
-    public Department(int departmentID, string departmentName, string headOfTheDepartment, List<Professor> professors)
+    public Department(int departmentID, string departmentName, string headOfTheDepartment, List<int> professors)
     {
         this.departmentID = departmentID;
+        this.departmentName = departmentName;
+        this.headOfTheDepartment = headOfTheDepartment;
+        this.professors = professors;
+    }
+    public Department(string departmentName, string headOfTheDepartment, List<int> professors)
+    {
         this.departmentName = departmentName;
         this.headOfTheDepartment = headOfTheDepartment;
         this.professors = professors;
@@ -47,11 +53,11 @@ class Department : ISerializable
         sb.Append("DEPARTMENT_ID: " + departmentID + ", ");
         sb.Append("DEPARTMENT_NAME: " + departmentName + ", ");
         sb.Append("HEAD_OF_THE_DEPARTMENT: " + headOfTheDepartment);
-        sb.Append("PROFESSORS: ");
-        foreach (Professor p in professors)
+        /*sb.Append("PROFESSORS: ");
+        foreach (int p in professors)
         {
             sb.Append($"{p.idCardNumber} {p.name} {p.surname}, ");
-        }
+        }*/
         return sb.ToString();
     }
 }

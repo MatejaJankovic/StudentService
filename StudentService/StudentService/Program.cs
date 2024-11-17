@@ -11,8 +11,12 @@ class Program
         StudentDAO students = new StudentDAO();
         ProfessorDAO professors = new ProfessorDAO();
         SubjectDAO subjects = new SubjectDAO();
+        DepartmentDAO departments = new DepartmentDAO();
+        IndexDAO indexes = new IndexDAO();
+        AddressDAO addresses = new AddressDAO();
+        GradeDAO grades = new GradeDAO();
 
-        ConsoleView view = new ConsoleView(students, professors, subjects);
+        ConsoleView view = new ConsoleView(students, professors, subjects, departments, indexes, addresses, grades);
         view.RunMenu();
     }
 }
