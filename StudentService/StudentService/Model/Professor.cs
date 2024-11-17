@@ -1,4 +1,5 @@
-﻿using StudentService.Serialization;
+﻿using StudentService.DAO;
+using StudentService.Serialization;
 using System.Text;
 
 namespace StudentService.Model;
@@ -24,13 +25,13 @@ class Professor : ISerializable
     //Zvanje???
     public string degree { get; set; }
 
-    public float yearsOfExperience { get; set; }
+    public int yearsOfExperience { get; set; }
 
-    public List<Subject> subjects { get; set; }
+    public List<int> subjects { get; set; }
 
 
     public Professor() { }
-    public Professor(int id, string surname, string name, string address, DateTime birthDate, string emailAddress, string phoneNumber, int idCardNumber, string degree, float yearsOfExperience, List<Subject> subjects)
+    public Professor(int id, string surname, string name, string address, DateTime birthDate, string emailAddress, string phoneNumber, int idCardNumber, string degree, int yearsOfExperience, List<int> subjects)
     {
         this.id = id;
         this.surname = surname;
@@ -44,7 +45,7 @@ class Professor : ISerializable
         this.yearsOfExperience = yearsOfExperience;
         this.subjects = subjects;
     }
-    public Professor(string surname, string name, string address, DateTime birthDate, string emailAddress, string phoneNumber, int idCardNumber, string degree, float yearsOfExperience, List<Subject> subjects)
+    public Professor(string surname, string name, string address, DateTime birthDate, string emailAddress, string phoneNumber, int idCardNumber, string degree, int yearsOfExperience, List<int> subjects)
     {
         this.surname = surname;
         this.name = name;
@@ -68,8 +69,18 @@ class Professor : ISerializable
         phoneNumber = values[6];
         idCardNumber = int.Parse(values[7]);
         degree = values[8];
-        yearsOfExperience = float.Parse(values[9]);
-        //subjects = values[10];
+        yearsOfExperience = int.Parse(values[9]);
+        if (!string.IsNullOrWhiteSpace(values[10]))
+        {
+            subjects = values[10]
+                .Split(',', StringSplitOptions.RemoveEmptyEntries)
+                .Select(int.Parse)
+                .ToList();
+        }
+        else
+        {
+            subjects = new List<int>(); // Initialize as an empty list if they teach no subjects
+        }
     }
 
     public string[] ToCSV()
@@ -86,7 +97,7 @@ class Professor : ISerializable
             idCardNumber.ToString(),
             degree,
             yearsOfExperience.ToString(),
-            //subjects.ToString(),
+            string.Join(",", subjects)
  
         };
         return csvValues;
@@ -94,22 +105,30 @@ class Professor : ISerializable
 
     public override string ToString()
     {
+        
+
         StringBuilder sb = new StringBuilder();
-        sb.Append("ID: " + id + ", ");
-        sb.Append("SURNAME: " + surname + ", ");
-        sb.Append("NAME: " + name + ", ");
-        sb.Append("ADDRESS: " + address + ", ");
-        sb.Append("BIRTH_DATE: " + birthDate + ", ");
-        sb.Append("EMAIL_ADDRESS: " + emailAddress + ", ");
-        sb.Append("PHONE_NUMBER: " + phoneNumber + ", ");
-        sb.Append("ID_CARD_NUMBER: " + idCardNumber + ", ");
-        sb.Append("DEGREE: " + degree + ", ");
-        sb.Append("YEARS_OF_EXPERIENCE: " + yearsOfExperience + ", ");
-        sb.Append("SUBJECTS: ");
-        foreach (Subject s in subjects)
-        {
-            sb.Append($"{s.name}, ");
-        }
+        sb.Append("ID: " + id + " ");
+        sb.Append(Environment.NewLine);
+        sb.Append("SURNAME: " + surname + " ");
+        sb.Append(Environment.NewLine);
+        sb.Append("NAME: " + name + " ");
+        sb.Append(Environment.NewLine);
+        sb.Append("ADDRESS: " + address + " ");
+        sb.Append(Environment.NewLine);
+        sb.Append("BIRTH_DATE: " + birthDate + " ");
+        sb.Append(Environment.NewLine);
+        sb.Append("EMAIL_ADDRESS: " + emailAddress + " ");
+        sb.Append(Environment.NewLine);
+        sb.Append("PHONE_NUMBER: " + phoneNumber + " ");
+        sb.Append(Environment.NewLine);
+        sb.Append("ID_CARD_NUMBER: " + idCardNumber + " ");
+        sb.Append(Environment.NewLine);
+        sb.Append("DEGREE: " + degree + " ");
+        sb.Append(Environment.NewLine);
+        sb.Append("YEARS_OF_EXPERIENCE: " + yearsOfExperience + " ");
+        //sb.Append("SUBJECTS: ");
+        
         return sb.ToString();
     }
 }

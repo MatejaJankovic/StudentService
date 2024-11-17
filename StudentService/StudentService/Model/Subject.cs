@@ -52,7 +52,7 @@ class Subject : ISerializable
         name = values[1];
         Enum.TryParse(values[2], out Semester semester);
         collegeYear = int.Parse(values[3]);
-        //subjectProfessor.FromCSV(values[4]);
+        subjectProfessor = int.Parse(values[4]);
         numberOfESPB = int.Parse(values[5]);
         //studentsWhichPassed.FromCSV(values[6]);
         //studentsNotPassed.FromCSV(values[7]);
@@ -66,7 +66,7 @@ class Subject : ISerializable
             name,
             semester.ToString(),
             collegeYear.ToString(),
-            //subjectProfessor.ToString(),
+            subjectProfessor.ToString(),
             numberOfESPB.ToString(),
             //studentsWhichPassed.ToString(),
             //studentsNotPassed.ToString()

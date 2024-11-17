@@ -57,7 +57,7 @@ class SubjectDAO
         return subject;
     }
 
-    private Subject? GetSubjectById(int id)
+    public Subject? GetSubjectById(int id)
     {
         return _subjects.Find(v => v.subjectID == id);
     }

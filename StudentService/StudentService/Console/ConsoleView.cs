@@ -85,6 +85,7 @@ class ConsoleView
         System.Console.WriteLine("2: Add professor");
         System.Console.WriteLine("3: Update professor");
         System.Console.WriteLine("4: Remove professor");
+        System.Console.WriteLine("5: Detailed professor");
         System.Console.WriteLine("0: Close");
     }
 
@@ -95,6 +96,7 @@ class ConsoleView
         System.Console.WriteLine("2: Add subject");
         System.Console.WriteLine("3: Update subject");
         System.Console.WriteLine("4: Remove subject");
+        System.Console.WriteLine("5: Assign professor");
         System.Console.WriteLine("0: Close");
     }
 
@@ -133,6 +135,9 @@ class ConsoleView
             case "4":
                 RemoveProfessor();
                 break;
+            case "5":
+                DetailedProfessor();
+                break;
         }
     }
 
@@ -152,6 +157,9 @@ class ConsoleView
             case "4":
                 RemoveSubject();
                 break;
+            case "5":
+                AssignProfessor();
+                break;
         }
     }
     //****************************** Studenti ******************************
@@ -163,7 +171,7 @@ class ConsoleView
     private void PrintStudents(List<Student> students)
     {
         System.Console.WriteLine("Students: ");
-        string header = $"ID {"",6} | Surname {"",15} | Name {"",10} | IndexNumber {"",8} |";
+        string header = $"ID {"",6} | Surname {"",15} | Name {"",10} | IndexNumber {"",8} | Status {"",3} |";
         System.Console.WriteLine(header);
         foreach (Student s in students)
         {
@@ -252,21 +260,20 @@ class ConsoleView
         System.Console.WriteLine("Enter professor address: ");
         string address = System.Console.ReadLine() ?? string.Empty;
         System.Console.WriteLine("Enter professor birthdate: ");
-        string birthdate = System.Console.ReadLine() ?? string.Empty;
-        DateTime birthdatezapravo = DateTime.Parse(birthdate);
+        DateTime birthdatezapravo = ConsoleViewUtils.SafeInputDate();
         System.Console.WriteLine("Enter professor email: ");
         string email = System.Console.ReadLine() ?? string.Empty;
         System.Console.WriteLine("Enter professor phone number: ");
         string phone = System.Console.ReadLine() ?? string.Empty;
         System.Console.WriteLine("Enter professor id card number: ");
         int idc = ConsoleViewUtils.SafeInputInt();
-        //System.Console.WriteLine("Enter professor's years of experience: ");
-        //int idc = ConsoleViewUtils.SafeInputInt();
+        System.Console.WriteLine("Enter professor's years of experience: ");
+        int godisk = ConsoleViewUtils.SafeInputInt();
         System.Console.WriteLine("Enter professor's degree: ");
         string deg = System.Console.ReadLine() ?? string.Empty;
-        List<Subject> subs = [];
+        List<int> subs = [];
 
-        return new Professor(surname, name, address, birthdatezapravo, email, phone, idc, deg, 0, subs);
+        return new Professor(surname, name, address, birthdatezapravo, email, phone, idc, deg, godisk, subs);
     }
     private void PrintProfessors(List<Professor> professors)
     {
@@ -278,6 +285,40 @@ class ConsoleView
         {
             System.Console.WriteLine(p.id + " | " + p.surname + " | " + p.name + " | " + p.idCardNumber + " |");
         }
+    }
+    private void DetailedProfessor() {
+        List<Professor> professors = _professorDAO.GetAllProfessors();
+        if (professors == null || professors.Count == 0)
+        {
+            System.Console.WriteLine("No professors exist in the system.");
+            return;
+        }
+
+        System.Console.WriteLine("Enter professor ID: ");
+        int newProfessorID = ConsoleViewUtils.SafeInputInt();
+
+        //stack overflow
+        bool professorExists = professors.Any(p => p.id == newProfessorID);
+        if (!professorExists)
+        {
+            System.Console.WriteLine("No professors with the given ID exist.");
+            return;
+        }
+        Professor professor = _professorDAO.GetProfessorById(newProfessorID);
+        System.Console.WriteLine(professor.ToString());
+
+        //Lijep ispis predmeta
+        System.Console.WriteLine("SUBJECTS: ");
+        StringBuilder sb = new StringBuilder();
+        List<Subject> allsubjects = _subjectDAO.GetAllSubjects();
+        var subjectsTaught = allsubjects.Where(subject => professor.subjects.Contains(subject.subjectID)).ToList();
+        foreach (var s in subjectsTaught)
+        {
+            sb.Append($"  ID: {s.subjectID} Name: {s.name} ESPB: {s.numberOfESPB}");
+            sb.Append(Environment.NewLine);
+        }
+        string predmeti = sb.ToString();
+        System.Console.WriteLine(predmeti);
     }
     private void UpdateProfessor()
     {
@@ -316,11 +357,11 @@ class ConsoleView
     {
         // pitati profesora da li ispisujemo sve ili samo par parametara
         System.Console.WriteLine("Subjects: ");
-        string header = $"ID {"",6} | Name {"",15} | NumberOfESPB {"",2} |";
+        string header = $"ID {"",6} | Name {"",15} | NumberOfESPB {"",2} | ProfessorID |";
         System.Console.WriteLine(header);
         foreach (Subject s in subjects)
         {
-            System.Console.WriteLine(s.subjectID + " | " + s.name + " | " + s.numberOfESPB + " |");
+            System.Console.WriteLine(s.subjectID + " | " + s.name + " | " + s.numberOfESPB + " | " + s.subjectProfessor + " |");
         }
     }
     private void AddSubject()
@@ -338,14 +379,13 @@ class ConsoleView
         Semester semestar = ConsoleViewUtils.SafeInputSemester();
         System.Console.WriteLine("Enter subject's year: ");
         int godina = ConsoleViewUtils.SafeInputYearOfStudy();
-        //System.Console.WriteLine("Enter subject's professor id: ");
         System.Console.WriteLine("Enter subject's number of ESPB: ");
         int bodovi = ConsoleViewUtils.SafeInputInt();
         
         List<Student> passed = [];
         List<Student> notpassed = [];
 
-        return new Subject(name, semestar, godina, 0, bodovi, passed, notpassed);
+        return new Subject(name, semestar, godina, -1, bodovi, passed, notpassed);
     }
     private void UpdateSubject()
     {
@@ -362,17 +402,62 @@ class ConsoleView
 
         System.Console.WriteLine("Subject updated");
     }
+
+    private void AssignProfessor() {
+        System.Console.WriteLine("Enter subject ID: ");
+        int subjectId = ConsoleViewUtils.SafeInputInt();
+
+        Subject? subject = _subjectDAO.GetSubjectById(subjectId);
+        if (subject == null)
+        {
+            System.Console.WriteLine("Subject not found");
+            return;
+        }
+
+        List<Professor> professors = _professorDAO.GetAllProfessors();
+        if (professors == null || professors.Count == 0)
+        {
+            System.Console.WriteLine("No professors exist in the system.");
+            return;
+        }
+
+        System.Console.WriteLine("Enter new professor ID: ");
+        int newProfessorID = ConsoleViewUtils.SafeInputInt();
+
+        //stack overflow
+        bool professorExists = professors.Any(p => p.id == newProfessorID);
+        if (!professorExists)
+        {
+            System.Console.WriteLine("No professors with the given ID exist.");
+            return;
+        }
+
+        subject.subjectProfessor = newProfessorID;
+
+        Subject? updatedSubject = _subjectDAO.UpdateSubject(subject);
+        if (updatedSubject == null)
+        {
+            System.Console.WriteLine("Failed to update subject");
+            return;
+        }
+
+        Professor professor = _professorDAO.GetProfessorById(newProfessorID);
+        professor.subjects.Add(subjectId);
+        _professorDAO.UpdateProfessor(professor);
+
+        System.Console.WriteLine("Subject professorID updated successfully");
+    }
     private void RemoveSubject()
     {
-        System.Console.WriteLine("Enter student id: ");
+        System.Console.WriteLine("Enter subject id: ");
         int id = ConsoleViewUtils.SafeInputInt();
         Subject? removedSubject = _subjectDAO.RemoveSubject(id);
         if (removedSubject is null)
         {
-            System.Console.WriteLine("Student not found");
+            System.Console.WriteLine("Subject not found");
             return;
         }
 
-        System.Console.WriteLine("Student removed");
+        System.Console.WriteLine("Subject removed");
     }
 }

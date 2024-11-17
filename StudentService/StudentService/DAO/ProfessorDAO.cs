@@ -60,7 +60,7 @@ class ProfessorDAO
         return professor;
     }
 
-    private Professor? GetProfessorById(int id)
+    public Professor? GetProfessorById(int id)
     {
         return _professors.Find(v => v.id == id);
     }
