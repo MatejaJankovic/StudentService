@@ -277,7 +277,6 @@ class ConsoleView
     }
     private void PrintProfessors(List<Professor> professors)
     {
-        // pitati profesora da li ispisujemo sve ili samo par parametara
         System.Console.WriteLine("Professors: ");
         string header = $"ID {"",6} | Surname {"",15} | Name {"",10} | IDCardNumber {"",8} |";
         System.Console.WriteLine(header);

@@ -1,4 +1,5 @@
 ﻿using StudentService.Serialization;
+using System.Globalization;
 using System.Text;
 
 namespace StudentService.Model;
@@ -73,7 +74,7 @@ class Student : ISerializable
         surname = values[1];
         name = values[2];
         address = values[3];
-        birthDate = DateTime.Parse(values[4]);
+        birthDate = DateTime.ParseExact(values[4], "d/M/yyyy", CultureInfo.InvariantCulture);
         emailAddress = values[5];
         phoneNumber = values[6];
         indexNumber = values[7];
