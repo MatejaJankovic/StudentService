@@ -5,8 +5,78 @@
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:local="clr-namespace:WPFApp"
         mc:Ignorable="d"
-        Title="MainWindow" Height="450" Width="800">
-    <Grid>
+        Title="Studentska služba" Width="1024" Height="768"
+        WindowStartupLocation="CenterScreen" Loaded="Window_Loaded">
+    <DockPanel>
+        <!-- Menu Bar -->
+        <Menu DockPanel.Dock="Top">
+            <MenuItem Header="_File">
+                <MenuItem Header="_New" Click="New_Click" />
+                <MenuItem Header="_Save" Click="Save_Click" />
+                <MenuItem Header="_Open">
+                    <MenuItem Header="_Studenti" Click="OpenStudents_Click" />
+                    <MenuItem Header="_Profesori" Click="OpenProfessors_Click" />
+                    <MenuItem Header="_Predmeti" Click="OpenCourses_Click" />
+                    <MenuItem Header="_Katedre" Click="OpenDepartments_Click" />
+                </MenuItem>
+                <Separator />
+                <MenuItem Header="_Close" Click="Close_Click" />
+            </MenuItem>
+            <MenuItem Header="_Edit">
+                <MenuItem Header="_Edit Entity" Click="Edit_Click" />
+                <MenuItem Header="_Delete Entity" Click="Delete_Click" />
+            </MenuItem>
+            <MenuItem Header="_Help">
+                <MenuItem Header="_About" Click="About_Click" />
+            </MenuItem>
+        </Menu>
 
-    </Grid>
+        <!-- Toolbar -->
+        <ToolBarTray DockPanel.Dock="Top">
+            <ToolBar >
+                <Button Content="New" ToolTip="Dodaj novi entitet" Width="50" Click="New_Click" />
+                <Button Content="Edit" ToolTip="Izmeni označeni entitet" Width="50" Click="Edit_Click" />
+                <Button Content="Delete" ToolTip="Obriši označeni entitet" Width="50" Click="Delete_Click" />
+                <Separator />
+                <TextBox x:Name="SearchBox" Width="200" ToolTip="Unesite kriterijum pretrage" />
+                <Button Content="Search" ToolTip="Pretraga" Width="60" Click="Search_Click" />
+            </ToolBar>
+        </ToolBarTray>
+
+
+        <!-- Status Bar -->
+        <StatusBar DockPanel.Dock="Bottom">
+            <TextBlock Text="Studentska služba" />
+            <Separator />
+            <TextBlock x:Name="DateTextBlock" />
+            <Separator />
+            <TextBlock x:Name="TimeTextBlock" />
+            <Separator />
+            <TextBlock x:Name="SelectedTabTextBlock" />
+        </StatusBar>
+
+
+        <!-- Tab Control -->
+        <TabControl x:Name="MainTabControl" SelectionChanged="TabControl_SelectionChanged" Margin="10" DockPanel.Dock="Top">
+            <!-- Tab za Studente -->
+            <TabItem Header="Studenti">
+                
+            </TabItem>
+
+            <!-- Tab za Profesore -->
+            <TabItem Header="Profesori">
+                
+            </TabItem>
+
+            <!-- Tab za Predmete -->
+            <TabItem Header="Predmeti">
+                
+            </TabItem>
+
+            <!-- Tab za Katedre -->
+            <TabItem Header="Katedre">
+                
+            </TabItem>
+        </TabControl>
+    </DockPanel>
 </Window>

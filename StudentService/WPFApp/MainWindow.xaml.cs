@@ -18,7 +18,8 @@ namespace WPFApp
     {
         public MainWindow()
         {
-            InitializeComponent();
         }
+
+        
     }
 }
