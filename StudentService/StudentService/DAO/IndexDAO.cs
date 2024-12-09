@@ -59,7 +59,7 @@ class IndexDAO
         return _indexes.Find(v => v.id == id);
     }
 
-    public List<Index> GetAllIndexs()
+    public List<Index> GetAllIndexes()
     {
         return _indexes;
     }

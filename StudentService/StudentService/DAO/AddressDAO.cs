@@ -59,7 +59,7 @@ class AddressDAO
         return _addresses.Find(v => v.id == id);
     }
 
-    public List<Address> GetAllAddresss()
+    public List<Address> GetAllAddresses()
     {
         return _addresses;
     }

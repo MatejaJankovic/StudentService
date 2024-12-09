@@ -20,8 +20,13 @@ class Index : ISerializable
         this.majorDesignation = majorDesignation;
         this.enrollmentNumber = enrollmentNumber;   
         this.yearOfEnrollment = yearOfEnrollment;
-    }  
-
+    }
+    public Index(string majorDesignation, int enrollmentNumber, int yearOfEnrollment)
+    {
+        this.majorDesignation = majorDesignation;
+        this.enrollmentNumber = enrollmentNumber;
+        this.yearOfEnrollment = yearOfEnrollment;
+    }
     public void FromCSV(string[] values)
     {
         id = int.Parse(values[0]);

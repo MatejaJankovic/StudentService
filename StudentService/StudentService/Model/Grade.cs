@@ -16,6 +16,14 @@ class Grade : ISerializable
     public DateTime examDate { get; set; }
 
     public Grade() { }
+    public Grade(int id, int student, int subject, int grade, DateTime examDate)
+    {
+        this.id = id;
+        this.student = student;
+        this.subject = subject;
+        this.grade = grade;
+        this.examDate = examDate;
+    }
     public Grade(int student, int subject, int grade, DateTime examDate)
     {
         this.student = student;
@@ -26,19 +34,21 @@ class Grade : ISerializable
 
     public void FromCSV(string[] values)
     {
-        student = int.Parse(values[0]);
-        subject = int.Parse(values[1]); 
-        grade = int.Parse(values[2]);   
-        examDate = DateTime.Parse(values[3]);
+        id = int.Parse(values[0]);
+        student = int.Parse(values[1]);
+        subject = int.Parse(values[2]); 
+        grade = int.Parse(values[3]);   
+        examDate = DateTime.Parse(values[4]);
     }
 
     public string[] ToCSV()
     {
         string[] csvValues =
         {
+            id.ToString(),
             student.ToString(),
-            subject.ToString(), 
-            grade.ToString(),   
+            subject.ToString(),
+            grade.ToString(),
             examDate.ToString()
         };
         return csvValues;
