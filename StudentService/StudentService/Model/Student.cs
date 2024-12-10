@@ -1,6 +1,7 @@
 ﻿using StudentService.Serialization;
 using System.Globalization;
 using System.Text;
+using StudentService.Console;
 
 namespace StudentService.Model;
 
@@ -15,7 +16,7 @@ class Student : ISerializable
 
     public string address { get; set; }  
 
-    public DateTime birthDate { get; set; }
+    public DateOnly birthDate { get; set; }
 
     public string emailAddress { get; set; }
 
@@ -37,7 +38,7 @@ class Student : ISerializable
     {
     }
 
-    public Student(int id, string surname, string name, string address, DateTime birthDate, string emailAddress, string phoneNumber, string indexNumber, int yearOfStudy, FinancingStatus status, float averageGrade, List<int> completedSubjectsGrades, List<Subject> uncompletedSubjects)
+    public Student(int id, string surname, string name, string address, DateOnly birthDate, string emailAddress, string phoneNumber, string indexNumber, int yearOfStudy, FinancingStatus status, float averageGrade, List<int> completedSubjectsGrades, List<Subject> uncompletedSubjects)
     {
         this.id = id;
         this.surname = surname;
@@ -53,7 +54,7 @@ class Student : ISerializable
         this.completedSubjectsGrades = completedSubjectsGrades;
         this.uncompletedSubjects = uncompletedSubjects;
     }
-    public Student(string surname, string name, string address, DateTime birthDate, string emailAddress, string phoneNumber, string indexNumber, int yearOfStudy, FinancingStatus status, float averageGrade, List<int> completedSubjectsGrades, List<Subject> uncompletedSubjects)
+    public Student(string surname, string name, string address, DateOnly birthDate, string emailAddress, string phoneNumber, string indexNumber, int yearOfStudy, FinancingStatus status, float averageGrade, List<int> completedSubjectsGrades, List<Subject> uncompletedSubjects)
     {
         this.surname = surname;
         this.name = name;
@@ -74,7 +75,8 @@ class Student : ISerializable
         surname = values[1];
         name = values[2];
         address = values[3];
-        birthDate = DateTime.ParseExact(values[4], "d/M/yyyy", CultureInfo.InvariantCulture);
+        //birthDate = DateTime.ParseExact(values[4], "d/M/yyyy", CultureInfo.InvariantCulture);
+        birthDate = ConsoleViewUtils.SafeParseDate(values[4]);
         emailAddress = values[5];
         phoneNumber = values[6];
         indexNumber = values[7];
@@ -93,7 +95,8 @@ class Student : ISerializable
             surname,
             name,
             address,
-            birthDate.ToString(),
+            //birthDate.ToString(),
+            ConsoleViewUtils.SafePrintDate(birthDate),
             emailAddress,
             phoneNumber,
             indexNumber,

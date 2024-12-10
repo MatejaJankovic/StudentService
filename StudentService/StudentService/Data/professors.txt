@@ -1,4 +1,4 @@
-0|Ralevic|Nebojsa|asg|06.05.2005 0:00:00|ag|32|153|sfa|0|
-1|asf|asa|asg|06.05.2002 0:00:00|ag|32|153|sfa|0|
-2|Bubamara|Dara|saf|14.05.1742 0:00:00|asf|135|13|dr|531|
-3|markovic|matej|asf|06.07.1989 0:00:00|adsf|325|15|wet|5|0,1
+0|Ralevic|Nebojsa|asg|06.05.2005.|ag|32|153|sfa|0|
+1|asf|asa|asg|06.05.2002.|ag|32|153|sfa|0|
+2|Bubamara|Dara|saf|14.05.1742.|asf|135|13|dr|531|
+3|markovic|matej|asf|06.07.1989.|adsf|325|15|wet|5|0,1

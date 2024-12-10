@@ -1,7 +1,9 @@
-0|Pralina|Mirko|Jug Bogdana|05.07.2003 0:00:00|alo|325|235|23|B|0
-1|Daric|Dario|fnjasfn|04.07.2005 0:00:00|meg|235|236|1|B|0
-2|M|Dejan|agagsa|14.05.2003 0:00:00|dsag|235|235|3|B|0
-4|Vreco|Mario|ag|06.07.2003 0:00:00|dsg|325|235|4|B|0
-5|dsg|dsg|sdg|06.05.2003 0:00:00|235|34|325|3|B|0
-6|afsa|saf|asf|06.06.2003 0:00:00|124|124|125|3|B|0
-7|Lazic|Darko|Jug Bogdana|06.07.2003 0:00:00|nfsi|352|325|3|B|0
+0|Pralina|Mirko|Jug Bogdana|05.07.2003.|alo|325|235|23|B|0
+1|Daric|Dario|fnjasfn|04.07.2005.|meg|235|236|1|B|0
+2|M|Dejan|agagsa|14.05.2003.|dsag|235|235|3|B|0
+4|Vreco|Mario|ag|06.07.2003.|dsg|325|235|4|B|0
+5|dsg|dsg|sdg|06.05.2003.|235|34|325|3|B|0
+6|afsa|saf|asf|06.06.2003.|124|124|125|3|B|0
+7|Lazic|Darko|Jug Bogdana|06.07.2003.|nfsi|352|325|3|B|0
+8|Jelicic|Zoran|fnafnk|17.12.2004.|mdmfamk|523|25|3|B|0
+9|Lazic|Darko|Sandor Petefi|17.08.2019.|nifsa|277|82|2|B|0

@@ -342,7 +342,7 @@ class ConsoleView
         System.Console.WriteLine("Enter student address: ");
         string address = System.Console.ReadLine() ?? string.Empty;
         System.Console.WriteLine("Enter student birthdate: ");
-        DateTime birthdatezapravo = ConsoleViewUtils.SafeInputDate();
+        DateOnly birthdatezapravo = ConsoleViewUtils.SafeInputDate();
         System.Console.WriteLine("Enter student email: ");
         string email = System.Console.ReadLine() ?? string.Empty;
         System.Console.WriteLine("Enter student phone number: ");
@@ -408,7 +408,7 @@ class ConsoleView
         System.Console.WriteLine("Enter professor address: ");
         string address = System.Console.ReadLine() ?? string.Empty;
         System.Console.WriteLine("Enter professor birthdate: ");
-        DateTime birthdatezapravo = ConsoleViewUtils.SafeInputDate();
+        DateOnly birthdatezapravo = ConsoleViewUtils.SafeInputDate();
         System.Console.WriteLine("Enter professor email: ");
         string email = System.Console.ReadLine() ?? string.Empty;
         System.Console.WriteLine("Enter professor phone number: ");
@@ -850,7 +850,7 @@ class ConsoleView
         System.Console.WriteLine("Enter the grade: ");
         int grade = ConsoleViewUtils.SafeInputInt();
         System.Console.WriteLine("Enter the date (dd.MM.yyyy.): ");
-        DateTime datum = ConsoleViewUtils.SafeInputDate();
+        DateOnly datum = ConsoleViewUtils.SafeInputDate();
 
         return new Grade(student, subject, grade, datum);
     }

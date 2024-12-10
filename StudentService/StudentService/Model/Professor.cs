@@ -2,6 +2,7 @@
 using StudentService.Serialization;
 using System.Globalization;
 using System.Text;
+using StudentService.Console;
 
 namespace StudentService.Model;
 
@@ -15,7 +16,7 @@ class Professor : ISerializable
 
     public string address { get; set; }
 
-    public DateTime birthDate { get; set; }
+    public DateOnly birthDate { get; set; }
 
     public string emailAddress { get; set; }
 
@@ -32,7 +33,7 @@ class Professor : ISerializable
 
 
     public Professor() { }
-    public Professor(int id, string surname, string name, string address, DateTime birthDate, string emailAddress, string phoneNumber, int idCardNumber, string degree, int yearsOfExperience, List<int> subjects)
+    public Professor(int id, string surname, string name, string address, DateOnly birthDate, string emailAddress, string phoneNumber, int idCardNumber, string degree, int yearsOfExperience, List<int> subjects)
     {
         this.id = id;
         this.surname = surname;
@@ -46,7 +47,7 @@ class Professor : ISerializable
         this.yearsOfExperience = yearsOfExperience;
         this.subjects = subjects;
     }
-    public Professor(string surname, string name, string address, DateTime birthDate, string emailAddress, string phoneNumber, int idCardNumber, string degree, int yearsOfExperience, List<int> subjects)
+    public Professor(string surname, string name, string address, DateOnly birthDate, string emailAddress, string phoneNumber, int idCardNumber, string degree, int yearsOfExperience, List<int> subjects)
     {
         this.surname = surname;
         this.name = name;
@@ -65,7 +66,8 @@ class Professor : ISerializable
         surname = values[1];
         name = values[2];
         address = values[3];
-        birthDate = DateTime.ParseExact(values[4], "d/M/yyyy", CultureInfo.InvariantCulture);
+        //birthDate = DateTime.ParseExact(values[4], "d/M/yyyy", CultureInfo.InvariantCulture);
+        birthDate = ConsoleViewUtils.SafeParseDate(values[4]);
         emailAddress = values[5];
         phoneNumber = values[6];
         idCardNumber = int.Parse(values[7]);
@@ -92,7 +94,8 @@ class Professor : ISerializable
             surname,
             name,
             address,
-            birthDate.ToString(),
+            //birthDate.ToString(),
+            ConsoleViewUtils.SafePrintDate(birthDate),
             emailAddress,
             phoneNumber,
             idCardNumber.ToString(),

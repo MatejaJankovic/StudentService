@@ -41,17 +41,18 @@ static class ConsoleViewUtils
 
         return input;
     }
-    public static DateTime SafeInputDate()
+    public static DateOnly SafeInputDate()
     {
-        DateTime input;
+        DateOnly input;
         string[] formats = { "d.M.yyyy.", "dd.MM.yyyy." };
+        var serbianCulture = new CultureInfo("sr-Latn-RS");
 
         //Iz zvanicne C# dokumentacije
         string rawInput = System.Console.ReadLine() ?? string.Empty;
-        while (!DateTime.TryParseExact(
+        while (!DateOnly.TryParseExact(
                 rawInput,
                 formats,
-                CultureInfo.InvariantCulture,
+                serbianCulture,
                 DateTimeStyles.None,
                 out input))
         {
@@ -62,6 +63,27 @@ static class ConsoleViewUtils
 
         return input;
     }
+
+    public static DateOnly SafeParseDate(string s) { 
+        string parseFormat = "dd.MM.yyyy.";
+        var serbianCulture = new CultureInfo("sr-Latn-RS");
+        //CultureInfo invariantCulture = CultureInfo.InvariantCulture;
+        try
+        {
+            DateOnly parsedDate = DateOnly.ParseExact(s, parseFormat, serbianCulture);
+            return parsedDate;
+        }
+        catch (FormatException)
+        {
+            throw new ArgumentException("Nevalidan ulazni format datuma.");
+        }
+    }
+
+    public static string SafePrintDate(DateOnly d) {
+        var serbianCulture = new CultureInfo("sr-Latn-RS");
+        return d.ToString("dd.MM.yyyy.", serbianCulture);
+    }
+
     public static Semester SafeInputSemester()
     {
         Semester semestar;

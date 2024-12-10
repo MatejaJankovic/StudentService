@@ -1,5 +1,6 @@
 ﻿using StudentService.Serialization;
 using System.Text;
+using StudentService.Console;
 
 namespace StudentService.Model;
 
@@ -13,10 +14,10 @@ class Grade : ISerializable
 
     public int grade { get; set; }   
     
-    public DateTime examDate { get; set; }
+    public DateOnly examDate { get; set; }
 
     public Grade() { }
-    public Grade(int id, int student, int subject, int grade, DateTime examDate)
+    public Grade(int id, int student, int subject, int grade, DateOnly examDate)
     {
         this.id = id;
         this.student = student;
@@ -24,7 +25,7 @@ class Grade : ISerializable
         this.grade = grade;
         this.examDate = examDate;
     }
-    public Grade(int student, int subject, int grade, DateTime examDate)
+    public Grade(int student, int subject, int grade, DateOnly examDate)
     {
         this.student = student;
         this.subject = subject;
@@ -38,7 +39,8 @@ class Grade : ISerializable
         student = int.Parse(values[1]);
         subject = int.Parse(values[2]); 
         grade = int.Parse(values[3]);   
-        examDate = DateTime.Parse(values[4]);
+        //examDate = DateOnly.Parse(values[4]);
+        examDate = ConsoleViewUtils.SafeParseDate(values[4]);
     }
 
     public string[] ToCSV()
@@ -49,7 +51,8 @@ class Grade : ISerializable
             student.ToString(),
             subject.ToString(),
             grade.ToString(),
-            examDate.ToString()
+            //examDate.ToString()
+            ConsoleViewUtils.SafePrintDate(examDate),
         };
         return csvValues;
     }
