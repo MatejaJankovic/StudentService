@@ -3,7 +3,7 @@ using System.Text;
 
 namespace StudentService.Model;
 
-class Index : ISerializable
+public class Index : ISerializable
 {
 
     public int id { get; set; }

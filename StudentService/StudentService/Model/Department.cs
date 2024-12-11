@@ -3,7 +3,7 @@ using System.Text;
 
 namespace StudentService.Model;
 
-class Department : ISerializable
+public class Department : ISerializable
 {
     public int departmentID { get; set; }
 

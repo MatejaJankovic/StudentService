@@ -5,7 +5,7 @@ using StudentService.Console;
 namespace StudentService.Model;
 
 
-class Grade : ISerializable
+public class Grade : ISerializable
 {
     public int id { get; set; }
     public int student { get; set; }

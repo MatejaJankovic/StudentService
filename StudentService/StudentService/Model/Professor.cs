@@ -6,7 +6,7 @@ using StudentService.Console;
 
 namespace StudentService.Model;
 
-class Professor : ISerializable
+public class Professor : ISerializable
 {
     public int id { get; set; }
 

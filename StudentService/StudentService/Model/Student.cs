@@ -5,8 +5,8 @@ using StudentService.Console;
 
 namespace StudentService.Model;
 
-enum FinancingStatus {B,S}
-class Student : ISerializable
+public enum FinancingStatus {B,S}
+public class Student : ISerializable
 {
     public int id { get; set; }
 
@@ -33,6 +33,7 @@ class Student : ISerializable
     public List<int> completedSubjectsGrades { get; set; }
 
     public List<Subject> uncompletedSubjects { get; set; }
+
 
     public Student()
     {
@@ -83,8 +84,8 @@ class Student : ISerializable
         yearOfStudy = int.Parse(values[8]);
         Enum.TryParse(values[9], out FinancingStatus status);
         averageGrade = float.Parse(values[10]);
-        //CompletedSubjectsGrades = completedSubjectsGrades;
-        //UncompletedSubjects = uncompletedSubjects;
+        //completedSubjectsGrades = completedSubjectsGrades;
+        //uncompletedSubjects = uncompletedSubjects;
     }
 
     public string[] ToCSV()

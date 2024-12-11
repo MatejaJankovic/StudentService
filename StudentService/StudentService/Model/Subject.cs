@@ -3,8 +3,8 @@ using System.Text;
 
 namespace StudentService.Model;
 
-enum Semester { SUMMER, WINTER }
-class Subject : ISerializable
+public enum Semester { SUMMER, WINTER }
+public class Subject : ISerializable
 {
     public int subjectID { get; set; }
 

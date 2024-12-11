@@ -3,7 +3,7 @@ using System.Text;
 
 namespace StudentService.Model;
 
-class Address : ISerializable
+public class Address : ISerializable
 {
     public int id { get; set; }
     public string street { get; set; }
