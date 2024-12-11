@@ -7,7 +7,12 @@ class ProfessorDAO
 {
     private readonly List<Professor> _professors;
     private readonly Storage<Professor> _storage;
+    /*private SubjectDAO? _subjectDAO;
 
+    public void SetSubjectDAO(SubjectDAO subjectDAO)
+    {
+        _subjectDAO = subjectDAO;
+    }*/
 
     public ProfessorDAO()
     {

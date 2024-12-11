@@ -1,2 +1,3 @@
 0|Matematicka analiza 1|SUMMER|1|3|8
-1|OET 2|WINTER|3|3|8
+1|OET 2|SUMMER|3|3|8
+2|OOP|SUMMER|2|3|8

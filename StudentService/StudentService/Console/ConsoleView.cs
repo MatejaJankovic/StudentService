@@ -549,51 +549,19 @@ class ConsoleView
 
         System.Console.WriteLine("Subject updated");
     }
-
-    private void AssignProfessor() {
+    private void AssignProfessor()
+    {
         System.Console.WriteLine("Enter subject ID: ");
         int subjectId = ConsoleViewUtils.SafeInputInt();
+        System.Console.WriteLine("Enter professor ID: ");
+        int professorId = ConsoleViewUtils.SafeInputInt();
 
-        Subject? subject = _subjectDAO.GetSubjectById(subjectId);
-        if (subject == null)
-        {
-            System.Console.WriteLine("Subject not found");
-            return;
-        }
-
-        List<Professor> professors = _professorDAO.GetAllProfessors();
-        if (professors == null || professors.Count == 0)
-        {
-            System.Console.WriteLine("No professors exist in the system.");
-            return;
-        }
-
-        System.Console.WriteLine("Enter new professor ID: ");
-        int newProfessorID = ConsoleViewUtils.SafeInputInt();
-
-        //stack overflow
-        bool professorExists = professors.Any(p => p.id == newProfessorID);
-        if (!professorExists)
-        {
-            System.Console.WriteLine("No professors with the given ID exist.");
-            return;
-        }
-
-        subject.subjectProfessor = newProfessorID;
-
-        Subject? updatedSubject = _subjectDAO.UpdateSubject(subject);
-        if (updatedSubject == null)
-        {
-            System.Console.WriteLine("Failed to update subject");
-            return;
-        }
-
-        Professor professor = _professorDAO.GetProfessorById(newProfessorID);
-        professor.subjects.Add(subjectId);
-        _professorDAO.UpdateProfessor(professor);
-
-        System.Console.WriteLine("Subject professorID updated successfully");
+        if(_subjectDAO.AssignProfessor(subjectId, professorId))
+            System.Console.WriteLine("Subject assignment complete.");
+        else
+            System.Console.WriteLine("Unsuccessful assignment.");
     }
+    
     private void RemoveSubject()
     {
         System.Console.WriteLine("Enter subject id: ");
