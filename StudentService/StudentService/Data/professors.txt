@@ -1,5 +1,5 @@
 0|Ralevic|Nebojsa|asg|06.05.2005.|ag|32|153|sfa|0|
-1|asf|asa|asg|06.05.2002.|ag|32|153|sfa|0|
+1|Darko|Daki|asg|06.05.2002.|ag|32|153|sfa|0|3
 2|Bubamara|Dara|saf|14.05.1742.|asf|135|13|dr|531|
-3|markovic|matej|asf|06.07.1989.|adsf|325|15|wet|5|0,1,2
+3|Markovic|Matej|asf|06.07.1989.|adsf|325|15|wet|5|0,1
 4|Kupusinac|Aleksandar|Njegoseva 15|14.05.1972.|sgd|41|144|dr|5|

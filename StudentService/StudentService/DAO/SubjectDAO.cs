@@ -131,7 +131,34 @@ class SubjectDAO
     public Subject? RemoveSubject(int id)
     {
         Subject? subject = GetSubjectById(id);
+
         if (subject == null) return null;
+
+        if(subject.subjectProfessor != -1)
+        {
+            System.Console.WriteLine("Subject had a professor.");
+            if (_professorDAO == null)
+            {
+                System.Console.WriteLine("Professor DAO not initialized.");
+                return null;
+            }
+            else
+            {
+                int oldProfessorID = subject.subjectProfessor;
+                Professor? oldProfessor = _professorDAO.GetProfessorById(oldProfessorID);
+                if (oldProfessor != null)
+                {
+                    oldProfessor.subjects.Remove(id);
+                    _professorDAO.UpdateProfessor(oldProfessor);
+                }
+                else
+                {
+                    System.Console.WriteLine("Professor with given ID didn't exist.");
+                }
+            }
+            subject.subjectProfessor = -1;
+            System.Console.WriteLine("Subject successfully removed from old professor.");
+        }
 
         _subjects.Remove(subject);
         _storage.Save(_subjects);

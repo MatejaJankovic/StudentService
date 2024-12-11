@@ -12,7 +12,8 @@ class Program
         ProfessorDAO professors = new ProfessorDAO();
         SubjectDAO subjects = new SubjectDAO();
         subjects.SetProfessorDAO(professors);
-        //mozda throw catch
+        professors.SetSubjectDAO(subjects);
+        //mozda try catch
         DepartmentDAO departments = new DepartmentDAO();
         IndexDAO indexes = new IndexDAO();
         AddressDAO addresses = new AddressDAO();

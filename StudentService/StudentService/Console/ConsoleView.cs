@@ -561,40 +561,20 @@ class ConsoleView
         else
             System.Console.WriteLine("Unsuccessful assignment.");
     }
-    
     private void RemoveSubject()
     {
         System.Console.WriteLine("Enter subject id: ");
         int id = ConsoleViewUtils.SafeInputInt();
-        Subject? removedSubject = _subjectDAO.GetSubjectById(id);
-        //Subject? removedSubject = _subjectDAO.RemoveSubject(id);
+        Subject? removedSubject = _subjectDAO.RemoveSubject(id);
         if (removedSubject is null)
         {
-            System.Console.WriteLine("Subject not found");
+            System.Console.WriteLine("Subject not removed.");
             return;
         }
 
-        if (removedSubject.subjectProfessor == -1) 
-        {
-            removedSubject = _subjectDAO.RemoveSubject(id);
-            System.Console.WriteLine("Subject removed");
-            return;
-        }
-
-        Professor? professor = _professorDAO.GetProfessorById(removedSubject.subjectProfessor);
-        removedSubject = _subjectDAO.RemoveSubject(id);
-        System.Console.WriteLine("Subject removed");
-        if (professor != null)
-        {
-            professor.subjects.Remove(id);
-            _professorDAO.UpdateProfessor(professor);
-            System.Console.WriteLine($"Subject ID {id} removed from Professor {professor.id}'s list.");
-        }
-        else
-        {
-            System.Console.WriteLine($"Professor with ID {id} not found.");
-        }
+        System.Console.WriteLine("Subject removed.");
     }
+
     //****************************** Katedre ******************************
     private void ShowAllDepartments()
     {

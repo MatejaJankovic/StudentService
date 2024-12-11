@@ -7,12 +7,12 @@ class ProfessorDAO
 {
     private readonly List<Professor> _professors;
     private readonly Storage<Professor> _storage;
-    /*private SubjectDAO? _subjectDAO;
+    private SubjectDAO? _subjectDAO;
 
     public void SetSubjectDAO(SubjectDAO subjectDAO)
     {
         _subjectDAO = subjectDAO;
-    }*/
+    }
 
     public ProfessorDAO()
     {
@@ -59,6 +59,21 @@ class ProfessorDAO
     {
         Professor? professor = GetProfessorById(id);
         if (professor == null) return null;
+
+        foreach (int subjectID in professor.subjects)
+        {
+            if(_subjectDAO == null)
+            {
+                System.Console.WriteLine("Subject DAO not set but the operation requires it.");
+                return null;
+            }
+            Subject? subject = _subjectDAO.GetSubjectById(subjectID);
+            if (subject != null)
+            {
+                subject.subjectProfessor = -1;
+                _subjectDAO.UpdateSubject(subject);
+            }
+        }
 
         _professors.Remove(professor);
         _storage.Save(_professors);
