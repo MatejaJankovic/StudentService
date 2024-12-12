@@ -3,7 +3,7 @@ using StudentService.Storage;
 
 namespace StudentService.DAO;
 
-class StudentDAO
+public class StudentDAO
 {
     private readonly List<Student> _students;
     private readonly Storage<Student> _storage;

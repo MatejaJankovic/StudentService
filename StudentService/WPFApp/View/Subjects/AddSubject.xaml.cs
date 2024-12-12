@@ -11,17 +11,35 @@ using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using System.Windows.Shapes;
+using System.ComponentModel;
+using WPFApp.DTO;
+using StudentService.DAO;
+using System.Runtime.CompilerServices;
+using System.Diagnostics;
 
-namespace WPFApp.Subjects
+namespace WPFApp.View
 {
     /// <summary>
-    /// Interaction logic for AddSubject.xaml
+    /// Interaction logic for AddNewVehicle.xaml
     /// </summary>
     public partial class AddSubject : Window
     {
-        public AddSubject()
+        public SubjectDTO SubjectDto { get; set; }
+
+        private SubjectDAO _subjectsDAO;
+
+        public AddSubject(SubjectDAO subjectDAO)
         {
             InitializeComponent();
+            DataContext = this;
+            SubjectDto = new SubjectDTO();
+            _subjectsDAO = subjectDAO;
+        }
+
+        private void Add_Click(object sender, RoutedEventArgs e)
+        {
+            _subjectsDAO.AddSubject(SubjectDto.ToSubject());
+            Close();
         }
     }
 }

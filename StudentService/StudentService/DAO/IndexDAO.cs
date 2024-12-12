@@ -4,7 +4,7 @@ using Index = StudentService.Model.Index;
 
 namespace StudentService.DAO;
 
-class IndexDAO
+public class IndexDAO
 {
     private readonly List<Index> _indexes;
     private readonly Storage<Index> _storage;

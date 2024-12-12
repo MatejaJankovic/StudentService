@@ -11,17 +11,35 @@ using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using System.Windows.Shapes;
+using System.ComponentModel;
+using WPFApp.DTO;
+using StudentService.DAO;
+using System.Runtime.CompilerServices;
+using System.Diagnostics;
 
-namespace WPFApp.Departments
+namespace WPFApp.View
 {
     /// <summary>
-    /// Interaction logic for AddDepartment.xaml
+    /// Interaction logic for AddNewVehicle.xaml
     /// </summary>
     public partial class AddDepartment : Window
     {
-        public AddDepartment()
+        public DepartmentDTO DepartmentDto { get; set; }
+
+        private DepartmentDAO _departmentsDAO;
+
+        public AddDepartment(DepartmentDAO departmentDAO)
         {
             InitializeComponent();
+            DataContext = this;
+            DepartmentDto = new DepartmentDTO();
+            _departmentsDAO = departmentDAO;
+        }
+
+        private void Add_Click(object sender, RoutedEventArgs e)
+        {
+            _departmentsDAO.AddDepartment(DepartmentDto.ToDepartment());
+            Close();
         }
     }
 }
