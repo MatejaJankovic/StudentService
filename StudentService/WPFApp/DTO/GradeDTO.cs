@@ -93,10 +93,10 @@ namespace WPFApp.DTO
         public GradeDTO(Grade g)
         {
             Id = g.id;
-            Student = g.student;    
-            Subject = g.subject;   
-            Grade = g.grade;    
-            ExamDate = g.examDate;
+            student = g.student;    
+            subject = g.subject;   
+            grade = g.grade;    
+            examDate = g.examDate;
         }
 
         public event PropertyChangedEventHandler? PropertyChanged;

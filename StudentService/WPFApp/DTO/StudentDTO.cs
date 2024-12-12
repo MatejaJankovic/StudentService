@@ -228,17 +228,17 @@ namespace WPFApp.DTO
         public StudentDTO(Student p)
         {
             Id = p.id;
-            Name = p.name;
-            Address = p.address;
-            BirthDate = p.birthDate;
-            EmailAddress = p.emailAddress;
-            PhoneNumber = p.phoneNumber;
-            IndexNumber = p.indexNumber;
-            YearOfStudy = p.yearOfStudy;
-            Status = p.status;
-            AverageGrade = p.averageGrade;
-            CompletedSubjectsGrades = p.completedSubjectsGrades;
-            UncompletedSubjects = p.uncompletedSubjects;
+            name = p.name;
+            address = p.address;
+            birthDate = p.birthDate;
+            emailAddress = p.emailAddress;
+            phoneNumber = p.phoneNumber;
+            indexNumber = p.indexNumber;
+            yearOfStudy = p.yearOfStudy;
+            status = p.status;
+            averageGrade = p.averageGrade;
+            completedSubjectsGrades = p.completedSubjectsGrades;
+            uncompletedSubjects = p.uncompletedSubjects;
         }
 
         public event PropertyChangedEventHandler? PropertyChanged;

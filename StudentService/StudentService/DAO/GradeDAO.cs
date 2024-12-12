@@ -1,5 +1,6 @@
 ﻿using StudentService.Model;
 using StudentService.Storage;
+using StudentService.Observer;
 
 namespace StudentService.DAO;
 
@@ -8,11 +9,13 @@ public class GradeDAO
     private readonly List<Grade> _grades;
     private readonly Storage<Grade> _storage;
 
+    public SubjectO GradeSubjectO;
 
     public GradeDAO()
     {
         _storage = new Storage<Grade>("grades.txt");
         _grades = _storage.Load();
+        GradeSubjectO = new SubjectO();
     }
 
     private int GenerateId()
@@ -26,6 +29,7 @@ public class GradeDAO
         grade.id = GenerateId();
         _grades.Add(grade);
         _storage.Save(_grades);
+        GradeSubjectO.NotifyObservers();
         return grade;
     }
 
@@ -40,6 +44,7 @@ public class GradeDAO
         oldGrade.examDate = grade.examDate;
 
         _storage.Save(_grades);
+        GradeSubjectO.NotifyObservers();
         return oldGrade;
     }
 
@@ -50,6 +55,7 @@ public class GradeDAO
 
         _grades.Remove(grade);
         _storage.Save(_grades);
+        GradeSubjectO.NotifyObservers();
         return grade;
     }
 

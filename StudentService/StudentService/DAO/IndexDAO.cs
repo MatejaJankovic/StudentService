@@ -1,6 +1,7 @@
 ﻿using StudentService.Model;
 using StudentService.Storage;
 using Index = StudentService.Model.Index;
+using StudentService.Observer;
 
 namespace StudentService.DAO;
 
@@ -9,11 +10,13 @@ public class IndexDAO
     private readonly List<Index> _indexes;
     private readonly Storage<Index> _storage;
 
+    public SubjectO IndexSubjectO;
 
     public IndexDAO()
     {
         _storage = new Storage<Index>("indexes.txt");
         _indexes = _storage.Load();
+        IndexSubjectO = new SubjectO(); 
     }
 
     private int GenerateId()
@@ -27,6 +30,7 @@ public class IndexDAO
         index.id = GenerateId();
         _indexes.Add(index);
         _storage.Save(_indexes);
+        IndexSubjectO.NotifyObservers();
         return index;
     }
 
@@ -41,6 +45,7 @@ public class IndexDAO
         oldIndex.yearOfEnrollment = index.yearOfEnrollment;
 
         _storage.Save(_indexes);
+        IndexSubjectO.NotifyObservers();
         return oldIndex;
     }
 
@@ -51,6 +56,7 @@ public class IndexDAO
 
         _indexes.Remove(index);
         _storage.Save(_indexes);
+        IndexSubjectO.NotifyObservers();
         return index;
     }
 

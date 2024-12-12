@@ -1,5 +1,6 @@
 ﻿using StudentService.Model;
 using StudentService.Storage;
+using StudentService.Observer;
 
 namespace StudentService.DAO;
 
@@ -8,11 +9,13 @@ public class DepartmentDAO
     private readonly List<Department> _departments;
     private readonly Storage<Department> _storage;
 
+    public SubjectO DepartmentSubjectO;
 
     public DepartmentDAO()
     {
         _storage = new Storage<Department>("departments.txt");
         _departments = _storage.Load();
+        DepartmentSubjectO = new SubjectO();
     }
 
     private int GenerateId()
@@ -26,6 +29,7 @@ public class DepartmentDAO
         department.departmentID = GenerateId();
         _departments.Add(department);
         _storage.Save(_departments);
+        DepartmentSubjectO.NotifyObservers();
         return department;
     }
 
@@ -40,6 +44,7 @@ public class DepartmentDAO
         oldDepartment.professors = department.professors;   
 
         _storage.Save(_departments);
+        DepartmentSubjectO.NotifyObservers();
         return oldDepartment;
     }
 
@@ -50,6 +55,7 @@ public class DepartmentDAO
 
         _departments.Remove(department);
         _storage.Save(_departments);
+        DepartmentSubjectO.NotifyObservers();
         return department;
     }
 

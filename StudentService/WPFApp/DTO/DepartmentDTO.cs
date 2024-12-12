@@ -75,9 +75,9 @@ namespace WPFApp.DTO
         public DepartmentDTO(Department d)
         {
             DepartmentID = d.departmentID;
-            DepartmentName = d.departmentName;  
-            HeadOfTheDepartment = d.headOfTheDepartment;
-            Professors = d.professors; 
+            departmentName = d.departmentName;  
+            headOfTheDepartment = d.headOfTheDepartment;
+            professors = d.professors; 
         }
 
         public event PropertyChangedEventHandler? PropertyChanged;

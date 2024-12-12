@@ -1,5 +1,6 @@
 ﻿using StudentService.Model;
 using StudentService.Storage;
+using StudentService.Observer;
 
 namespace StudentService.DAO;
 
@@ -8,11 +9,13 @@ public class StudentDAO
     private readonly List<Student> _students;
     private readonly Storage<Student> _storage;
 
+    public SubjectO StudentSubjectO;
 
     public StudentDAO()
     {
         _storage = new Storage<Student>("students.txt");
         _students = _storage.Load();
+        StudentSubjectO = new SubjectO();   
     }
 
     private int GenerateId()
@@ -26,6 +29,7 @@ public class StudentDAO
         student.id = GenerateId();
         _students.Add(student);
         _storage.Save(_students);
+        StudentSubjectO.NotifyObservers();
         return student;
     }
 
@@ -49,6 +53,7 @@ public class StudentDAO
         oldStudent.uncompletedSubjects = student.uncompletedSubjects;
 
         _storage.Save(_students);
+        StudentSubjectO.NotifyObservers();
         return oldStudent;
     }
 
@@ -59,6 +64,7 @@ public class StudentDAO
 
         _students.Remove(student);
         _storage.Save(_students);
+        StudentSubjectO.NotifyObservers();
         return student;
     }
 

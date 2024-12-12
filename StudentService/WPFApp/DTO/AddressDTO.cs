@@ -92,10 +92,10 @@ namespace WPFApp.DTO
         public AddressDTO(Address a)
         {
             Id = a.id;
-            Street = a.street;
-            StreetNumber = a.streetNumber;
-            Place = a.place;    
-            Country = a.country;
+            street = a.street;
+            streetNumber = a.streetNumber;
+            place = a.place;    
+            country = a.country;
         }
 
         public event PropertyChangedEventHandler? PropertyChanged;

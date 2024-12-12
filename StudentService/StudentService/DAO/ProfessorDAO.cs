@@ -1,5 +1,6 @@
 ﻿using StudentService.Model;
 using StudentService.Storage;
+using StudentService.Observer;
 
 namespace StudentService.DAO;
 
@@ -8,6 +9,8 @@ public class ProfessorDAO
     private readonly List<Professor> _professors;
     private readonly Storage<Professor> _storage;
     private SubjectDAO? _subjectDAO;
+
+    public SubjectO ProfessorSubjectO;
 
     public void SetSubjectDAO(SubjectDAO subjectDAO)
     {
@@ -18,6 +21,7 @@ public class ProfessorDAO
     {
         _storage = new Storage<Professor>("professors.txt");
         _professors = _storage.Load();
+        ProfessorSubjectO = new SubjectO(); 
     }
 
     private int GenerateId()
@@ -31,6 +35,7 @@ public class ProfessorDAO
         professor.id = GenerateId();
         _professors.Add(professor);
         _storage.Save(_professors);
+        ProfessorSubjectO.NotifyObservers();
         return professor;
     }
 
@@ -52,6 +57,7 @@ public class ProfessorDAO
         oldProfessor.subjects = professor.subjects;
 
         _storage.Save(_professors);
+        ProfessorSubjectO.NotifyObservers();
         return oldProfessor;
     }
 
@@ -77,6 +83,7 @@ public class ProfessorDAO
 
         _professors.Remove(professor);
         _storage.Save(_professors);
+        ProfessorSubjectO.NotifyObservers();
         return professor;
     }
 

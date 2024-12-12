@@ -143,13 +143,13 @@ namespace WPFApp.DTO
         public SubjectDTO(Subject s)
         {
             SubjectID = s.subjectID;
-            Name = s.name;
-            Semester = s.semester;
-            CollegeYear = s.collegeYear;
-            SubjectProfessor = s.subjectProfessor;
-            NumberOfESPB = s.numberOfESPB;
-            StudentsWhichPassed = s.studentsWhichPassed;
-            StudentsNotPassed = s.studentsNotPassed;
+            name = s.name;
+            semester = s.semester;
+            collegeYear = s.collegeYear;
+            subjectProfessor = s.subjectProfessor;
+            numberOfESPB = s.numberOfESPB;
+            studentsWhichPassed = s.studentsWhichPassed;
+            studentsNotPassed = s.studentsNotPassed;
         }
 
         public event PropertyChangedEventHandler? PropertyChanged;

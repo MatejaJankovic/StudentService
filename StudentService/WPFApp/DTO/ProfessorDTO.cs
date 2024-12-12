@@ -194,14 +194,14 @@ namespace WPFApp.DTO
         public ProfessorDTO(Professor p)
         {
             Id = p.id;  
-            Name = p.name;  
-            Address = p.address;
-            BirthDate = p.birthDate;
-            EmailAddress = p.emailAddress;
-            PhoneNumber = p.phoneNumber;
-            Degree = p.degree;
-            YearsOfExperience = p.yearsOfExperience;
-            Subjects = p.subjects;  
+            name = p.name;  
+            address = p.address;
+            birthDate = p.birthDate;
+            emailAddress = p.emailAddress;
+            phoneNumber = p.phoneNumber;
+            degree = p.degree;
+            yearsOfExperience = p.yearsOfExperience;
+            subjects = p.subjects;  
         }
 
         public event PropertyChangedEventHandler? PropertyChanged;
