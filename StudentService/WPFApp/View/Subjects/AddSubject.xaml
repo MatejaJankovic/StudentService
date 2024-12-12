@@ -1,12 +1,58 @@
-﻿<Window x:Class="WPFApp.Subjects.AddSubject"
+﻿<Window x:Class="WPFApp.View.AddSubject"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-        xmlns:local="clr-namespace:WPFApp.Subjects"
+        xmlns:local="clr-namespace:WPFApp.View"
         mc:Ignorable="d"
-        Title="AddSubject" Height="450" Width="800">
-    <Grid>
-        
+        Title="Add Subject" Height="320" Width="350"
+        WindowStartupLocation="CenterScreen">
+    <Grid Margin="20">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="Auto" />
+            <ColumnDefinition Width="*" />
+        </Grid.ColumnDefinitions>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+
+        </Grid.RowDefinitions>
+
+        <Label Grid.Row="0" Grid.Column="0" Content="Name:" Margin="0,0,10,5" VerticalAlignment="Center" />
+        <TextBox Grid.Row="0" Grid.Column="1" Text="{Binding Path=SubjectDTO.Name, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,0,10" />
+
+        <Label Grid.Row="1" Grid.Column="0" Content="Semester:" Margin="0,0,10,5" VerticalAlignment="Center" />
+        <TextBox Grid.Row="1" Grid.Column="1" Text="{Binding Path=SubjectDTO.Semester, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,0,10" />
+
+        <Label Grid.Row="2" Grid.Column="0" Content="College year:" Margin="0,0,10,5" VerticalAlignment="Center" />
+        <TextBox Grid.Row="2" Grid.Column="1" Text="{Binding Path=SubjectDTO.CollegeYear, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,0,10" />
+
+        <Label Grid.Row="3" Grid.Column="0" Content="Subject professor:" Margin="0,0,10,5" VerticalAlignment="Center" />
+        <TextBox Grid.Row="3" Grid.Column="1" Text="{Binding Path=SubjectDTO.SubjectProfessor, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,0,10" />
+
+        <Label Grid.Row="4" Grid.Column="0" Content="Number of ESPB:" Margin="0,0,10,5" VerticalAlignment="Center" />
+        <TextBox Grid.Row="4" Grid.Column="1" Text="{Binding Path=SubjectDTO.NumberOfESPB, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,0,10" />
+
+        <Label Grid.Row="5" Grid.Column="0" Content="Students which passed:" Margin="0,0,10,5" VerticalAlignment="Center" />
+        <TextBox Grid.Row="5" Grid.Column="1" Text="{Binding Path=SubjectDTO.StudentsWhichPassed, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,0,10" />
+
+        <Label Grid.Row="6" Grid.Column="0" Content="Students not passed:" Margin="0,0,10,5" VerticalAlignment="Center" />
+        <TextBox Grid.Row="6" Grid.Column="1" Text="{Binding Path=SubjectDTO.StudentsNotPassed, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,0,10" />
+
+        <Grid Grid.Row="8" Grid.Column="0" Grid.ColumnSpan="2">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+            <Button Grid.Column="0" Content="Add" Margin="10,5,5,10" Padding="10,5" HorizontalAlignment="Right" Click="Add_Click" />
+            <Button Grid.Column="1" Content="Cancel" Margin="5,5,10,10" Padding="10,5" HorizontalAlignment="Left" Click="Cancel_Click" />
+        </Grid>
     </Grid>
 </Window>
