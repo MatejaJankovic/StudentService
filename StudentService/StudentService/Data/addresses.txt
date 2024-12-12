@@ -3,7 +3,6 @@
 2|Kneza Milosa|45|Banja Luka|BiH
 3|Zmaj Jovina|78|Subotica|Srb
 4|Dusanova|532|Novi Pazar|Srb
-5|Dositejeva|33|Nis|Srb
 6|Radnicka|5|Bijeljina|BiH
 7|Partizanska|60|Zrenjanin|Srb
 8|Novosadska|25|Sombor|Srb

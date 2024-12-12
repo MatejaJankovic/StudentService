@@ -4,7 +4,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace StudentService.Serialization;
+namespace StudentService.Storage.Serialization;
 
 public interface ISerializable
 {

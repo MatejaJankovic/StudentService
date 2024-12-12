@@ -1,4 +1,4 @@
-﻿using StudentService.Serialization;
+﻿using StudentService.Storage.Serialization;
 using System.Text;
 
 namespace StudentService.Model;
