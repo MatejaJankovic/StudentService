@@ -1,7 +1,7 @@
 ﻿using StudentService.Model;
 using StudentService.Storage;
 
-namespace StudentService.DAO;
+namespace StudentService.Model.DAO;
 
 public class AddressDAO
 {

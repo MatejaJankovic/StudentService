@@ -13,9 +13,9 @@ using System.Windows.Media.Imaging;
 using System.Windows.Shapes;
 using System.ComponentModel;
 using WPFApp.DTO;
-using StudentService.DAO;
 using System.Runtime.CompilerServices;
 using System.Diagnostics;
+using StudentService.Model.DAO;
 
 namespace WPFApp.View
 {

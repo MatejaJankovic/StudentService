@@ -12,7 +12,7 @@ using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using System.Windows.Shapes;
 
-namespace WPFApp.Professors
+namespace WPFApp.View.Professors
 {
     /// <summary>
     /// Interaction logic for EditProfessor.xaml

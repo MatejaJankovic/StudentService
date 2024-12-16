@@ -12,7 +12,7 @@ using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using System.Windows.Shapes;
 
-namespace WPFApp.Departments
+namespace WPFApp.View.Departments
 {
     /// <summary>
     /// Interaction logic for EditDepartment.xaml

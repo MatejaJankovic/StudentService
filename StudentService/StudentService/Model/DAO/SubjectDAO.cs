@@ -2,7 +2,7 @@
 using StudentService.Observer;
 using StudentService.Storage;
 
-namespace StudentService.DAO;
+namespace StudentService.Model.DAO;
 
 public class SubjectDAO
 {
@@ -21,11 +21,13 @@ public class SubjectDAO
         return true;
     }
 
-    public bool AssignProfessor(int subjectID, int professorID) {
+    public bool AssignProfessor(int subjectID, int professorID)
+    {
         // Dodati profesoru ID predmeta u listu, dodati predmetu ID profesora
         // Potrebna provjera da li profesor i predmet postoje, i da li predmet vec ima profesora
-        if (_professorDAO == null) {
-            System.Console.WriteLine("Professor DAO not set.");
+        if (_professorDAO == null)
+        {
+            Console.WriteLine("Professor DAO not set.");
             return false;
         }
 
@@ -35,19 +37,19 @@ public class SubjectDAO
 
         if (subject == null)
         {
-            System.Console.WriteLine("Subject not found");
+            Console.WriteLine("Subject not found");
             return false;
         }
 
         if (professors == null || professors.Count == 0)
         {
-            System.Console.WriteLine("No professors exist in the system.");
+            Console.WriteLine("No professors exist in the system.");
             return false;
         }
 
         if (subject.subjectProfessor == professorID)
         {
-            System.Console.WriteLine("Subject already assigned to given professor.");
+            Console.WriteLine("Subject already assigned to given professor.");
             return true;
         }
 
@@ -59,14 +61,15 @@ public class SubjectDAO
         }*/
 
         Professor? newProfessor = _professorDAO.GetProfessorById(professorID);
-        if (newProfessor == null) {
-            System.Console.WriteLine("No professors with the given ID exist.");
+        if (newProfessor == null)
+        {
+            Console.WriteLine("No professors with the given ID exist.");
             return false;
         }
 
         if (subject.subjectProfessor != -1)
         {
-            System.Console.WriteLine("Subject already has a professor.");
+            Console.WriteLine("Subject already has a professor.");
             oldProfessorID = subject.subjectProfessor;
             Professor? oldProfessor = _professorDAO.GetProfessorById(oldProfessorID);
             if (oldProfessor != null)
@@ -75,21 +78,21 @@ public class SubjectDAO
                 _professorDAO.UpdateProfessor(oldProfessor);
             }
             subject.subjectProfessor = -1;
-            System.Console.WriteLine("Subject successfully removed from old professor.");
+            Console.WriteLine("Subject successfully removed from old professor.");
         }
         subject.subjectProfessor = professorID;
         Subject? updatedSubject = UpdateSubject(subject);
         if (updatedSubject == null)
         {
-            System.Console.WriteLine("Failed to update subject");
+            Console.WriteLine("Failed to update subject");
             return false;
         }
 
-        
+
         newProfessor.subjects.Add(subjectID);
         _professorDAO.UpdateProfessor(newProfessor);
 
-        System.Console.WriteLine("Subject assigned successfully.");
+        Console.WriteLine("Subject assigned successfully.");
         return true;
     }
 
@@ -140,12 +143,12 @@ public class SubjectDAO
 
         if (subject == null) return null;
 
-        if(subject.subjectProfessor != -1)
+        if (subject.subjectProfessor != -1)
         {
-            System.Console.WriteLine("Subject had a professor.");
+            Console.WriteLine("Subject had a professor.");
             if (_professorDAO == null)
             {
-                System.Console.WriteLine("Professor DAO not initialized.");
+                Console.WriteLine("Professor DAO not initialized.");
                 return null;
             }
             else
@@ -159,11 +162,11 @@ public class SubjectDAO
                 }
                 else
                 {
-                    System.Console.WriteLine("Professor with given ID didn't exist.");
+                    Console.WriteLine("Professor with given ID didn't exist.");
                 }
             }
             subject.subjectProfessor = -1;
-            System.Console.WriteLine("Subject successfully removed from old professor.");
+            Console.WriteLine("Subject successfully removed from old professor.");
         }
 
         _subjects.Remove(subject);

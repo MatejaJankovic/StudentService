@@ -12,7 +12,7 @@ using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using System.Windows.Shapes;
 
-namespace WPFApp.Students
+namespace WPFApp.View.Students
 {
     /// <summary>
     /// Interaction logic for EditStudent.xaml

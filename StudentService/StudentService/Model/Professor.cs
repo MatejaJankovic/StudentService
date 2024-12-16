@@ -1,8 +1,8 @@
-﻿using StudentService.DAO;
+﻿using StudentService.Model.DAO;
+using StudentService.Storage.Serialization;
 using System.Globalization;
 using System.Text;
-using StudentService.Console;
-using StudentService.Storage.Serialization;
+using StudentService.Controller;
 
 namespace StudentService.Model;
 
