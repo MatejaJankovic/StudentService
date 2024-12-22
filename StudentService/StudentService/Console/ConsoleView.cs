@@ -1,5 +1,5 @@
-﻿using StudentService.DAO;
-using StudentService.Model;
+﻿using StudentService.Model;
+using StudentService.Model.DAO;
 using System.Text;
 
 namespace StudentService.Console;

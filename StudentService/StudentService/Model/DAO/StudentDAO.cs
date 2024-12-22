@@ -1,8 +1,7 @@
-﻿using StudentService.Model;
+﻿using StudentService.Observer;
 using StudentService.Storage;
-using StudentService.Observer;
 
-namespace StudentService.DAO;
+namespace StudentService.Model.DAO;
 
 public class StudentDAO
 {
@@ -15,7 +14,7 @@ public class StudentDAO
     {
         _storage = new Storage<Student>("students.txt");
         _students = _storage.Load();
-        StudentSubjectO = new SubjectO();   
+        StudentSubjectO = new SubjectO();
     }
 
     private int GenerateId()

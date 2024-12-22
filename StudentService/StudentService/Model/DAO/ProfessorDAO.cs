@@ -1,8 +1,7 @@
-﻿using StudentService.Model;
+﻿using StudentService.Observer;
 using StudentService.Storage;
-using StudentService.Observer;
 
-namespace StudentService.DAO;
+namespace StudentService.Model.DAO;
 
 public class ProfessorDAO
 {
@@ -21,7 +20,7 @@ public class ProfessorDAO
     {
         _storage = new Storage<Professor>("professors.txt");
         _professors = _storage.Load();
-        ProfessorSubjectO = new SubjectO(); 
+        ProfessorSubjectO = new SubjectO();
     }
 
     private int GenerateId()
@@ -68,7 +67,7 @@ public class ProfessorDAO
 
         foreach (int subjectID in professor.subjects)
         {
-            if(_subjectDAO == null)
+            if (_subjectDAO == null)
             {
                 System.Console.WriteLine("Subject DAO not set but the operation requires it.");
                 return null;

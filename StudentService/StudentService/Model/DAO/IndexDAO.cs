@@ -1,9 +1,8 @@
-﻿using StudentService.Model;
+﻿using Index = StudentService.Model.Index;
 using StudentService.Storage;
-using Index = StudentService.Model.Index;
 using StudentService.Observer;
 
-namespace StudentService.DAO;
+namespace StudentService.Model.DAO;
 
 public class IndexDAO
 {
@@ -16,7 +15,7 @@ public class IndexDAO
     {
         _storage = new Storage<Index>("indexes.txt");
         _indexes = _storage.Load();
-        IndexSubjectO = new SubjectO(); 
+        IndexSubjectO = new SubjectO();
     }
 
     private int GenerateId()

@@ -1,8 +1,7 @@
-﻿using StudentService.Model;
+﻿using StudentService.Observer;
 using StudentService.Storage;
-using StudentService.Observer;
 
-namespace StudentService.DAO;
+namespace StudentService.Model.DAO;
 
 public class GradeDAO
 {
@@ -39,7 +38,7 @@ public class GradeDAO
         if (oldGrade is null) return null;
 
         oldGrade.id = grade.id;
-        oldGrade.student = grade.student;   
+        oldGrade.student = grade.student;
         oldGrade.subject = grade.subject;
         oldGrade.examDate = grade.examDate;
 

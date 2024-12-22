@@ -10,8 +10,8 @@ public class Address : ISerializable
 
     public int streetNumber { get; set; }
 
-    public string place { get; set; }  
-    
+    public string place { get; set; }
+
     public string country { get; set; }
 
     public Address() { }

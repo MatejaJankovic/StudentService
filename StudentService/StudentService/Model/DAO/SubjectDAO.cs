@@ -1,8 +1,7 @@
-﻿using StudentService.Model;
-using StudentService.Observer;
+﻿using StudentService.Observer;
 using StudentService.Storage;
 
-namespace StudentService.DAO;
+namespace StudentService.Model.DAO;
 
 public class SubjectDAO
 {
@@ -21,10 +20,12 @@ public class SubjectDAO
         return true;
     }
 
-    public bool AssignProfessor(int subjectID, int professorID) {
+    public bool AssignProfessor(int subjectID, int professorID)
+    {
         // Dodati profesoru ID predmeta u listu, dodati predmetu ID profesora
         // Potrebna provjera da li profesor i predmet postoje, i da li predmet vec ima profesora
-        if (_professorDAO == null) {
+        if (_professorDAO == null)
+        {
             System.Console.WriteLine("Professor DAO not set.");
             return false;
         }
@@ -59,7 +60,8 @@ public class SubjectDAO
         }*/
 
         Professor? newProfessor = _professorDAO.GetProfessorById(professorID);
-        if (newProfessor == null) {
+        if (newProfessor == null)
+        {
             System.Console.WriteLine("No professors with the given ID exist.");
             return false;
         }
@@ -85,7 +87,7 @@ public class SubjectDAO
             return false;
         }
 
-        
+
         newProfessor.subjects.Add(subjectID);
         _professorDAO.UpdateProfessor(newProfessor);
 
@@ -140,7 +142,7 @@ public class SubjectDAO
 
         if (subject == null) return null;
 
-        if(subject.subjectProfessor != -1)
+        if (subject.subjectProfessor != -1)
         {
             System.Console.WriteLine("Subject had a professor.");
             if (_professorDAO == null)

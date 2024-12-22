@@ -1,8 +1,7 @@
-﻿using StudentService.Model;
+﻿using StudentService.Observer;
 using StudentService.Storage;
-using StudentService.Observer;
 
-namespace StudentService.DAO;
+namespace StudentService.Model.DAO;
 
 public class DepartmentDAO
 {
@@ -39,9 +38,9 @@ public class DepartmentDAO
         if (oldDepartment is null) return null;
 
         oldDepartment.departmentID = department.departmentID;
-        oldDepartment.departmentName = department.departmentName;   
+        oldDepartment.departmentName = department.departmentName;
         oldDepartment.headOfTheDepartment = department.headOfTheDepartment;
-        oldDepartment.professors = department.professors;   
+        oldDepartment.professors = department.professors;
 
         _storage.Save(_departments);
         DepartmentSubjectO.NotifyObservers();
