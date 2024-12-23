@@ -1,7 +1,6 @@
-﻿using System.Globalization;
-using System.Text;
-using StudentService.Console;
+﻿using System.Text;
 using StudentService.Storage.Serialization;
+using StudentService.Console;
 
 namespace StudentService.Model;
 
@@ -14,7 +13,7 @@ public class Student : ISerializable
 
     public string name { get; set; }
 
-    public string address { get; set; }  
+    public Address address { get; set; }  
 
     public DateOnly birthDate { get; set; }
 
@@ -22,7 +21,7 @@ public class Student : ISerializable
 
     public string phoneNumber { get; set; }
 
-    public string indexNumber { get; set; }
+    public Index index { get; set; }
 
     public int yearOfStudy { get; set; }
 
@@ -30,62 +29,65 @@ public class Student : ISerializable
 
     public float averageGrade { get; set; }
 
-    public List<int> completedSubjectsGrades { get; set; }
+    public List<Grade> grades { get; set; }
 
     public List<Subject> uncompletedSubjects { get; set; }
 
 
     public Student()
     {
+        grades = new List<Grade>();
+        uncompletedSubjects = new List<Subject>();
+        address = new Address();
+        index = new Index();
     }
 
-    public Student(int id, string surname, string name, string address, DateOnly birthDate, string emailAddress, string phoneNumber, string indexNumber, int yearOfStudy, FinancingStatus status, float averageGrade, List<int> completedSubjectsGrades, List<Subject> uncompletedSubjects)
+    public Student(string surname, string name, DateOnly birthDate, string street, int streetNumber, string place, string country, string phoneNumber, string emailAddress, string studyProgramme, int enrollmentNumber, int enrollmentYear, int year, FinancingStatus status)
     {
-        this.id = id;
         this.surname = surname;
         this.name = name;
-        this.address = address;
         this.birthDate = birthDate;
-        this.emailAddress = emailAddress;
+        address = new Address(street, streetNumber, place, country);
+        index = new Index(studyProgramme, enrollmentNumber, enrollmentYear);
         this.phoneNumber = phoneNumber;
-        this.indexNumber = indexNumber;
-        this.yearOfStudy = yearOfStudy;
+        this.emailAddress = emailAddress;
+        this.yearOfStudy = year;
         this.status = status;
-        this.averageGrade = averageGrade;
-        this.completedSubjectsGrades = completedSubjectsGrades;
-        this.uncompletedSubjects = uncompletedSubjects;
+        grades = new List<Grade>();
+        uncompletedSubjects = new List<Subject>();
     }
-    public Student(string surname, string name, string address, DateOnly birthDate, string emailAddress, string phoneNumber, string indexNumber, int yearOfStudy, FinancingStatus status, float averageGrade, List<int> completedSubjectsGrades, List<Subject> uncompletedSubjects)
+
+    public void SetAverageGrade()
     {
-        this.surname = surname;
-        this.name = name;
-        this.address = address;
-        this.birthDate = birthDate;
-        this.emailAddress = emailAddress;
-        this.phoneNumber = phoneNumber;
-        this.indexNumber = indexNumber;
-        this.yearOfStudy = yearOfStudy;
-        this.status = status;
-        this.averageGrade = averageGrade;
-        this.completedSubjectsGrades = completedSubjectsGrades;
-        this.uncompletedSubjects = uncompletedSubjects;
+        averageGrade = 0;
+        if (grades.Count != 0)
+        {
+            foreach (Grade examGrade in grades)
+            {
+                averageGrade += examGrade.grade;
+            }
+
+            averageGrade /= grades.Count;
+        }
     }
     public void FromCSV(string[] values)
     {
         id = int.Parse(values[0]);
         surname = values[1];
         name = values[2];
-        address = values[3];
-        //birthDate = DateTime.ParseExact(values[4], "d/M/yyyy", CultureInfo.InvariantCulture);
-        birthDate = ConsoleViewUtils.SafeParseDate(values[4]);
+        birthDate = ConsoleViewUtils.SafeParseDate(values[3]);
+        phoneNumber = values[4];
         emailAddress = values[5];
-        phoneNumber = values[6];
-        indexNumber = values[7];
-        yearOfStudy = int.Parse(values[8]);
-        Enum.TryParse(values[9], out FinancingStatus status);
-        averageGrade = float.Parse(values[10]);
-        //completedSubjectsGrades = completedSubjectsGrades;
-        //uncompletedSubjects = uncompletedSubjects;
+        yearOfStudy = int.Parse(values[6]);
+        status = (FinancingStatus)Enum.Parse(typeof(FinancingStatus), values[7]);     //Enum.TryParse(values[7], out FinancingStatus status);
+        averageGrade = float.Parse(values[8]);
+        address.street = values[9];
+        address.streetNumber = int.Parse(values[10]);
+        address.place = values[11];
+        address.country = values[12];
+        index.studyProgrammeDesignation = values[13];
+        index.enrollmentNumber = int.Parse(values[14]);
+        index.enrollmentYear = int.Parse(values[15]);
     }
 
     public string[] ToCSV()
@@ -95,17 +97,19 @@ public class Student : ISerializable
             id.ToString(),
             surname,
             name,
-            address,
-            //birthDate.ToString(),
             ConsoleViewUtils.SafePrintDate(birthDate),
-            emailAddress,
             phoneNumber,
-            indexNumber,
+            emailAddress,
             yearOfStudy.ToString(),
             status.ToString(),
-            averageGrade.ToString(),
-            //CompletedSubjectsGrades = completedSubjectsGrades;
-            //UncompletedSubjects = uncompletedSubjects;
+            String.Format("{0:0.00}", averageGrade),
+            address.street,
+            address.streetNumber.ToString(),
+            address.place,
+            address.country,
+            index.studyProgrammeDesignation,
+            index.enrollmentNumber.ToString(),
+            index.enrollmentYear.ToString()
         };
         return csvValues;
     }
@@ -116,24 +120,14 @@ public class Student : ISerializable
         sb.Append("ID: " + id + ", ");
         sb.Append("SURNAME: " + surname + ", ");
         sb.Append("NAME: " + name + ", ");
-        sb.Append("ADDRESS: " + address + ", ");
         sb.Append("BIRTH_DATE: " + birthDate + ", ");
-        sb.Append("EMAIL_ADDRESS: " + emailAddress + ", ");
         sb.Append("PHONE_NUMBER: " + phoneNumber + ", ");
-        sb.Append("INDEX_NUMBER: " + indexNumber + ", ");
+        sb.Append("EMAIL_ADDRESS: " + emailAddress + ", ");
         sb.Append("YEAR_OF_STUDY: " + yearOfStudy + ", ");
         sb.Append("STATUS: " + status + ", ");
-        sb.Append("AVERAGE_GRADE: " + averageGrade + ", ");
-        sb.Append("COMPLETED_SUBJECTS_GRADES: ");
-        foreach (int grade in completedSubjectsGrades)
-        {
-             sb.Append($"{grade}, ");
-        }
-        sb.Append("UNCOMPLETED_SUBJECTS: ");
-        foreach (Subject s in uncompletedSubjects)
-        {
-            sb.Append($"{s.name}, ");
-        }
+        sb.Append("AVERAGE_GRADE: " + String.Format("{0:0.00}", averageGrade) + ", ");
+        sb.Append("ADDRESS: " + address + ", ");
+        sb.Append("INDEX: " + index);
         return sb.ToString();
     }
 }

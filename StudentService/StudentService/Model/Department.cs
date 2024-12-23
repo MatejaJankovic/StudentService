@@ -5,44 +5,45 @@ namespace StudentService.Model;
 
 public class Department : ISerializable
 {
-    public int departmentID { get; set; }
+    public int id { get; set; } 
+    public string departmentCode { get; set; }
 
     public string departmentName { get; set; }
 
-    public string headOfTheDepartment { get; set; }    
+    public int headOfTheDepartmentID { get; set; }
+    public Professor? headOfTheDepartment { get; set; }    
 
-    public List<int> professors { get; set; }
+    public List<Professor> professors { get; set; }
 
-    public Department() { }
-
-    public Department(int departmentID, string departmentName, string headOfTheDepartment, List<int> professors)
+    public Department() 
     {
-        this.departmentID = departmentID;
-        this.departmentName = departmentName;
-        this.headOfTheDepartment = headOfTheDepartment;
-        this.professors = professors;
+        professors = new List<Professor>(); 
     }
-    public Department(string departmentName, string headOfTheDepartment, List<int> professors)
+
+    public Department(string deparmentCode, string departmentName, int headOfTheDepartmentID)
     {
+        this.departmentCode = deparmentCode;
         this.departmentName = departmentName;
-        this.headOfTheDepartment = headOfTheDepartment;
-        this.professors = professors;
+        this.headOfTheDepartmentID = headOfTheDepartmentID;
+        this.professors = new List<Professor>();    
     }
 
     public void FromCSV(string[] values)
     {
-        departmentID = int.Parse(values[0]);
-        departmentName = values[1];
-        headOfTheDepartment = values[2];
+        id = int.Parse(values[0]);
+        departmentCode = values[1];
+        departmentName = values[2];
+        headOfTheDepartmentID = int.Parse(values[3]);
     }
 
     public string[] ToCSV()
     {
         string[] csvValues =
         {
-            departmentID.ToString(),
+            id.ToString(),
+            departmentCode.ToString(),
             departmentName,
-            headOfTheDepartment,
+            headOfTheDepartmentID.ToString()
         };
         return csvValues;
     }
@@ -50,14 +51,22 @@ public class Department : ISerializable
     public override string ToString()
     {
         StringBuilder sb = new StringBuilder();
-        sb.Append("DEPARTMENT_ID: " + departmentID + ", ");
-        sb.Append("DEPARTMENT_NAME: " + departmentName + ", ");
-        sb.Append("HEAD_OF_THE_DEPARTMENT: " + headOfTheDepartment);
-        /*sb.Append("PROFESSORS: ");
-        foreach (int p in professors)
+        if (headOfTheDepartment != null) 
         {
-            sb.Append($"{p.idCardNumber} {p.name} {p.surname}, ");
-        }*/
+            sb.Append("ID: " + id + ", "); 
+            sb.Append("DEPARTMENT_CODE: " + departmentCode + ", ");
+            sb.Append("DEPARTMENT_NAME: " + departmentName + ", ");
+            sb.Append("HEAD_OF_THE_DEPARTMENT_ID: " + headOfTheDepartmentID + ", ");
+            sb.Append("SURNAME: " + headOfTheDepartment.surname + ", ");
+            sb.Append("NAME: " + headOfTheDepartment.name);
+        }
+        else
+        {
+            sb.Append("ID: " + id + ", ");
+            sb.Append("DEPARTMENT_CODE: " + departmentCode + ", ");
+            sb.Append("DEPARTMENT_NAME: " + departmentName + ", ");
+            sb.Append("HEAD OF THE DEPARTMENT DOESN'T EXIST");
+        }
         return sb.ToString();
     }
 }

@@ -6,88 +6,12 @@ using System.Threading.Tasks;
 using System.ComponentModel;
 using System.Runtime.CompilerServices;
 using StudentService.Model;
+using System.Reflection.Emit;
+using System.Xml.Linq;
 
 namespace WPFApp.DTO
 {
     public class DepartmentDTO : INotifyPropertyChanged
     {
-        public int DepartmentID { get; set; }
-
-        private string departmentName;
-        public string DepartmentName
-        {
-            get
-            {
-                return departmentName;
-            }
-            set
-            {
-                if (value != departmentName)
-                {
-                    departmentName = value;
-                    OnPropertyChanged("DepartmentName");
-                }
-            }
-        }
-
-        private string headOfTheDepartment;
-        public string HeadOfTheDepartment
-        {
-            get
-            {
-                return headOfTheDepartment;
-            }
-            set
-            {
-                if (value != headOfTheDepartment)
-                {
-                    headOfTheDepartment = value;
-                    OnPropertyChanged("HeadOfTheDepartment");
-                }
-            }
-        }
-        private List<int> professors;
-        public List<int> Professors
-        {
-            get
-            {
-                return professors;
-            }
-            set
-            {
-                if (value != professors)
-                {
-                    professors = value;
-                    OnPropertyChanged("Professors");
-                }
-            }
-        }
-
-        public Department ToDepartment()
-        {
-            return new Department(departmentName, headOfTheDepartment, professors);
-        }
-
-        public DepartmentDTO()
-        {
-        }
-
-        public DepartmentDTO(Department d)
-        {
-            DepartmentID = d.departmentID;
-            departmentName = d.departmentName;  
-            headOfTheDepartment = d.headOfTheDepartment;
-            professors = d.professors; 
-        }
-
-        public event PropertyChangedEventHandler? PropertyChanged;
-
-        protected virtual void OnPropertyChanged(string propertyName)
-        {
-            if (PropertyChanged != null)
-            {
-                PropertyChanged(this, new PropertyChangedEventArgs(propertyName));
-            }
-        }
+       
     }
-}

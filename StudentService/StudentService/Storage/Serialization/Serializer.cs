@@ -6,7 +6,6 @@ using System.Threading.Tasks;
 
 namespace StudentService.Storage.Serialization;
 
-// Preuzeto iz materijala sa vezbi 
 class Serializer<T> where T : ISerializable, new()
 {
     private const char Delimiter = '|';

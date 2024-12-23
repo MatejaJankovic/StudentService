@@ -7,42 +7,32 @@ public class Index : ISerializable
 {
 
     public int id { get; set; }
-    public string majorDesignation { get; set; }
+    public string studyProgrammeDesignation { get; set; }
 
     public int enrollmentNumber { get; set; }
 
-    public int yearOfEnrollment { get; set; }    
+    public int enrollmentYear { get; set; }    
 
     public Index() { }
-    public Index(int id, string majorDesignation, int enrollmentNumber, int yearOfEnrollment)
+    public Index(string studyProgrammeDesignation, int enrollmentNumber, int enrollmentYear)
     {
-        this.id = id;
-        this.majorDesignation = majorDesignation;
-        this.enrollmentNumber = enrollmentNumber;   
-        this.yearOfEnrollment = yearOfEnrollment;
-    }
-    public Index(string majorDesignation, int enrollmentNumber, int yearOfEnrollment)
-    {
-        this.majorDesignation = majorDesignation;
-        this.enrollmentNumber = enrollmentNumber;
-        this.yearOfEnrollment = yearOfEnrollment;
+
     }
     public void FromCSV(string[] values)
     {
         id = int.Parse(values[0]);
-        majorDesignation = values[1];
+        studyProgrammeDesignation = values[1];
         enrollmentNumber = int.Parse(values[2]);
-        yearOfEnrollment = int.Parse(values[3]);
+        enrollmentYear = int.Parse(values[3]);
     }
 
     public string[] ToCSV()
     {
         string[] csvValues =
         {
-            id.ToString(),
-            majorDesignation,
+            studyProgrammeDesignation,
             enrollmentNumber.ToString(),
-            yearOfEnrollment.ToString()
+            enrollmentYear.ToString()
         };
         return csvValues;
     }
@@ -50,11 +40,14 @@ public class Index : ISerializable
     public override string ToString()
     {
         StringBuilder sb = new StringBuilder();
-        sb.Append("ID: " + id + ", ");
-        sb.Append("MAJOR_DESIGNATION: " + majorDesignation + ", ");
+        sb.Append("STUDY_PROGRAMME_DESIGNATION: " + studyProgrammeDesignation + ", ");
         sb.Append("ENROLLMENT_NUMBER: " + enrollmentNumber + ", ");
-        sb.Append("YEAR_OF_ENROLLMENT: " + yearOfEnrollment);
+        sb.Append("ENROLLMENT_YEAR: " + enrollmentYear);
        
         return sb.ToString();
+    }
+    public string WPFAppToString()
+    {
+        return $"{studyProgrammeDesignation}-{enrollmentNumber}-{enrollmentYear}";
     }
 }

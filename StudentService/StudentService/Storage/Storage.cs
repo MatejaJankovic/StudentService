@@ -3,7 +3,6 @@ using StudentService.Storage.Serialization;
 
 namespace StudentService.Storage;
 
-// Preuzeto iz materijala sa vezbi 
 public class Storage<T> where T : ISerializable, new()
 {
     private readonly string _fileName = @"../../../Data/{0}";  

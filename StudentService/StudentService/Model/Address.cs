@@ -16,14 +16,6 @@ public class Address : ISerializable
 
     public Address() { }
 
-    public Address(int id, string street, int streetNumber, string place, string country)
-    {
-        this.id = id;
-        this.street = street;
-        this.streetNumber = streetNumber;
-        this.place = place;
-        this.country = country;
-    }
     public Address(string street, int streetNumber, string place, string country)
     {
         this.street = street;
@@ -34,7 +26,6 @@ public class Address : ISerializable
 
     public void FromCSV(string[] values)
     {
-        id = int.Parse(values[0]);
         street = values[1];
         streetNumber = int.Parse(values[2]);
         place = values[3];
@@ -45,7 +36,6 @@ public class Address : ISerializable
     {
         string[] csvValues =
         {
-            id.ToString(),
             street,
             streetNumber.ToString(),
             place,

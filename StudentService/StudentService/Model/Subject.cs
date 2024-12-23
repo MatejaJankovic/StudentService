@@ -1,12 +1,14 @@
 ﻿using StudentService.Storage.Serialization;
 using System.Text;
+using System.Xml.Linq;
 
 namespace StudentService.Model;
 
 public enum Semester { SUMMER, WINTER }
 public class Subject : ISerializable
 {
-    public int subjectID { get; set; }
+    public int id { get; set; }
+    public string subjectCode { get; set; }
 
     public string name { get; set; }
 
@@ -14,62 +16,52 @@ public class Subject : ISerializable
 
     public int collegeYear { get; set; }
 
-    public int subjectProfessor { get; set; }
+    public Professor professor { get; set; }
+    public int professorID { get; set; }
+    public int ESPB { get; set; }
+    public List<Student> studentsPassed { get; set; }
+    public List<Student> studentsNotPassed { get; set; }
 
-    public int numberOfESPB { get; set; }
-
-    public List<Student> studentsWhichPassed { get; set; }
-
-    public List<Student> studentsNotPassed{ get; set; }
-
-
-    public Subject() { }
-    public Subject(int subjectID, string name, Semester semester, int collegeYear, int subjectProfessor, int numberOfESPB, List<Student> studentsWhichPassed, List<Student> studentsNotPassed)
+    public Subject() 
     {
-        this.subjectID = subjectID;
-        this.name = name;
-        this.semester = semester;
-        this.collegeYear = collegeYear;
-        this.subjectProfessor = subjectProfessor;
-        this.numberOfESPB = numberOfESPB;
-        this.studentsWhichPassed = studentsWhichPassed;
-        this.studentsNotPassed = studentsNotPassed;
+        professorID = -1;
+        studentsPassed = new List<Student>();
+        studentsNotPassed = new List<Student>();
     }
-    public Subject(string name, Semester semester, int collegeYear, int subjectProfessor, int numberOfESPB, List<Student> studentsWhichPassed, List<Student> studentsNotPassed)
+    public Subject(string subjectCode, string name, Semester semester, int year, int espb, int professorID)
     {
+        this.subjectCode = subjectCode;
         this.name = name;
+        this.professorID = professorID;
         this.semester = semester;
-        this.collegeYear = collegeYear;
-        this.subjectProfessor = subjectProfessor;
-        this.numberOfESPB = numberOfESPB;
-        this.studentsWhichPassed = studentsWhichPassed;
-        this.studentsNotPassed = studentsNotPassed;
+        this.collegeYear = year;
+        this.ESPB = espb;
+        this.studentsPassed = new List<Student>();
+        this.studentsNotPassed = new List<Student>();
     }
 
     public void FromCSV(string[] values)
     {
-        subjectID = int.Parse(values[0]);
-        name = values[1];
-        Enum.TryParse(values[2], out Semester semester);
-        collegeYear = int.Parse(values[3]);
-        subjectProfessor = int.Parse(values[4]);
-        numberOfESPB = int.Parse(values[5]);
-        //studentsWhichPassed.FromCSV(values[6]);
-        //studentsNotPassed.FromCSV(values[7]);
+        id = int.Parse(values[0]);
+        subjectCode = values[1];
+        name = values[2];
+        semester = (Semester)Enum.Parse(typeof(Semester), values[3]);        //Enum.TryParse(values[3], out Semester semester);
+        collegeYear = int.Parse(values[4]);
+        ESPB = int.Parse(values[5]);
+        professorID = int.Parse(values[6]);
     }
 
     public string[] ToCSV()
     {
         string[] csvValues =
         {
-            subjectID.ToString(),
+            id.ToString(),
+            subjectCode.ToString(),
             name,
             semester.ToString(),
             collegeYear.ToString(),
-            subjectProfessor.ToString(),
-            numberOfESPB.ToString(),
-            //studentsWhichPassed.ToString(),
-            //studentsNotPassed.ToString()
+            ESPB.ToString(),
+            professorID.ToString(),
         };
         return csvValues;
     }
@@ -77,21 +69,27 @@ public class Subject : ISerializable
     public override string ToString()
     {
         StringBuilder sb = new StringBuilder();
-        sb.Append("SUBJECT_ID: " + subjectID + ", ");
-        sb.Append("NAME: " + name + ", ");
-        sb.Append("SEMESTER: " + semester + ", ");
-        sb.Append("COLLEGE_YEAR: " + collegeYear + ", ");
-        sb.Append("SUBJECT_PROFESSOR: " + subjectProfessor + ", ");
-        sb.Append("NUMBER_OF_ESPB: " + numberOfESPB + ", ");
-        sb.Append("STUDENTS_WHICH_PASSED: ");
-        foreach (Student s in studentsWhichPassed)
+        if (professorID != -1)
         {
-            sb.Append($"{s.name} {s.surname}, ");
+            sb.Append("ID: " + id + ", ");
+            sb.Append("SUBJECT_CODE: " + subjectCode + ", ");
+            sb.Append("NAME: " + name + ", ");
+            sb.Append("SEMESTER: " + semester + ", ");
+            sb.Append("COLLEGE_YEAR: " + collegeYear + ", ");
+            sb.Append("ESPB: " + ESPB + ", ");
+            sb.Append("PROFESSOR_ID: " + professor.id + ", ");
+            sb.Append("PROFESSOR_SURNAME: " + professor.surname + ", ");
+            sb.Append("PROFESSOR_NAME: " + professor.name);
         }
-        sb.Append("STUDENTS_NOT_PASSED: ");
-        foreach (Student s in studentsNotPassed)
+        else
         {
-            sb.Append($"{s.name} {s.surname}, ");
+            sb.Append("ID: " + id + ", ");
+            sb.Append("SUBJECT_CODE: " + subjectCode + ", ");
+            sb.Append("NAME: " + name + ", ");
+            sb.Append("SEMESTER: " + semester + ", ");
+            sb.Append("COLLEGE_YEAR: " + collegeYear + ", ");
+            sb.Append("ESPB: " + ESPB + ", ");
+            sb.Append("PROFESSOR DOESN'T EXIST");
         }
         return sb.ToString();
     }

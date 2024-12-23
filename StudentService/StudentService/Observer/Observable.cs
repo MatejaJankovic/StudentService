@@ -2,11 +2,11 @@
 
 namespace StudentService.Observer
 {
-    public class SubjectO
+    public class Observable
     {
         private List<IObserver> _observers;
 
-        public SubjectO()
+        public Observable()
         {
             _observers = new List<IObserver>();
         }
