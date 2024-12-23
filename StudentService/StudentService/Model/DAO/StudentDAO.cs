@@ -16,12 +16,9 @@ public class StudentDAO
     public Observable StudentObservable;
     public StudentDAO()
     {
-        _studentStorage = new Storage<Student>("students.txt");
-        _students = _studentStorage.Load();
-        StudentObservable = new Observable();
-
-        _subjectStorage = new Storage<Subject>("subjects.txt");
-        _subjects = _subjectStorage.Load();
+        _storage = new Storage<Student>("students.txt");
+        _students = _storage.Load();
+        StudentSubjectO = new SubjectO();   
     }
 
     private int GenerateStudentId()

@@ -1,6 +1,6 @@
 ﻿// See https://aka.ms/new-console-template for more information
-using StudentService.Console;
-using StudentService.DAO;
+using StudentService.Controller;
+using StudentService.Model.DAO;
 
 namespace StudentService;
 

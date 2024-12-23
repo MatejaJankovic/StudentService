@@ -1,6 +1,7 @@
-﻿using System.Text;
-using StudentService.Storage.Serialization;
+﻿using System.Globalization;
+using System.Text;
 using StudentService.Console;
+using StudentService.Storage.Serialization;
 
 namespace StudentService.Model;
 
@@ -32,7 +33,6 @@ public class Student : ISerializable
     public List<Grade> grades { get; set; }
 
     public List<Subject> uncompletedSubjects { get; set; }
-
 
     public Student()
     {
@@ -78,16 +78,13 @@ public class Student : ISerializable
         birthDate = ConsoleViewUtils.SafeParseDate(values[3]);
         phoneNumber = values[4];
         emailAddress = values[5];
-        yearOfStudy = int.Parse(values[6]);
-        status = (FinancingStatus)Enum.Parse(typeof(FinancingStatus), values[7]);     //Enum.TryParse(values[7], out FinancingStatus status);
-        averageGrade = float.Parse(values[8]);
-        address.street = values[9];
-        address.streetNumber = int.Parse(values[10]);
-        address.place = values[11];
-        address.country = values[12];
-        index.studyProgrammeDesignation = values[13];
-        index.enrollmentNumber = int.Parse(values[14]);
-        index.enrollmentYear = int.Parse(values[15]);
+        phoneNumber = values[6];
+        indexNumber = values[7];
+        yearOfStudy = int.Parse(values[8]);
+        Enum.TryParse(values[9], out FinancingStatus status);
+        averageGrade = float.Parse(values[10]);
+        //completedSubjectsGrades = completedSubjectsGrades;
+        //uncompletedSubjects = uncompletedSubjects;
     }
 
     public string[] ToCSV()

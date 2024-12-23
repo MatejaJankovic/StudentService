@@ -3,7 +3,8 @@ using StudentService.Model;
 using StudentService.Observer;
 using StudentService.Storage;
 
-namespace StudentService.Model.DAO;
+namespace StudentService.DAO;
+
 public class GradeDAO
 {
     private readonly List<Grade> _grades;
@@ -75,10 +76,12 @@ public class GradeDAO
 
     public Grade? UpdateGrade(Grade grade)
     {
-        Grade? oldGrade = GetExamByIds(grade.studentID, grade.subjectID);
-        if (oldGrade is null)
-            return null;
-        oldGrade.grade = grade.grade;
+        Grade? oldGrade = GetGradeById(grade.id);
+        if (oldGrade is null) return null;
+
+        oldGrade.id = grade.id;
+        oldGrade.student = grade.student;   
+        oldGrade.subject = grade.subject;
         oldGrade.examDate = grade.examDate;
         
         _gradeStorage.Save(_grades);

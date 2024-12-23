@@ -33,97 +33,74 @@ public class SubjectDAO
         return subject;
     }
 
-    public void AddStudentPassedForSubject(Grade grade)
-    {
-        Subject subject = _subjects.Find(s => s.id == grade.subjectID)!;
-        subject.studentsPassed.Add(grade.student);
-        subject.studentsNotPassed.Remove(grade.student);
-        _subjectStorage.Save(_subjects);
-        SubjectObservable.NotifyObservers();
-    }
+    public bool AssignProfessor(int subjectID, int professorID) {
+        // Dodati profesoru ID predmeta u listu, dodati predmetu ID profesora
+        // Potrebna provjera da li profesor i predmet postoje, i da li predmet vec ima profesora
+        if (_professorDAO == null) {
+            System.Console.WriteLine("Professor DAO not set.");
+            return false;
+        }
 
-    public void RemoveStudentPassedForSubject(Grade grade)
-    {
-        Subject subject = _subjects.Find(s => s.id == grade.subjectID)!;
-        subject.studentsPassed.Remove(grade.student);
-        subject.studentsNotPassed.Add(grade.student);
-        _subjectStorage.Save(_subjects);
-        SubjectObservable.NotifyObservers();
-    }
+        Subject? subject = GetSubjectById(subjectID);
+        List<Professor> professors = _professorDAO.GetAllProfessors();
+        int oldProfessorID;
 
-    public void RemoveStudentDidNotPass(Student student, int subjectId)
-    {
-        Subject subject = _subjects.Find(s => s.id == subjectId)!;
-        subject.studentsNotPassed.Remove(student);
-        _subjectStorage.Save(_subjects);
-        SubjectObservable.NotifyObservers();
-    }
+        if (subject == null)
+        {
+            System.Console.WriteLine("Subject not found");
+            return false;
+        }
 
-    public Subject GetSubjectAddStudent(Student student)
-    {
-        Subject subject = _subjects.First();
-        subject.studentsNotPassed.Add(student);
-        _subjectStorage.Save(_subjects);
-        SubjectObservable.NotifyObservers();
-        return subject;
-    }
+        if (professors == null || professors.Count == 0)
+        {
+            System.Console.WriteLine("No professors exist in the system.");
+            return false;
+        }
+
+        if (subject.subjectProfessor == professorID)
+        {
+            System.Console.WriteLine("Subject already assigned to given professor.");
+            return true;
+        }
 
     public Subject? UpdateSubject(Subject subject)
     {
         Subject? oldSubject = GetSubjectById(subject.id);
         if (oldSubject is null) return null;
 
-        oldSubject.subjectCode = subject.subjectCode;
-        oldSubject.name = subject.name;
-        oldSubject.professorID = subject.professorID;
-        oldSubject.semester = subject.semester;
-        oldSubject.collegeYear = subject.collegeYear;
-        oldSubject.ESPB = subject.ESPB;
-        oldSubject.professor = subject.professor;
-        
-        _subjectStorage.Save(_subjects);
-        SubjectObservable.NotifyObservers();
-        return oldSubject;
-    }
-
-    public Subject? RemoveSubject(int id)
-    {
-        Subject? subject = GetSubjectById(id);
-        if (subject == null)
-            return null;
-
-        if (subject.studentsNotPassed.Count != 0 || subject.studentsPassed.Count != 0 || subject.professorID != -1)
-        {
-            System.Console.WriteLine("Cannot remove subject that has students!\nRemove them first and then you can remove subject.");
-            Subject subj = new Subject();
-            subj.id = -1;
-            return subj;
+        Professor? newProfessor = _professorDAO.GetProfessorById(professorID);
+        if (newProfessor == null) {
+            System.Console.WriteLine("No professors with the given ID exist.");
+            return false;
         }
 
-        _subjects.Remove(subject);
-        _subjectStorage.Save(_subjects);
-        SubjectObservable.NotifyObservers();
-        return subject;
-    }
+        if (subject.subjectProfessor != -1)
+        {
+            System.Console.WriteLine("Subject already has a professor.");
+            oldProfessorID = subject.subjectProfessor;
+            Professor? oldProfessor = _professorDAO.GetProfessorById(oldProfessorID);
+            if (oldProfessor != null)
+            {
+                oldProfessor.subjects.Remove(subjectID);
+                _professorDAO.UpdateProfessor(oldProfessor);
+            }
+            subject.subjectProfessor = -1;
+            System.Console.WriteLine("Subject successfully removed from old professor.");
+        }
+        subject.subjectProfessor = professorID;
+        Subject? updatedSubject = UpdateSubject(subject);
+        if (updatedSubject == null)
+        {
+            System.Console.WriteLine("Failed to update subject");
+            return false;
+        }
 
-    public void AddStudentsForSubject(List<Student> students, int id)
-    {
-        _subjects.Find(subject => subject.id == id)!.studentsNotPassed = students;
-        _subjectStorage.Save(_subjects);
-        SubjectObservable.NotifyObservers();
-    }
+        
+        newProfessor.subjects.Add(subjectID);
+        _professorDAO.UpdateProfessor(newProfessor);
 
-    public void AddStudentForSubject(Student student, int subjectId)
-    {
-        _subjects.Find(subject => subject.id == subjectId)!.studentsNotPassed.Add(student);
-        _subjectStorage.Save(_subjects);
-        SubjectObservable.NotifyObservers();
-    }
-
-    public void SaveSubjects()
-    {
-        _subjectStorage.Save(_subjects);
-        SubjectObservable.NotifyObservers();
+        System.Console.WriteLine("Subject assigned successfully.");
+        return true;
     }
 
     public Subject? GetSubjectById(int id)
@@ -169,35 +146,30 @@ public class SubjectDAO
 
     }
 
-    public List<Subject>? FindSubjectsByProfessorId(int professorId)
-    {
-        return _subjects.FindAll(subject => subject.professorID == professorId);
-    }
-
-    public void SortSubjects(string columnName, int sortDirection)
-    {
-        switch (columnName)
+        if(subject.subjectProfessor != -1)
         {
-            case "SubjectCode":
-                _subjects = _subjects.OrderBy(s => s.subjectCode).ToList();
-                break;
-            case "Name":
-                _subjects = _subjects.OrderBy(s => s.name).ToList();
-                break;
-            case "Espb":
-                _subjects = _subjects.OrderBy(s => s.ESPB).ThenBy(s => s.name).ToList();
-                break;
-            case "CollegeYear":
-                _subjects = _subjects.OrderBy(s => s.collegeYear).ThenBy(s => s.name).ToList();
-                break;
-            case "Semester":
-                _subjects = _subjects.OrderBy(s => s.semester).ThenBy(s => s.name).ToList();
-                break;
-        }
-
-        if (sortDirection == 1)
-        {
-            _subjects.Reverse();
+            System.Console.WriteLine("Subject had a professor.");
+            if (_professorDAO == null)
+            {
+                System.Console.WriteLine("Professor DAO not initialized.");
+                return null;
+            }
+            else
+            {
+                int oldProfessorID = subject.subjectProfessor;
+                Professor? oldProfessor = _professorDAO.GetProfessorById(oldProfessorID);
+                if (oldProfessor != null)
+                {
+                    oldProfessor.subjects.Remove(id);
+                    _professorDAO.UpdateProfessor(oldProfessor);
+                }
+                else
+                {
+                    System.Console.WriteLine("Professor with given ID didn't exist.");
+                }
+            }
+            subject.subjectProfessor = -1;
+            System.Console.WriteLine("Subject successfully removed from old professor.");
         }
 
         _subjectStorage.Save(_subjects);

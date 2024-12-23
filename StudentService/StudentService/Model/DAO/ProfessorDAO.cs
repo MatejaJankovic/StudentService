@@ -16,12 +16,9 @@ public class ProfessorDAO
 
     public ProfessorDAO()
     {
-        _professorStorage = new Storage<Professor>("professors.txt");
-        _professors = _professorStorage.Load();
-
-        _professorDepartmentStorage = new Storage<ProfessorDepartment>("professorDepartment.txt");
-        _professorDepartments = _professorDepartmentStorage.Load();
-        ProfessorObservable = new Observable();
+        _storage = new Storage<Professor>("professors.txt");
+        _professors = _storage.Load();
+        ProfessorSubjectO = new SubjectO(); 
     }
 
     private int GenerateProfessorId()
@@ -74,18 +71,16 @@ public class ProfessorDAO
 
         if (professor.subjects.Count != 0 || professor.IdOfHeadDepartment != -1)
         {
-            System.Console.WriteLine("Cannot remove professor that has subject/s or is head of the department!");
-            Professor prof = new Professor();
-            prof.id = -1;
-            return prof;
-        }
-
-        List<ProfessorDepartment> listpd = _professorDepartments.FindAll(p => p.professorID == id);
-        if (listpd.Count > 0)
-        {
-            foreach (ProfessorDepartment pd in listpd)
+            if(_subjectDAO == null)
             {
-                _professorDepartments.Remove(pd);
+                System.Console.WriteLine("Subject DAO not set but the operation requires it.");
+                return null;
+            }
+            Subject? subject = _subjectDAO.GetSubjectById(subjectID);
+            if (subject != null)
+            {
+                subject.subjectProfessor = -1;
+                _subjectDAO.UpdateSubject(subject);
             }
             _professorDepartmentStorage.Save(_professorDepartments);
         }
