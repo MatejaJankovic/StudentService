@@ -1,5 +1,5 @@
 ﻿using StudentService.Model;
-using StudentService.Model.DAO;
+using StudentService.DAO;
 
 namespace StudentService.Console;
 
@@ -128,7 +128,7 @@ public class StudentConsoleView
             System.Console.WriteLine("Could not find requested subject");
         else
         {
-            subjectDAO.RemoveStudentDidNotPass(student, subjectId);
+            subjectDAO.RemoveStudentNotPassed(student, subjectId);
             System.Console.WriteLine("Student's subject removed.");
         }
     }

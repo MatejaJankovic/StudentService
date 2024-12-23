@@ -1,4 +1,4 @@
-﻿using StudentService.Model.DAO;
+﻿using StudentService.DAO;
 using StudentService.Model;
 
 namespace StudentService.Console;
@@ -42,7 +42,7 @@ public class SubjectConsoleView
         int profID = ConsoleViewUtils.SafeInputInt();
         if (profID != -1)
         {
-            while (_professorDAO.GetAllProfessors().Find(p => p.id == profId) == null)
+            while (_professorDAO.GetAllProfessors().Find(p => p.id == profID) == null)
             {
                 System.Console.WriteLine("Not a valid professor id. Try again: ");
                 profID = ConsoleViewUtils.SafeInputInt();

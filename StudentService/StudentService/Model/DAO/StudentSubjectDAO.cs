@@ -1,10 +1,9 @@
 using StudentService.Model;
 using StudentService.Observer;
 using StudentService.Storage;
-using StudentServices.Model;
 using System.ComponentModel;
 
-namespace StudentService.Model.DAO;
+namespace StudentService.DAO;
 
 public class StudentSubjectDAO
 {

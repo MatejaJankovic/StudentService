@@ -1,5 +1,6 @@
 ﻿using System.Globalization;
 using System.Text;
+using System.Xml.Linq;
 using StudentService.Console;
 using StudentService.Storage.Serialization;
 
@@ -75,16 +76,19 @@ public class Student : ISerializable
         id = int.Parse(values[0]);
         surname = values[1];
         name = values[2];
-        birthDate = ConsoleViewUtils.SafeParseDate(values[3]);
+        birthDate = DateOnly.Parse(values[3]);
         phoneNumber = values[4];
         emailAddress = values[5];
-        phoneNumber = values[6];
-        indexNumber = values[7];
-        yearOfStudy = int.Parse(values[8]);
-        Enum.TryParse(values[9], out FinancingStatus status);
-        averageGrade = float.Parse(values[10]);
-        //completedSubjectsGrades = completedSubjectsGrades;
-        //uncompletedSubjects = uncompletedSubjects;
+        yearOfStudy = int.Parse(values[6]);
+        status = (FinancingStatus)Enum.Parse(typeof(FinancingStatus), values[7]);
+        averageGrade = float.Parse(values[8]);
+        address.street = values[9];
+        address.streetNumber = int.Parse(values[10]);
+        address.place = values[11];
+        address.country = values[12];
+        index.studyProgrammeDesignation = values[13];
+        index.enrollmentNumber = int.Parse(values[14]);
+        index.enrollmentYear = int.Parse(values[15]);
     }
 
     public string[] ToCSV()

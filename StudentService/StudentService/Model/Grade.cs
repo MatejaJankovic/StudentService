@@ -1,7 +1,6 @@
 ﻿using StudentService.Storage.Serialization;
 using System.Text;
 using StudentService.Console;
-using StudentService.Storage.Serialization;
 
 namespace StudentService.Model;
 
@@ -42,8 +41,8 @@ public class Grade : ISerializable
         string[] csvValues =
         {
             id.ToString(),
-            student.ToString(),
-            subject.ToString(),
+            studentID.ToString(),
+            subjectID.ToString(),
             grade.ToString(),
             ConsoleViewUtils.SafePrintDate(examDate),
         };

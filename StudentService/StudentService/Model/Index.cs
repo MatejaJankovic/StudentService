@@ -16,14 +16,15 @@ public class Index : ISerializable
     public Index() { }
     public Index(string studyProgrammeDesignation, int enrollmentNumber, int enrollmentYear)
     {
-
+        this.studyProgrammeDesignation = studyProgrammeDesignation;
+        this.enrollmentNumber = enrollmentNumber;
+        this.enrollmentYear = enrollmentYear;
     }
     public void FromCSV(string[] values)
     {
-        id = int.Parse(values[0]);
-        studyProgrammeDesignation = values[1];
-        enrollmentNumber = int.Parse(values[2]);
-        enrollmentYear = int.Parse(values[3]);
+        studyProgrammeDesignation = values[0];
+        enrollmentNumber = int.Parse(values[1]);
+        enrollmentYear = int.Parse(values[2]);
     }
 
     public string[] ToCSV()

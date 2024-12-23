@@ -1,4 +1,4 @@
-﻿using StudentService.Model.DAO;
+﻿using StudentService.DAO;
 using StudentService.Model;
 using Microsoft.VisualBasic.CompilerServices;
 

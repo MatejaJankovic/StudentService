@@ -2,7 +2,7 @@ using StudentService.Model;
 using StudentService.Observer;
 using StudentService.Storage;
 
-namespace StudentService.Model.DAO;
+namespace StudentService.DAO;
 
 public class DepartmentDAO
 {
@@ -42,7 +42,7 @@ public class DepartmentDAO
 
     public Department? UpdateDepartment(Department department)
     {
-        Department? oldDepartment = GetDepartmentById(department.Id);
+        Department? oldDepartment = GetDepartmentById(department.id);
         if (oldDepartment is null)
             return null;
         oldDepartment.departmentCode = department.departmentCode;

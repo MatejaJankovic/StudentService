@@ -2,7 +2,7 @@
 using StudentService.Observer;
 using StudentService.Storage;
 
-namespace StudentService.Model.DAO;
+namespace StudentService.DAO;
 
 public class ProfessorSubjectDAO
 {

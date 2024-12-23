@@ -70,17 +70,6 @@ public class Professor : ISerializable
         address.place = values[11];
         address.country = values[12];
         IdOfHeadDepartment = int.Parse(values[13]);
-        /*if (!string.IsNullOrWhiteSpace(values[9]))
-        {
-            subjects = values[9]
-                .Split(',', StringSplitOptions.RemoveEmptyEntries)
-                .Select(int.Parse)
-                .ToList();
-        }
-        else
-        {
-            subjects = new List<int>(); // Initialize as an empty list if they teach no subjects
-        }*/
 
     }
 

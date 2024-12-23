@@ -1,7 +1,7 @@
-using StudentService.Console;
 using StudentService.Model;
 using StudentService.Observer;
 using StudentService.Storage;
+using System.Xml.Linq;
 
 namespace StudentService.DAO;
 
@@ -10,39 +10,39 @@ public class GradeDAO
     private readonly List<Grade> _grades;
     private readonly Storage<Grade> _gradeStorage;
 
-    private StudentDAO _studentDAO;
-    private SubjectDAO _subjectDAO;
+    private StudentDAO _studentDao;
+    private SubjectDAO _subjectDao;
 
     public Observable GradeObservable;
 
-    public GradeDAO(StudentDAO studentDAO, SubjectDAO subjectDAO)
+    public GradeDAO(StudentDAO studentDao, SubjectDAO subjectDao)
     {
-        _gradeStorage = new Storage<Grade>("Grades.txt");
+        _gradeStorage = new Storage<Grade>("grades.txt");
         _grades = _gradeStorage.Load();
 
         GradeObservable = new Observable();
 
-        _studentDAO = studentDAO;
-        _subjectDAO = subjectDAO;
+        _studentDao = studentDao;
+        _subjectDao = subjectDao;
 
-        foreach (Student student in _studentDAO.GetAllStudents())
+        foreach (Student student in _studentDao.GetAllStudents())
         {
-            foreach (Subject subject in _subjectDAO.GetAllSubjects())
+            foreach (Subject subject in _subjectDao.GetAllSubjects())
             {
-                foreach (Grade grade in _grades)
+                foreach (Grade eg in _grades)
                 {
-                    if (subject.id == grade.subjectID && student.id == grade.studentID)
+                    if (subject.id == eg.subjectID && student.id == eg.studentID)
                     {
-                        if (!student.grades.Contains(grade))
+                        if (!student.grades.Contains(eg))
                         {
                             student.uncompletedSubjects.Remove(subject);
-                            student.grades.Add(g);
+                            student.grades.Add(eg);
                             student.SetAverageGrade();
                             subject.studentsPassed.Add(student);
-                            g.Student = student;
-                            g.Subject = subject;
-                            _studentDAO.SaveStudents();
-                            _subjectDAO.SaveSubjects();
+                            eg.student = student;
+                            eg.subject = subject;
+                            _studentDao.SaveStudents();
+                            _subjectDao.SaveSubjects();
                             GradeObservable.NotifyObservers();
                             break;
                         }
@@ -62,28 +62,26 @@ public class GradeDAO
     public Grade AddGrade(Grade grade)
     {
         grade.id = GenerateId();
-        grade.student = _studentDAO.GetStudentById(grade.studentID)!;
-        grade.subject = _subjectDAO.GetSubjectById(grade.subjectID)!;
+        grade.student = _studentDao.GetStudentById(grade.studentID)!;
+        grade.subject = _subjectDao.GetSubjectById(grade.subjectID)!;
         _grades.Add(grade);
         _gradeStorage.Save(_grades);
         GradeObservable.NotifyObservers();
 
-        _studentDAO.AddGradeForStudent(grade);
-        _subjectDAO.AddStudentPassedForSubject(grade);
+        _studentDao.AddGradeForStudent(grade);
+        _subjectDao.AddStudentPassedForSubject(grade);
         GradeObservable.NotifyObservers();
         return grade;
     }
 
     public Grade? UpdateGrade(Grade grade)
     {
-        Grade? oldGrade = GetGradeById(grade.id);
-        if (oldGrade is null) return null;
-
-        oldGrade.id = grade.id;
-        oldGrade.student = grade.student;   
-        oldGrade.subject = grade.subject;
+        Grade? oldGrade = GetExamByIds(grade.studentID, grade.subjectID);
+        if (oldGrade is null)
+            return null;
+        oldGrade.grade = grade.grade;
         oldGrade.examDate = grade.examDate;
-        
+
         _gradeStorage.Save(_grades);
         GradeObservable.NotifyObservers();
         return oldGrade;
@@ -104,8 +102,8 @@ public class GradeDAO
         _gradeStorage.Save(_grades);
         GradeObservable.NotifyObservers();
 
-        _studentDAO.RemoveGradeForStudent(grade);
-        _subjectDAO.RemoveStudentPassedForSubject(grade);
+        _studentDao.RemoveGradeForStudent(grade);
+        _subjectDao.RemoveStudentPassedForSubject(grade);
         _gradeStorage.Save(_grades);
         GradeObservable.NotifyObservers();
         return grade;

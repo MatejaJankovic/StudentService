@@ -1,26 +1,20 @@
-﻿using System;
-using System.Collections.Generic;
+﻿using StudentService.Model;
 using System.Globalization;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-using StudentService.DAO;
-using StudentService.Model;
 
-namespace StudentService.Controller;
+namespace StudentService.Console;
 static class ConsoleViewUtils
 {
     public static int SafeInputInt()
     {
         int input;
 
-        string rawInput = Console.ReadLine() ?? string.Empty;
+        string rawInput = System.Console.ReadLine() ?? string.Empty;
 
         while (!int.TryParse(rawInput, out input))
         {
-            Console.WriteLine("Not a valid number, try again: ");
+            System.Console.WriteLine("Not a valid number, try again: ");
 
-            rawInput = Console.ReadLine() ?? string.Empty;
+            rawInput = System.Console.ReadLine() ?? string.Empty;
         }
 
         return input;
@@ -43,13 +37,13 @@ static class ConsoleViewUtils
     {
         int input;
 
-        string rawInput = Console.ReadLine() ?? string.Empty;
+        string rawInput = System.Console.ReadLine() ?? string.Empty;
 
         while (!int.TryParse(rawInput, out input) || input < 1 || input > 4)
         {
-            Console.WriteLine("Not a valid year of study, try again: ");
+            System.Console.WriteLine("Not a valid year of study, try again: ");
 
-            rawInput = Console.ReadLine() ?? string.Empty;
+            rawInput = System.Console.ReadLine() ?? string.Empty;
         }
 
         return input;
@@ -61,7 +55,7 @@ static class ConsoleViewUtils
         var serbianCulture = new CultureInfo("sr-Latn-RS");
 
         //Iz zvanicne C# dokumentacije
-        string rawInput = Console.ReadLine() ?? string.Empty;
+        string rawInput = System.Console.ReadLine() ?? string.Empty;
         while (!DateOnly.TryParseExact(
                 rawInput,
                 formats,
@@ -69,9 +63,9 @@ static class ConsoleViewUtils
                 DateTimeStyles.None,
                 out input))
         {
-            Console.WriteLine("Not a valid date, try again (dd.MM.yyyy.): ");
+            System.Console.WriteLine("Not a valid date, try again (dd.MM.yyyy.): ");
 
-            rawInput = Console.ReadLine() ?? string.Empty;
+            rawInput = System.Console.ReadLine() ?? string.Empty;
         }
 
         return input;
@@ -103,7 +97,7 @@ static class ConsoleViewUtils
     {
         Semester semestar;
 
-        string rawInput = Console.ReadLine() ?? string.Empty;
+        string rawInput = System.Console.ReadLine() ?? string.Empty;
 
         if (rawInput == "W" || rawInput == "winter" || rawInput == "w")
             rawInput = "WINTER";
@@ -112,9 +106,9 @@ static class ConsoleViewUtils
 
         while (!Enum.TryParse(rawInput, true, out semestar))
         {
-            Console.WriteLine("Not a valid semester, try again: ");
+            System.Console.WriteLine("Not a valid semester, try again: ");
 
-            rawInput = Console.ReadLine() ?? string.Empty;
+            rawInput = System.Console.ReadLine() ?? string.Empty;
         }
 
         return semestar;
@@ -124,7 +118,7 @@ static class ConsoleViewUtils
     {
         FinancingStatus stat = 0;
 
-        string rawInput = Console.ReadLine() ?? string.Empty;
+        string rawInput = System.Console.ReadLine() ?? string.Empty;
 
         if (rawInput == "BUDZET" || rawInput == "budzet" || rawInput == "b")
             rawInput = "B";
@@ -133,9 +127,9 @@ static class ConsoleViewUtils
 
         while (!Enum.TryParse(rawInput, true, out stat))
         {
-            Console.WriteLine("Not a valid financing status, try again: ");
+            System.Console.WriteLine("Not a valid financing status, try again: ");
 
-            rawInput = Console.ReadLine() ?? string.Empty;
+            rawInput = System.Console.ReadLine() ?? string.Empty;
         }
 
         return stat;

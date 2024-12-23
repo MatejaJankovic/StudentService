@@ -1,9 +1,11 @@
+using StudentService.DAO;
 using StudentService.Model;
 using StudentService.Observer;
 using StudentService.Storage;
+using System.Xml.Linq;
 using Index = StudentService.Model.Index;
 
-namespace StudentService.Model.DAO;
+namespace StudentService.DAO;
 
 public class StudentDAO
 {
@@ -16,9 +18,12 @@ public class StudentDAO
     public Observable StudentObservable;
     public StudentDAO()
     {
-        _storage = new Storage<Student>("students.txt");
-        _students = _storage.Load();
-        StudentSubjectO = new SubjectO();   
+        _studentStorage = new Storage<Student>("students.txt");
+        _students = _studentStorage.Load();
+        StudentObservable = new Observable();
+
+        _subjectStorage = new Storage<Subject>("subjects.txt");
+        _subjects = _subjectStorage.Load();
     }
 
     private int GenerateStudentId()
@@ -101,16 +106,16 @@ public class StudentDAO
         return student;
     }
 
-    public Subject? RemoveSubjectForStudent(int studentId, int subjectId, StudentSubjectDAO studentSubjectDAO)
+    public Subject? RemoveSubjectForStudent(int studentid, int subjectid, StudentSubjectDAO studentSubjectDao)
     {
-        Student? student = GetStudentById(studentId);
+        Student? student = GetStudentById(studentid);
         if (student == null)
             return null;
-        Subject? subject = student.uncompletedSubjects.Find(s => s.id == subjectId);
+        Subject? subject = student.uncompletedSubjects.Find(s => s.id == subjectid);
         if (subject == null)
             return null;
         student.uncompletedSubjects.Remove(subject);
-        studentSubjectDAO.RemoveStudentSubject(studentId, subjectId);
+        studentSubjectDao.RemoveStudentSubject(studentid, subjectid);
         _studentStorage.Save(_students);
         StudentObservable.NotifyObservers();
         return subject;
@@ -123,10 +128,10 @@ public class StudentDAO
         StudentObservable.NotifyObservers();
     }
 
-    public void AddSubjectForStudent(int subjectId, int studentId)
+    public void AddSubjectForStudent(int subjectid, int studentid)
     {
-        Subject subject = _subjects.Find(subject => subject.id == subjectId);
-        _students.Find(student => student.id == studentId)!.uncompletedSubjects.Add(subject);
+        Subject subject = _subjects.Find(subject => subject.id == subjectid);
+        _students.Find(student => student.id == studentid)!.uncompletedSubjects.Add(subject);
         _studentStorage.Save(_students);
         StudentObservable.NotifyObservers();
     }
@@ -152,59 +157,59 @@ public class StudentDAO
     public List<Student>? FindStudentByText(string text)
     {
         string[] inputs = text.Split(',');
-        if(inputs.Length == 1)
+        if (inputs.Length == 1)
         {
-            string lastname = inputs[0];
-            return _students.FindAll(student => student.surname.Equals(lastname, StringComparison.OrdinalIgnoreCase));
+            string surname = inputs[0];
+            return _students.FindAll(student => student.surname.Equals(surname, StringComparison.OrdinalIgnoreCase));
         }
         else if (inputs.Length == 2)
         {
-            string lastname = inputs[0];
+            string surname = inputs[0];
             string name = inputs[1].Trim();
-            return _students.FindAll(student => student.surname.Equals(lastname, StringComparison.OrdinalIgnoreCase) && student.name.Equals(name, StringComparison.OrdinalIgnoreCase));
+            return _students.FindAll(student => student.surname.Equals(surname, StringComparison.OrdinalIgnoreCase) && student.name.Equals(name, StringComparison.OrdinalIgnoreCase));
         }
         else if (inputs.Length == 3)
         {
             string[] indexes = inputs[0].Split("-");
             if (indexes.Length != 3) return null;
-            string smark = indexes[0];
+            string designation = indexes[0];
             int num;
             int year;
 
             string name = inputs[1].Trim();
-            string lastname = inputs[2].Trim();
+            string surname = inputs[2].Trim();
 
             if (int.TryParse(indexes[1], out num) && int.TryParse(indexes[2], out year))
-                return _students.FindAll(student => student.index.enrollmentYear == year && student.index.enrollmentNumber == num && student.index.studyProgrammeDesignation.Equals(smark, StringComparison.OrdinalIgnoreCase) && student.name.Equals(name, StringComparison.OrdinalIgnoreCase) && student.surname.Equals(lastname, StringComparison.OrdinalIgnoreCase));
+                return _students.FindAll(student => student.index.enrollmentYear == year && student.index.enrollmentNumber == num && student.index.studyProgrammeDesignation.Equals(designation, StringComparison.OrdinalIgnoreCase) && student.name.Equals(name, StringComparison.OrdinalIgnoreCase) && student.surname.Equals(surname, StringComparison.OrdinalIgnoreCase));
         }
         return null;
     }
 
-    public void SortStudents(string columnName, int sortDirection)
+    public void SortStudents(string columnname, int sortDirection)
     {
-        switch (columnName)
+        switch (columnname)
         {
-            case "Index":
+            case "index":
                 _students = _students.OrderBy(s => s.index.studyProgrammeDesignation).ThenBy(s => s.index.enrollmentYear).ThenBy(s => s.index.enrollmentNumber).ToList();
                 break;
-            case "Name":
+            case "name":
                 _students = _students.OrderBy(s => s.name).ToList();
                 break;
-            case "Surname":
+            case "surname":
                 _students = _students.OrderBy(s => s.surname).ToList();
                 break;
-            case "YearOfStudy":
+            case "yearOfStudy":
                 _students = _students.OrderBy(s => s.yearOfStudy).ThenBy(s => s.name).ToList();
                 break;
-            case "Status":
+            case "status":
                 _students = _students.OrderBy(s => s.status).ThenBy(s => s.name).ToList();
                 break;
-            case "AverageGrade":
+            case "averageGrade":
                 _students = _students.OrderBy(s => s.averageGrade).ThenBy(s => s.name).ToList();
                 break;
         }
 
-        if(sortDirection == 1)
+        if (sortDirection == 1)
         {
             _students.Reverse();
         }
@@ -216,10 +221,10 @@ public class StudentDAO
     public List<Student> GetSortedSearchedSubjects(List<int> ids)
     {
         List<Student> retVal = new List<Student>();
-        foreach(int id in ids)
+        foreach (int id in ids)
         {
             Student? student = _students.Find(s => s.id == id);
-            if(student != null)
+            if (student != null)
             {
                 retVal.Add(student);
             }

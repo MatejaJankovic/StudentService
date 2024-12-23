@@ -1,4 +1,4 @@
-﻿using StudentService.Model.DAO;
+﻿using StudentService.DAO;
 
 namespace StudentService.Console;
 

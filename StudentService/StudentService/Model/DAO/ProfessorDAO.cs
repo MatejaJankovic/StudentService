@@ -1,14 +1,14 @@
 using StudentService.Model;
 using StudentService.Observer;
 using StudentService.Storage;
+using System.Xml.Linq;
 
-namespace StudentService.Model.DAO;
+namespace StudentService.DAO;
 
 public class ProfessorDAO
 {
     private List<Professor> _professors;
     private readonly Storage<Professor> _professorStorage;
-
     private readonly List<ProfessorDepartment> _professorDepartments;
     private readonly Storage<ProfessorDepartment> _professorDepartmentStorage;
 
@@ -16,9 +16,12 @@ public class ProfessorDAO
 
     public ProfessorDAO()
     {
-        _storage = new Storage<Professor>("professors.txt");
-        _professors = _storage.Load();
-        ProfessorSubjectO = new SubjectO(); 
+        _professorStorage = new Storage<Professor>("professors.txt");
+        _professors = _professorStorage.Load();
+
+        _professorDepartmentStorage = new Storage<ProfessorDepartment>("professorDepartment.txt");
+        _professorDepartments = _professorDepartmentStorage.Load();
+        ProfessorObservable = new Observable();
     }
 
     private int GenerateProfessorId()
@@ -33,7 +36,7 @@ public class ProfessorDAO
         _professors.Add(professor);
         _professorStorage.Save(_professors);
         ProfessorObservable.NotifyObservers();
-        
+
         return professor;
     }
 
@@ -71,16 +74,18 @@ public class ProfessorDAO
 
         if (professor.subjects.Count != 0 || professor.IdOfHeadDepartment != -1)
         {
-            if(_subjectDAO == null)
+            System.Console.WriteLine("Cannot remove professor that has subject/s or is head!");
+            Professor prof = new Professor();
+            prof.id = -1;
+            return prof;
+        }
+
+        List<ProfessorDepartment> listpd = _professorDepartments.FindAll(p => p.professorID == id);
+        if (listpd.Count > 0)
+        {
+            foreach (ProfessorDepartment pd in listpd)
             {
-                System.Console.WriteLine("Subject DAO not set but the operation requires it.");
-                return null;
-            }
-            Subject? subject = _subjectDAO.GetSubjectById(subjectID);
-            if (subject != null)
-            {
-                subject.subjectProfessor = -1;
-                _subjectDAO.UpdateSubject(subject);
+                _professorDepartments.Remove(pd);
             }
             _professorDepartmentStorage.Save(_professorDepartments);
         }
@@ -91,9 +96,9 @@ public class ProfessorDAO
         return professor;
     }
 
-    public void AddSubjectsForProfessor(List<Subject> subjects, int Id)
+    public void AddSubjectsForProfessor(List<Subject> subjects, int id)
     {
-        _professors.Find(professor => professor.id == Id)!.subjects = subjects;
+        _professors.Find(professor => professor.id == id)!.subjects = subjects;
         _professorStorage.Save(_professors);
     }
 
@@ -129,18 +134,18 @@ public class ProfessorDAO
 
         return null;
     }
-    
-    public Professor? FindProfessorById(int professorId)
+
+    public Professor? FindProfessorById(int professorid)
     {
-        return _professors.Find(p => p.id == professorId);
+        return _professors.Find(p => p.id == professorid);
     }
 
-    public bool CanProfessorBeAChief(int professorId)
+    public bool CanProfessorBeAChief(int professorid)
     {
-        Professor professor = GetProfessorById(professorId);
-        if(string.Equals(professor.degree, "vanredni profesor", StringComparison.OrdinalIgnoreCase) || string.Equals(professor.degree, "redovni profesor", StringComparison.OrdinalIgnoreCase))
+        Professor professor = GetProfessorById(professorid);
+        if (string.Equals(professor.degree, "vanredni profesor", StringComparison.OrdinalIgnoreCase) || string.Equals(professor.degree, "redovni profesor", StringComparison.OrdinalIgnoreCase))
         {
-            if(professor.yearsOfExperience >= 5)
+            if (professor.yearsOfExperience >= 5)
             {
                 return true;
             }
@@ -152,24 +157,24 @@ public class ProfessorDAO
         }
     }
 
-    public void SortProfessors(string columnName, int sortDirection)
+    public void SortProfessors(string columnname, int sortDirection)
     {
-        switch (columnName)
+        switch (columnname)
         {
-            case "Name":
-                _professors = _professors.OrderBy(p => p.name).ThenBy(p=>p.surname).ToList();
+            case "name":
+                _professors = _professors.OrderBy(p => p.name).ThenBy(p => p.surname).ToList();
                 break;
-            case "Surname":
+            case "surname":
                 _professors = _professors.OrderBy(p => p.surname).ThenBy(p => p.name).ToList();
                 break;
-            case "Degree":
+            case "degree":
                 _professors = _professors.OrderBy(p => p.degree).ThenBy(p => p.name).ToList();
                 break;
             case "E-mail":
                 _professors = _professors.OrderBy(p => p.emailAddress).ToList();
                 break;
         }
-        
+
         if (sortDirection == 1)
         {
             _professors.Reverse();
