@@ -117,18 +117,6 @@ public class Student : ISerializable
 
     public override string ToString()
     {
-        StringBuilder sb = new StringBuilder();
-        sb.Append("ID: " + id + ", ");
-        sb.Append("SURNAME: " + surname + ", ");
-        sb.Append("NAME: " + name + ", ");
-        sb.Append("BIRTH_DATE: " + birthDate + ", ");
-        sb.Append("PHONE_NUMBER: " + phoneNumber + ", ");
-        sb.Append("EMAIL_ADDRESS: " + emailAddress + ", ");
-        sb.Append("YEAR_OF_STUDY: " + yearOfStudy + ", ");
-        sb.Append("STATUS: " + status + ", ");
-        sb.Append("AVERAGE_GRADE: " + String.Format("{0:0.00}", averageGrade) + ", ");
-        sb.Append("ADDRESS: " + address + ", ");
-        sb.Append("INDEX: " + index);
-        return sb.ToString();
+        return $"Id: {id,5} | Surname: {surname,8} | Name: {name,8} | BirthDate: {birthDate,15} | PhoneNumber: {phoneNumber,12} | E-mail: {emailAddress,12} | YearOfStudy: {yearOfStudy,1} | Status: {status.ToString(),1} | AverageGrade: {String.Format("{0:0.00}", averageGrade),4} | {address} | {index} ";
     }
 }

@@ -3,6 +3,7 @@ using System.Globalization;
 using System.Text;
 using StudentService.Console;
 using StudentService.Storage.Serialization;
+using System.Xml.Linq;
 
 namespace StudentService.Model;
 
@@ -98,21 +99,7 @@ public class Professor : ISerializable
 
     public override string ToString()
     {
-        StringBuilder sb = new StringBuilder();
-        sb.Append("ID: " + id + ", ");
-        sb.Append("SURNAME: " + surname + ", ");
-        sb.Append("NAME: " + name + ", ");
-        sb.Append("BIRTH_DATE: " + birthDate + ", ");
-        sb.Append("PHONE_NUMBER: " + phoneNumber + ", ");
-        sb.Append("EMAIL_ADDRESS: " + emailAddress + ", ");
-        sb.Append("ID_CARD_NUMBER: " + idCardNumber + ", ");
-        sb.Append("DEGREE: " + degree + ", ");
-        sb.Append("YEARS_OF_EXPERIENCE: " + yearsOfExperience + ", ");
-        sb.Append("ADDRESS: " + address + ", ");
-        sb.Append("ID_OF_HEAD_DEPARTMENT: " + IdOfHeadDepartment);
-
-
-        return sb.ToString();
+        return $"Id: {id,5} | Surname: {surname,2} | Name: {name,2} | birthDate: {birthDate,2} | PhoneNumber: {phoneNumber,2} | E-mail: {emailAddress,2} | IDCardNumber: {idCardNumber,2} | Degree: {degree,2} | YearsOfExperience: {yearsOfExperience,2} | {address} | IDOfHeadDepartment: {IdOfHeadDepartment,2}";
     }
 
 }

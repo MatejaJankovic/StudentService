@@ -1,5 +1,8 @@
 ﻿using StudentService.Storage.Serialization;
+using System.Diagnostics.Metrics;
+using System.IO;
 using System.Text;
+using static System.Runtime.InteropServices.JavaScript.JSType;
 
 namespace StudentService.Model;
 
@@ -46,12 +49,6 @@ public class Address : ISerializable
 
     public override string ToString()
     {
-        StringBuilder sb = new StringBuilder();
-        sb.Append("STREET: " + street + ", ");
-        sb.Append("STREET_NUMBER: " + streetNumber + ", ");
-        sb.Append("PLACE: " + place + ", ");
-        sb.Append("COUNTRY: " + country);
-
-        return sb.ToString();
+        return $"Street: {street,10} | Number: {streetNumber,2} | Place: {place,6} | Country: {country,6}";
     }
 }

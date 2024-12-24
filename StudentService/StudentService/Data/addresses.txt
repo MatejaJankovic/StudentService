@@ -1,9 +1,0 @@
-0|Jug Bogdana|95|Banja Luka|BiH
-1|Cara Lazara|12|Novi Sad|Srb
-2|Kneza Milosa|45|Banja Luka|BiH
-3|Zmaj Jovina|78|Subotica|Srb
-4|Dusanova|532|Novi Pazar|Srb
-6|Radnicka|5|Bijeljina|BiH
-7|Partizanska|60|Zrenjanin|Srb
-8|Novosadska|25|Sombor|Srb
-9|Zeleznicka|18|Pancevo|Srb

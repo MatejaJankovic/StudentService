@@ -40,12 +40,7 @@ public class Index : ISerializable
 
     public override string ToString()
     {
-        StringBuilder sb = new StringBuilder();
-        sb.Append("STUDY_PROGRAMME_DESIGNATION: " + studyProgrammeDesignation + ", ");
-        sb.Append("ENROLLMENT_NUMBER: " + enrollmentNumber + ", ");
-        sb.Append("ENROLLMENT_YEAR: " + enrollmentYear);
-       
-        return sb.ToString();
+        return $"StudyProgrammeDesignation: {studyProgrammeDesignation,3} | EnrollmentNumber: {enrollmentNumber,2} | EnrollmentYear: {enrollmentYear,4}";
     }
     public string WPFAppToString()
     {

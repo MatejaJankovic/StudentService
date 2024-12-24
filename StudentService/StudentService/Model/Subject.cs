@@ -2,6 +2,7 @@
 using StudentService.DAO;
 using StudentService.Console;
 using System.Text;
+using System.Xml.Linq;
 
 namespace StudentService.Model;
 
@@ -69,29 +70,13 @@ public class Subject : ISerializable
 
     public override string ToString()
     {
-        StringBuilder sb = new StringBuilder();
         if (professorID != -1)
         {
-            sb.Append("ID: " + id + ", ");
-            sb.Append("SUBJECT_CODE: " + subjectCode + ", ");
-            sb.Append("NAME: " + name + ", ");
-            sb.Append("SEMESTER: " + semester + ", ");
-            sb.Append("COLLEGE_YEAR: " + collegeYear + ", ");
-            sb.Append("ESPB: " + ESPB + ", ");
-            sb.Append("PROFESSOR_ID: " + professor.id + ", ");
-            sb.Append("PROFESSOR_SURNAME: " + professor.surname + ", ");
-            sb.Append("PROFESSOR_NAME: " + professor.name);
+            return $"Id: {id,5} | SubjectCode: {subjectCode,2} | Name: {name,3} | Semester: {semester,3} | CollegeYear {collegeYear,3} | ESPB: {ESPB,3} | ProfessorID: {professor.id,3} | Surname: {professor.surname} | Name: {professor.name}";
         }
         else
         {
-            sb.Append("ID: " + id + ", ");
-            sb.Append("SUBJECT_CODE: " + subjectCode + ", ");
-            sb.Append("NAME: " + name + ", ");
-            sb.Append("SEMESTER: " + semester + ", ");
-            sb.Append("COLLEGE_YEAR: " + collegeYear + ", ");
-            sb.Append("ESPB: " + ESPB + ", ");
-            sb.Append("PROFESSOR DOESN'T EXIST");
+            return $"Id: {id,5} | SubjectCode: {subjectCode,2} | Name: {name,3} | Semester: {semester,3} | CollegeYear {collegeYear,3} | ESPB: {ESPB,3} | No Professor";
         }
-        return sb.ToString();
     }
 }

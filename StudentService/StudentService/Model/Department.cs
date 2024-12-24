@@ -1,5 +1,7 @@
 ﻿using StudentService.Storage.Serialization;
+using System.Reflection.Emit;
 using System.Text;
+using System.Xml.Linq;
 
 namespace StudentService.Model;
 
@@ -50,23 +52,13 @@ public class Department : ISerializable
 
     public override string ToString()
     {
-        StringBuilder sb = new StringBuilder();
         if (headOfTheDepartment != null) 
         {
-            sb.Append("ID: " + id + ", "); 
-            sb.Append("DEPARTMENT_CODE: " + departmentCode + ", ");
-            sb.Append("DEPARTMENT_NAME: " + departmentName + ", ");
-            sb.Append("HEAD_OF_THE_DEPARTMENT_ID: " + headOfTheDepartmentID + ", ");
-            sb.Append("SURNAME: " + headOfTheDepartment.surname + ", ");
-            sb.Append("NAME: " + headOfTheDepartment.name);
+            return $"Id: {id,5} | DepCode: {departmentCode,2} | DepName: {departmentName,2} | Head: {headOfTheDepartment.id} | Surname: {headOfTheDepartment.surname} | Name: {headOfTheDepartment.name}";
         }
         else
         {
-            sb.Append("ID: " + id + ", ");
-            sb.Append("DEPARTMENT_CODE: " + departmentCode + ", ");
-            sb.Append("DEPARTMENT_NAME: " + departmentName + ", ");
-            sb.Append("HEAD OF THE DEPARTMENT DOESN'T EXIST");
+            return $"Id: {id,5} | DepCode: {departmentCode,2} | Name: {departmentName,2} | No Head";
         }
-        return sb.ToString();
     }
 }

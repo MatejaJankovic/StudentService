@@ -1,5 +1,4 @@
 ﻿using StudentService.Storage.Serialization;
-using System.Text;
 using StudentService.Console;
 
 namespace StudentService.Model;
@@ -51,14 +50,7 @@ public class Grade : ISerializable
 
     public override string ToString()
     {
-        StringBuilder sb = new StringBuilder();
-        sb.Append("ID: " + id + ", ");
-        sb.Append("STUDENT: " + student + ", ");
-        sb.Append("SUBJECT: " + subject + ", ");
-        sb.Append("GRADE: " + grade + ", ");
-        sb.Append("EXAM_DATE: " + examDate);
-
-        return sb.ToString();
+        return $"Id: {id,5} | StudentID: {studentID,2} | SubjectID: {subjectID,2} | Grade: {grade,2} | Date {examDate,5}";
     }
 
     public override bool Equals(object obj)
