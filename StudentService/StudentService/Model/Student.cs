@@ -43,7 +43,7 @@ public class Student : ISerializable
         index = new Index();
     }
 
-    public Student(string surname, string name, DateOnly birthDate, string street, int streetNumber, string place, string country, string phoneNumber, string emailAddress, string studyProgramme, int enrollmentNumber, int enrollmentYear, int year, FinancingStatus status)
+    public Student(string surname, string name, DateOnly birthDate, string street, string streetNumber, string place, string country, string phoneNumber, string emailAddress, string studyProgramme, int enrollmentNumber, int enrollmentYear, int year, FinancingStatus status)
     {
         this.surname = surname;
         this.name = name;
@@ -83,7 +83,7 @@ public class Student : ISerializable
         status = (FinancingStatus)Enum.Parse(typeof(FinancingStatus), values[7]);
         averageGrade = float.Parse(values[8]);
         address.street = values[9];
-        address.streetNumber = int.Parse(values[10]);
+        address.streetNumber = values[10];
         address.place = values[11];
         address.country = values[12];
         index.studyProgrammeDesignation = values[13];
@@ -105,7 +105,7 @@ public class Student : ISerializable
             status.ToString(),
             String.Format("{0:0.00}", averageGrade),
             address.street,
-            address.streetNumber.ToString(),
+            address.streetNumber,
             address.place,
             address.country,
             index.studyProgrammeDesignation,

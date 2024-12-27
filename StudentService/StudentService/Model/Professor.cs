@@ -39,7 +39,7 @@ public class Professor : ISerializable
         subjects = new List<Subject>();
         address = new Address();
     }
-    public Professor(string surname, string name, DateOnly date, string street, int streetNumber, string place, string country, string phoneNumber,
+    public Professor(string surname, string name, DateOnly date, string street, string streetNumber, string place, string country, string phoneNumber,
                     string email, int idCardNumber, string degree, int years)
     {
         IdOfHeadDepartment = -1;
@@ -67,7 +67,7 @@ public class Professor : ISerializable
         degree = values[7];
         yearsOfExperience = int.Parse(values[8]);
         address.street = values[9];
-        address.streetNumber = int.Parse(values[10]);
+        address.streetNumber = values[10];
         address.place = values[11];
         address.country = values[12];
         IdOfHeadDepartment = int.Parse(values[13]);
@@ -88,7 +88,7 @@ public class Professor : ISerializable
             degree,
             yearsOfExperience.ToString(),
             address.street,
-            address.streetNumber.ToString(),
+            address.streetNumber,
             address.place,
             address.country,
             IdOfHeadDepartment.ToString()

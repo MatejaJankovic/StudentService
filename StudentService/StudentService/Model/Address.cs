@@ -11,7 +11,7 @@ public class Address : ISerializable
     public int id { get; set; }
     public string street { get; set; }
 
-    public int streetNumber { get; set; }
+    public string streetNumber { get; set; }
 
     public string place { get; set; }
 
@@ -19,7 +19,7 @@ public class Address : ISerializable
 
     public Address() { }
 
-    public Address(string street, int streetNumber, string place, string country)
+    public Address(string street, string streetNumber, string place, string country)
     {
         this.street = street;
         this.streetNumber = streetNumber;
@@ -30,7 +30,7 @@ public class Address : ISerializable
     public void FromCSV(string[] values)
     {
         street = values[1];
-        streetNumber = int.Parse(values[2]);
+        streetNumber = values[2];
         place = values[3];
         country = values[4];
     }

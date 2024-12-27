@@ -42,7 +42,7 @@ public class Index : ISerializable
     {
         return $"StudyProgrammeDesignation: {studyProgrammeDesignation,3} | EnrollmentNumber: {enrollmentNumber,2} | EnrollmentYear: {enrollmentYear,4}";
     }
-    public string WPFAppToString()
+    public string GUIToString()
     {
         return $"{studyProgrammeDesignation}-{enrollmentNumber}-{enrollmentYear}";
     }
