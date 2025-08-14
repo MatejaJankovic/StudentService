@@ -1,5 +1,4 @@
-﻿using StudentService.Model;
-using StudentService.Storage.Serialization;
+﻿using StudentService.Storage.Serialization;
 
 namespace StudentService.Storage;
 
