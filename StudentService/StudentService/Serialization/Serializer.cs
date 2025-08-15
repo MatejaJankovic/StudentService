@@ -2,7 +2,6 @@
 
 namespace StudentService.Serialization
 {
-    // Generički (de)serializer za linijski "CSV" format sa delimiterom '|'
     class Serializer<T> where T : ISerializable, new()
     {
         private const char Delimiter = '|';
@@ -27,7 +26,7 @@ namespace StudentService.Serialization
             foreach (string raw in lines)
             {
                 var line = raw?.TrimEnd();
-                if (string.IsNullOrWhiteSpace(line)) continue; // preskoči prazne redove
+                if (string.IsNullOrWhiteSpace(line)) continue;
 
                 string[] csvValues = line.Split(Delimiter);
                 var obj = new T();

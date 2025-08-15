@@ -1,42 +1,64 @@
-﻿namespace StudentService.Model
+﻿using System;
+using System.Text.RegularExpressions;
+using StudentService.Serialization;
+
+namespace StudentService.Model
 {
-    public class Index
+    public class Index : ISerializable
     {
         public int Id { get; set; }
         public string IndexId { get; set; } = "";
         public int IndexNum { get; set; }
         public int IndexYear { get; set; }
 
-        public Index() { }
-        public Index(string indexId, int indexNum, int indexYear)
-        { IndexId = indexId; IndexNum = indexNum; IndexYear = indexYear; }
+        public override string ToString() => $"{IndexId}-{IndexNum}/{IndexYear}";
 
-        public static Index Parse(string s)
+        public static Index Parse(string v)
         {
-            var parts = s.Split('/');
-            if (parts.Length != 3) throw new ArgumentException("Not correct index");
-            return new Index
-            {
-                IndexId = parts[0],
-                IndexNum = int.Parse(parts[1]),
-                IndexYear = int.Parse(parts[2])
-            };
-        }
+            if (string.IsNullOrWhiteSpace(v)) throw new ArgumentException("Index empty.");
 
-        public override string ToString() => $"{IndexId}/{IndexNum}/{IndexYear}";
+            var mDash = Regex.Match(v, @"^(?<id>[A-Za-z]+)-(?<num>\d{1,3})/(?<year>\d{4})$");
+            if (mDash.Success)
+            {
+                return new Index
+                {
+                    IndexId = mDash.Groups["id"].Value,
+                    IndexNum = int.Parse(mDash.Groups["num"].Value),
+                    IndexYear = int.Parse(mDash.Groups["year"].Value)
+                };
+            }
+
+            var mSlash = Regex.Match(v, @"^(?<id>[A-Za-z]+)/(?<num>\d{1,3})/(?<year>\d{4})$");
+            if (mSlash.Success)
+            {
+                return new Index
+                {
+                    IndexId = mSlash.Groups["id"].Value,
+                    IndexNum = int.Parse(mSlash.Groups["num"].Value),
+                    IndexYear = int.Parse(mSlash.Groups["year"].Value)
+                };
+            }
+
+            throw new ArgumentException($"Invalid index format: {v}");
+        }
 
         public string[] ToCSV()
         {
-            string merged = $"{IndexId}/{IndexNum}/{IndexYear}";
-            return new[] { Id.ToString(), merged };
+            return new[]
+            {
+                Id.ToString(),
+                ToString()
+            };
         }
 
-        public void FromCSV(string[] v)
+        public void FromCSV(string[] values)
         {
-            Id = int.Parse(v[0]);
-            IndexId = v[1];
-            IndexNum = int.Parse(v[2]);
-            IndexYear = int.Parse(v[3]);
+            if (values.Length < 2) throw new ArgumentException("Index CSV expects 2 fields.");
+            Id = int.Parse(values[0]);
+            var parsed = Parse(values[1]);
+            IndexId = parsed.IndexId;
+            IndexNum = parsed.IndexNum;
+            IndexYear = parsed.IndexYear;
         }
     }
 }

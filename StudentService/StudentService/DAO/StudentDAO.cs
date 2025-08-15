@@ -1,4 +1,6 @@
-﻿using StudentService.Model;
+﻿using System.Collections.Generic;
+using System.Linq;
+using StudentService.Model;
 using StudentService.Observer;
 using StudentService.Serialization;
 
@@ -19,11 +21,11 @@ namespace StudentService.DAO
 
         public List<Student> All() => _students;
 
-        public Student? FindById(int id) => _students.Find(s => s.Id == id);
+        public Student? FindById(int id) => _students.FirstOrDefault(s => s.Id == id);
 
         public Student Add(Student s)
         {
-            s.Id = CreateID();
+            if (s.Id == 0) s.Id = CreateID();
             _students.Add(s);
             _storage.Save(_students);
             NotifyObservers();
@@ -33,12 +35,12 @@ namespace StudentService.DAO
         public Student? Update(Student s)
         {
             var old = FindById(s.Id);
-            if (old is null) return null;
+            if (old == null) return null;
 
             old.Name = s.Name;
             old.Surname = s.Surname;
             old.BDate = s.BDate;
-            old.Address = s.Address;
+            old.Address = s.Address;   // ⬅️ Adress ➜ Address
             old.PhoneNumber = s.PhoneNumber;
             old.Email = s.Email;
             old.Index = s.Index;
@@ -53,7 +55,7 @@ namespace StudentService.DAO
         public Student? Remove(int id)
         {
             var s = FindById(id);
-            if (s is null) return null;
+            if (s == null) return null;
 
             _students.Remove(s);
             _storage.Save(_students);
