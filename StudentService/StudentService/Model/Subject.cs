@@ -1,50 +1,30 @@
 ﻿using StudentService.Serialization;
-using System;
-using System.Collections.Generic;
 
 namespace StudentService.Model
 {
     public class Subject : ISerializable
     {
         public int Id { get; set; }
-        public string id { get; set; }
-        public string Name { get; set; }
-        public string Semester { get; set; }
+        public string id { get; set; } = "";
+        public string Name { get; set; } = "";
+        public string Semester { get; set; } = "";
         public int YearOfStudy { get; set; }
-        public Professor Professor { get; set; }
+        public Professor? Professor { get; set; }
         public int Espb { get; set; }
 
-        public List<Student> StudentsPassed { get; set; }
-        public List<Student> StudentsFailled { get; set; }
+        public List<Student> StudentsPassed { get; set; } = new();
+        public List<Student> StudentsFailled { get; set; } = new();
 
-        public Subject()
+        public Subject() { }
+
+        public Subject(int id, string name, string semester, int yearOfStudy, Professor? professor, int points)
         {
-            StudentsPassed = new List<Student>();
-            StudentsFailled = new List<Student>();
+            Id = id; Name = name; Semester = semester; YearOfStudy = yearOfStudy; Professor = professor; Espb = points;
         }
 
-        public Subject(int id, string name, string semester, int yearOfStudy, Professor professor, int points, List<Student> studentsPassed, List<Student> studentsFailled)
+        public Subject(string code, string name, int points, Professor? profesor, string semester, int year)
         {
-            Id = id;
-            Name = name;
-            Semester = semester;
-            YearOfStudy = yearOfStudy;
-            Professor = professor;
-            Espb = points;
-            StudentsPassed = studentsPassed ?? new List<Student>();
-            StudentsFailled = studentsFailled ?? new List<Student>();
-        }
-
-        public Subject(string idd, string name, int points, Professor profesor, string semester, int year)
-        {
-            id = idd;
-            Name = name;
-            Espb = points;
-            Professor = profesor;
-            Semester = semester;
-            YearOfStudy = year;
-            StudentsPassed = new List<Student>();
-            StudentsFailled = new List<Student>();
+            id = code; Name = name; Espb = points; Professor = profesor; Semester = semester; YearOfStudy = year;
         }
 
         public string[] ToCSV()
@@ -53,27 +33,24 @@ namespace StudentService.Model
             return new[]
             {
                 Id.ToString(),
-                id ?? "",
-                Name ?? "",
-                Semester ?? "",
+                id,
+                Name,
+                Semester,
                 YearOfStudy.ToString(),
                 professorId,
-                Espb.ToString(),
+                Espb.ToString()
             };
         }
 
-        public void FromCSV(string[] values)
+        public void FromCSV(string[] v)
         {
-            if (values == null || values.Length < 7)
-                throw new ArgumentException("Invalid CSV for Subject");
-
-            Id = int.Parse(values[0]);
-            id = values[1];
-            Name = values[2];
-            Semester = values[3];
-            YearOfStudy = int.Parse(values[4]);
-            Professor = string.IsNullOrWhiteSpace(values[5]) ? null : new Professor { Id = int.Parse(values[5]) };
-            Espb = int.Parse(values[6]);
+            Id = int.Parse(v[0]);
+            id = v[1];
+            Name = v[2];
+            Semester = v[3];
+            YearOfStudy = int.Parse(v[4]);
+            Professor = v[5] != "" ? new Professor { Id = int.Parse(v[5]) } : null;
+            Espb = int.Parse(v[6]);
         }
     }
 }
