@@ -4,8 +4,5 @@
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:local="clr-namespace:GUI"
-        mc:Ignorable="d"
-        Title="Student service"
-        WindowStartupLocation="CenterScreen"
-        KeyDown="Window_KeyDown" Width="892" d:DesignHeight="618.725" >
+        mc:Ignorable="d">
 </Window>
