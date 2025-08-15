@@ -5,7 +5,18 @@ VisualStudioVersion = 17.11.35327.3
 MinimumVisualStudioVersion = 10.0.40219.1
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "StudentService", "StudentService\StudentService.csproj", "{4CFDF7F5-C9F2-42A8-8C85-B140705066EF}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "GUI", "GUI\GUI.csproj", "{BCE06F84-2B5E-424C-BAAF-57F53ED14DC8}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "GUI", "GUI\GUI.csproj", "{BCE06F84-2B5E-424C-BAAF-57F53ED14DC8}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Data", "Data", "{3A16918F-AA94-4048-91E5-D6895DD9C5E1}"
+	ProjectSection(SolutionItems) = preProject
+		departments.txt = departments.txt
+		addresses.txt = addresses.txt
+		failedExams.txt = failedExams.txt
+		grades.txt = grades.txt
+		professors.txt = professors.txt
+		students.txt = students.txt
+		subjects.txt = subjects.txt
+	EndProjectSection
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
