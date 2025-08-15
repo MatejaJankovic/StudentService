@@ -1,4 +1,7 @@
-﻿using StudentService.Model;
+﻿using System;
+using System.Collections.Generic;
+using System.Linq;
+using StudentService.Model;
 using StudentService.Observer;
 using StudentService.Serialization;
 
@@ -19,12 +22,13 @@ namespace StudentService.DAO
 
         public List<Subject> All() => _subjects;
 
-        public Subject? FindById(int id) => _subjects.Find(s => s.Id == id);
+        public Subject? FindById(int id) => _subjects.FirstOrDefault(s => s.Id == id);
 
         public Subject Add(Subject subject)
         {
-            subject.Id = CreateID();
-            NormalizeSemester(subject);
+            if (subject == null) throw new ArgumentNullException(nameof(subject));
+            if (subject.Id == 0) subject.Id = CreateID();
+
             _subjects.Add(subject);
             _storage.Save(_subjects);
             NotifyObservers();
@@ -33,17 +37,17 @@ namespace StudentService.DAO
 
         public Subject? Update(Subject subject)
         {
+            if (subject == null) throw new ArgumentNullException(nameof(subject));
             var old = FindById(subject.Id);
-            if (old is null) return null;
+            if (old == null) return null;
 
             old.id = subject.id;
             old.Name = subject.Name;
             old.Semester = subject.Semester;
             old.YearOfStudy = subject.YearOfStudy;
-            old.Professor = subject.Professor;
             old.Espb = subject.Espb;
+            old.Professor = subject.Professor;
 
-            NormalizeSemester(old);
             _storage.Save(_subjects);
             NotifyObservers();
             return old;
@@ -51,29 +55,23 @@ namespace StudentService.DAO
 
         public Subject? Remove(int id)
         {
-            var s = FindById(id);
-            if (s is null) return null;
+            var subj = FindById(id);
+            if (subj == null) return null;
 
-            _subjects.Remove(s);
+            _subjects.Remove(subj);
             _storage.Save(_subjects);
             NotifyObservers();
-            return s;
+            return subj;
         }
 
         public void RemoveProfessor(int subjectId)
         {
-            var s = FindById(subjectId);
-            if (s is null) return;
+            var subj = FindById(subjectId);
+            if (subj == null) return;
 
-            s.Professor = null;
+            subj.Professor = null;
             _storage.Save(_subjects);
             NotifyObservers();
-        }
-
-        private static void NormalizeSemester(Subject s)
-        {
-            if (s.Semester == "0") s.Semester = "Zimski";
-            else if (s.Semester == "1") s.Semester = "Letnji";
         }
     }
 }

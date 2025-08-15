@@ -1,4 +1,5 @@
-﻿using StudentService.DAO;
+﻿using System.Collections.Generic;
+using System.Linq;
 using StudentService.Model;
 using StudentService.Observer;
 using StudentService.Serialization;
@@ -9,32 +10,60 @@ namespace StudentService.DAO
     {
         private readonly List<Grade> _grades;
         private readonly Storage<Grade> _storage;
-        private readonly StudentDAO _studentDAO;
-        private readonly SubjectDAO _subjectDAO;
 
-        public GradeDAO(StudentDAO studentDAO, SubjectDAO subjectDAO)
+        // za resolve veza pri učitavanju
+        private readonly StudentDAO _students = new();
+        private readonly SubjectDAO _subjects = new();
+
+        public GradeDAO()
         {
             _storage = new Storage<Grade>("grades.txt");
             _grades = _storage.Load();
 
-            _studentDAO = studentDAO;
-            _subjectDAO = subjectDAO;
+            // doseta ID-eva ako fale (u tvom fajlu id nije eksplicitno naveden)
+            NormalizeIds();
+            // resolve referenci
+            ResolveRefs();
         }
 
-        public GradeDAO() : this(new StudentDAO(), new SubjectDAO()) { }
+        private void NormalizeIds()
+        {
+            int next = _grades.Count == 0 ? 1 : 1;
+            for (int i = 0; i < _grades.Count; i++)
+            {
+                if (_grades[i].Id <= 0) _grades[i].Id = next;
+                next++;
+            }
+        }
 
-        private int CreateID() => _grades.Count == 0 ? 1 : _grades[^1].Id + 1;
+        private void ResolveRefs()
+        {
+            foreach (var g in _grades)
+            {
+                if (g.Student != null)
+                    g.Student = _students.FindById(g.Student.Id);
+
+                if (g.Subject != null)
+                    g.Subject = _subjects.FindById(g.Subject.Id);
+            }
+        }
+
+        private int CreateID() => _grades.Count == 0 ? 1 : _grades.Max(x => x.Id) + 1;
 
         public List<Grade> All() => _grades;
 
-        public Grade Add(Student student, Subject subject, int value, DateOnly? examDate)
+        public Grade? FindById(int id) => _grades.FirstOrDefault(g => g.Id == id);
+
+        public List<Grade> ForStudent(int studentId)
+            => _grades.Where(g => g.Student != null && g.Student.Id == studentId).ToList();
+
+        public Grade Add(Grade g)
         {
-            var g = new Grade(student, subject)
-            {
-                Id = CreateID(),
-                ValueOfGrade = value,
-                ExamDate = examDate
-            };
+            if (g.Id == 0) g.Id = CreateID();
+
+            // refresh referenci na canonical objekte iz DAO sloja
+            if (g.Student != null) g.Student = _students.FindById(g.Student.Id);
+            if (g.Subject != null) g.Subject = _subjects.FindById(g.Subject.Id);
 
             _grades.Add(g);
             _storage.Save(_grades);
@@ -42,15 +71,13 @@ namespace StudentService.DAO
             return g;
         }
 
-        public Grade? FindById(int id) => _grades.Find(g => g.Id == id);
-
-        public Grade? Update(Grade grade)
+        public Grade? Update(Grade g)
         {
-            var old = FindById(grade.Id);
-            if (old is null) return null;
+            var old = FindById(g.Id);
+            if (old == null) return null;
 
-            old.ValueOfGrade = grade.ValueOfGrade;
-            old.ExamDate = grade.ExamDate;
+            old.ValueOfGrade = g.ValueOfGrade;
+            old.ExamDate = g.ExamDate;
 
             _storage.Save(_grades);
             NotifyObservers();
@@ -60,26 +87,12 @@ namespace StudentService.DAO
         public Grade? Remove(int id)
         {
             var g = FindById(id);
-            if (g is null) return null;
+            if (g == null) return null;
 
             _grades.Remove(g);
             _storage.Save(_grades);
             NotifyObservers();
             return g;
-        }
-
-        public List<Grade> GetForStudent(int studentId)
-        {
-            return _grades.Where(g => g.Student.Id == studentId)
-                          .Select(g => new Grade
-                          {
-                              Id = g.Id,
-                              ValueOfGrade = g.ValueOfGrade,
-                              ExamDate = g.ExamDate,
-                              Student = _studentDAO.FindById(g.Student.Id)!,
-                              Subject = _subjectDAO.FindById(g.Subject.Id)!
-                          })
-                          .ToList();
         }
     }
 }

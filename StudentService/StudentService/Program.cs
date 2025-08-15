@@ -1,11 +1,19 @@
-﻿// See https://aka.ms/new-console-template for more information
+﻿using System;
+using StudentService.Controller;
 
-namespace StudentService;
-
-class Program
+namespace StudentService
 {
-    static void Main()
+    internal class Program
     {
+        static void Main(string[] args)
+        {
+            var studentCtrl = new StudentController();
+            var professorCtrl = new ProfessorController();
+            var subjectCtrl = new SubjectController();
 
+            Console.WriteLine($"Students:   {studentCtrl.All().Count}");
+            Console.WriteLine($"Professors: {professorCtrl.All().Count}");
+            Console.WriteLine($"Subjects:   {subjectCtrl.All().Count}");
+        }
     }
 }

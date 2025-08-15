@@ -1,4 +1,6 @@
-﻿using StudentService.Model;
+﻿using System.Collections.Generic;
+using System.Linq;
+using StudentService.Model;
 using StudentService.Observer;
 using StudentService.Serialization;
 
@@ -19,11 +21,11 @@ namespace StudentService.DAO
 
         public List<Professor> All() => _professors;
 
-        public Professor? FindById(int id) => _professors.Find(p => p.Id == id);
+        public Professor? FindById(int id) => _professors.FirstOrDefault(p => p.Id == id);
 
         public Professor Add(Professor p)
         {
-            p.Id = CreateID();
+            if (p.Id == 0) p.Id = CreateID();
             _professors.Add(p);
             _storage.Save(_professors);
             NotifyObservers();
@@ -33,12 +35,12 @@ namespace StudentService.DAO
         public Professor? Update(Professor p)
         {
             var old = FindById(p.Id);
-            if (old is null) return null;
+            if (old == null) return null;
 
             old.Surname = p.Surname;
             old.Name = p.Name;
             old.DateOfBirth = p.DateOfBirth;
-            old.Address = p.Address;
+            old.Address = p.Address;     // ⬅️ Adress ➜ Address
             old.PhoneNumber = p.PhoneNumber;
             old.Email = p.Email;
             old.SocSecNum = p.SocSecNum;
@@ -54,7 +56,7 @@ namespace StudentService.DAO
         public Professor? Remove(int id)
         {
             var p = FindById(id);
-            if (p is null) return null;
+            if (p == null) return null;
 
             _professors.Remove(p);
             _storage.Save(_professors);
@@ -62,29 +64,31 @@ namespace StudentService.DAO
             return p;
         }
 
-        public void AddSubjectToProfessor(int professorId, Subject subject)
+        public void AddSubject(int professorId, Subject subject)
         {
-            var prof = FindById(professorId);
-            if (prof is null) return;
+            var p = FindById(professorId);
+            if (p == null || subject == null) return;
 
-            if (!prof.Subjects.Any(s => s.Id == subject.Id))
-                prof.Subjects.Add(subject);
-
-            _storage.Save(_professors);
-            NotifyObservers();
+            if (!p.Subjects.Any(s => s.Id == subject.Id))
+            {
+                p.Subjects.Add(subject);
+                _storage.Save(_professors);
+                NotifyObservers();
+            }
         }
 
         public void RemoveSubject(int professorId, int subjectId)
         {
-            var prof = FindById(professorId);
-            if (prof is null) return;
+            var p = FindById(professorId);
+            if (p == null) return;
 
-            var subj = prof.Subjects.FirstOrDefault(s => s.Id == subjectId);
-            if (subj is not null)
-                prof.Subjects.Remove(subj);
-
-            _storage.Save(_professors);
-            NotifyObservers();
+            var subj = p.Subjects.FirstOrDefault(s => s.Id == subjectId);
+            if (subj != null)
+            {
+                p.Subjects.Remove(subj);
+                _storage.Save(_professors);
+                NotifyObservers();
+            }
         }
     }
 }
