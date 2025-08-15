@@ -1,69 +1,45 @@
 ﻿using StudentService.Serialization;
-using System;
-using System.Collections.Generic;
-using System.Linq;
 
 namespace StudentService.Model
 {
     public class Department : ISerializable
     {
         public int Id { get; set; }
-        public string DepartmentID { get; set; }
-        public string DepartmentName { get; set; }
-        public List<Professor> professors { get; set; }
+        public string DepartmentID { get; set; } = "";
+        public string DepartmentName { get; set; } = "";
+        public List<Professor> professors { get; set; } = new();
         public int? DepartmentBossIdPlaceholder { get; private set; }
-        public Professor DepartmentBoss { get; set; }
+        public Professor? DepartmentBoss { get; set; }
 
-        public Department()
-        {
-            professors = new List<Professor>();
-        }
-
+        public Department() { }
         public Department(string departmentID, string departmentName)
+        { DepartmentID = departmentID; DepartmentName = departmentName; }
+
+        public void FromCSV(string[] v)
         {
-            DepartmentID = departmentID;
-            DepartmentName = departmentName;
-            professors = new List<Professor>();
-        }
+            Id = int.Parse(v[0]);
+            DepartmentID = v[1];
+            DepartmentName = v[2];
 
-        public void FromCSV(string[] values)
-        {
-            if (values == null || values.Length < 4)
-                throw new ArgumentException("Invalid CSV for Department");
-
-            Id = int.Parse(values[0]);
-            DepartmentID = values[1];
-            DepartmentName = values[2];
-
-            string bossIdRaw = values[3];
+            string bossIdRaw = v.Length > 3 ? v[3] : "";
             if (string.IsNullOrWhiteSpace(bossIdRaw))
-            {
-                DepartmentBoss = null;
-                DepartmentBossIdPlaceholder = null;
-            }
+            { DepartmentBoss = null; DepartmentBossIdPlaceholder = null; }
             else
-            {
-                DepartmentBossIdPlaceholder = int.Parse(bossIdRaw);
-            }
+            { DepartmentBossIdPlaceholder = int.Parse(bossIdRaw); }
         }
 
-        public string[] ToCSV()
+        public string[] ToCSV() => new[]
         {
-            return new[]
-            {
-                Id.ToString(),
-                DepartmentID ?? "",
-                DepartmentName ?? "",
-                DepartmentBoss != null ? DepartmentBoss.Id.ToString() : ""
-            };
-        }
+            Id.ToString(),
+            DepartmentID,
+            DepartmentName,
+            DepartmentBoss != null ? DepartmentBoss.Id.ToString() : ""
+        };
 
         public void ResolveDepartmentBoss(List<Professor> allProfessors)
         {
             if (DepartmentBossIdPlaceholder.HasValue)
-            {
                 DepartmentBoss = allProfessors.FirstOrDefault(p => p.Id == DepartmentBossIdPlaceholder.Value);
-            }
         }
     }
 }
