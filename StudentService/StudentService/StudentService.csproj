@@ -8,9 +8,9 @@
 	</PropertyGroup>
 
 	<ItemGroup>
-		<Content Include="..\Data\**\*.*">
+		<Content Include="..\Data\**\*">
+			<CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
 			<Link>Data\%(RecursiveDir)%(Filename)%(Extension)</Link>
-			<CopyToOutputDirectory>Always</CopyToOutputDirectory>
 		</Content>
 	</ItemGroup>
 
