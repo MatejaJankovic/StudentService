@@ -1,84 +1,65 @@
 ﻿using System.Collections.Generic;
 using System.Linq;
 using StudentService.Model;
-using StudentService.Observer;
 using StudentService.Serialization;
 
 namespace StudentService.DAO
 {
-    public class FailedExamDAO : SubjectNotifier
+    public class FailedExamDAO
     {
-        private readonly List<FailedExam> _failed;
-        private readonly Storage<FailedExam> _storage;
-
-        private readonly StudentDAO _students = new();
-        private readonly SubjectDAO _subjects = new();
+        private readonly Storage<FailedExam> _storage = new("failedExams.txt");
+        private readonly List<FailedExam> _items;
 
         public FailedExamDAO()
         {
-            _storage = new Storage<FailedExam>("failedExams.txt");
-            _failed = _storage.Load();
-
-            NormalizeIds();
-            ResolveRefs();
+            _items = _storage.Load();
         }
 
-        private void NormalizeIds()
+        public List<FailedExam> All() => new List<FailedExam>(_items);
+
+        public FailedExam? FindById(int id) => _items.FirstOrDefault(x => x.Id == id);
+
+        public List<FailedExam> ForStudent(int studentId) =>
+            _items.Where(x => x.Student != null && x.Student.Id == studentId).ToList();
+
+        public FailedExam Add(Student student, Subject subject)
         {
-            int next = 1;
-            foreach (var fe in _failed)
+            var fe = new FailedExam
             {
-                if (fe.Id <= 0) fe.Id = next;
-                next++;
+                Id = NextId(),
+                Student = student,
+                Subject = subject
+            };
+
+            _items.Add(fe);
+            _storage.Save(_items);
+            return fe;
+        }
+
+        public void Remove(int id)
+        {
+            var idx = _items.FindIndex(x => x.Id == id);
+            if (idx >= 0)
+            {
+                _items.RemoveAt(idx);
+                _storage.Save(_items);
             }
         }
 
-        private void ResolveRefs()
+        private int NextId() => _items.Count == 0 ? 1 : _items.Max(x => x.Id) + 1;
+
+        public void ResolveReferences(
+            System.Func<int, Student?> findStudent,
+            System.Func<int, Subject?> findSubject)
         {
-            foreach (var fe in _failed)
+            foreach (var fe in _items)
             {
                 if (fe.Student != null)
-                    fe.Student = _students.FindById(fe.Student.Id);
+                    fe.Student = findStudent(fe.Student.Id)!; 
 
                 if (fe.Subject != null)
-                    fe.Subject = _subjects.FindById(fe.Subject.Id);
+                    fe.Subject = findSubject(fe.Subject.Id)!;  
             }
-        }
-
-        private int CreateID() => _failed.Count == 0 ? 1 : _failed.Max(x => x.Id) + 1;
-
-        public List<FailedExam> All() => _failed;
-
-        public FailedExam? FindById(int id) => _failed.FirstOrDefault(x => x.Id == id);
-
-        public List<FailedExam> ForStudent(int studentId)
-            => _failed.Where(x => x.Student != null && x.Student.Id == studentId).ToList();
-
-        public FailedExam Add(FailedExam fe)
-        {
-            if (fe.Id == 0) fe.Id = CreateID();
-
-            if (fe.Student != null) fe.Student = _students.FindById(fe.Student.Id);
-            if (fe.Subject != null) fe.Subject = _subjects.FindById(fe.Subject.Id);
-
-            _failed.Add(fe);
-            _storage.Save(_failed);
-            NotifyObservers();
-            return fe;
-        }
-
-        public FailedExam Add(Student s, Subject subj)
-            => Add(new FailedExam { Student = s, Subject = subj });
-
-        public FailedExam? Remove(int id)
-        {
-            var fe = FindById(id);
-            if (fe == null) return null;
-
-            _failed.Remove(fe);
-            _storage.Save(_failed);
-            NotifyObservers();
-            return fe;
         }
     }
 }

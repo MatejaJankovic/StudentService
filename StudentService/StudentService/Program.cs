@@ -1,5 +1,5 @@
 ﻿using System;
-using StudentService.Controller;
+using StudentService.Controllers;
 
 namespace StudentService
 {

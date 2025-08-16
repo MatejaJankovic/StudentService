@@ -1,11 +1,11 @@
-﻿using StudentService.Serialization;
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Collections.Specialized;
 using System.ComponentModel;
 using System.Globalization;
 using System.Linq;
+using StudentService.Serialization;
 
 namespace StudentService.Model
 {
@@ -14,13 +14,13 @@ namespace StudentService.Model
     public class Student : ISerializable, INotifyPropertyChanged
     {
         public int Id { get; set; }
-        public string Surname { get; set; }
-        public string Name { get; set; }
+        public string Surname { get; set; } = string.Empty;
+        public string Name { get; set; } = string.Empty;
         public DateOnly BDate { get; set; }
-        public Address Address { get; set; }
-        public string PhoneNumber { get; set; }
-        public string Email { get; set; }
-        public Index Index { get; set; }
+        public Address Address { get; set; } = new Address();
+        public string PhoneNumber { get; set; } = string.Empty;
+        public string Email { get; set; } = string.Empty;
+        public Index Index { get; set; } = new Index();
         public int CurrentYear { get; set; }
         public StatusFinance Status { get; set; }
 
@@ -52,7 +52,7 @@ namespace StudentService.Model
             }
         }
 
-        private ObservableCollection<Grade> _passedExams;
+        private ObservableCollection<Grade> _passedExams = new();
         public ObservableCollection<Grade> PassedExams
         {
             get => _passedExams;
@@ -72,14 +72,9 @@ namespace StudentService.Model
             }
         }
 
-        public List<FailedExam> FailedExams { get; set; }
+        public List<FailedExam> FailedExams { get; set; } = new();
 
-        public Student()
-        {
-            PassedExams = new ObservableCollection<Grade>();
-            FailedExams = new List<FailedExam>();
-            PassedExams.CollectionChanged += PassedExams_CollectionChanged;
-        }
+        public Student() {}
 
         public Student(
             string surname,
@@ -122,22 +117,21 @@ namespace StudentService.Model
             TotalESPB = PassedExams?.Sum(g => g.Subject?.Espb ?? 0) ?? 0;
         }
 
-
         public string[] ToCSV()
         {
             return new[]
             {
-                Id.ToString(),
+                Id.ToString(CultureInfo.InvariantCulture),
                 Surname ?? "",
                 Name ?? "",
                 BDate.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture),
-                Address?.Id.ToString() ?? "0",
+                Address?.Id.ToString(CultureInfo.InvariantCulture) ?? "0",
                 PhoneNumber ?? "",
                 Email ?? "",
                 Index?.ToString() ?? "",
-                CurrentYear.ToString(),
+                CurrentYear.ToString(CultureInfo.InvariantCulture),
                 Status == StatusFinance.BUDGET ? "B" : "S",
-                AvgGrade > 0 ? AvgGrade.ToString(CultureInfo.InvariantCulture) : "" 
+                AvgGrade > 0 ? AvgGrade.ToString(CultureInfo.InvariantCulture) : ""
             };
         }
 
@@ -150,7 +144,7 @@ namespace StudentService.Model
             Address = new Address { Id = int.Parse(values[4], CultureInfo.InvariantCulture) };
             PhoneNumber = values[5];
             Email = values[6];
-            Index = Index.Parse(values[7]);                
+            Index = Index.Parse(values[7]);
             CurrentYear = int.Parse(values[8], CultureInfo.InvariantCulture);
             Status = (values[9] == "B") ? StatusFinance.BUDGET : StatusFinance.SELF_FINANCING;
 

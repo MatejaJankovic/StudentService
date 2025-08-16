@@ -3,21 +3,29 @@ using StudentService.DAO;
 using StudentService.Model;
 using StudentService.Observer;
 
-namespace StudentService.Controller
+namespace StudentService.Controllers
 {
     public class ProfessorController
     {
-        private readonly ProfessorDAO _dao = new();
+        private readonly ProfessorDAO _professors = new();
 
-        public List<Professor> All() => _dao.All();
-        public Professor? FindById(int id) => _dao.FindById(id);
-        public Professor Add(Professor p) => _dao.Add(p);
-        public Professor? Update(Professor p) => _dao.Update(p);
-        public Professor? Remove(int id) => _dao.Remove(id);
+        public List<Professor> All() => _professors.All();
 
-        public void AddSubject(int professorId, Subject subject) => _dao.AddSubject(professorId, subject);
-        public void RemoveSubject(int professorId, int subjectId) => _dao.RemoveSubject(professorId, subjectId);
+        public Professor Add(Professor professor) => _professors.Add(professor);
 
-        public void Subscribe(IObserver obs) => _dao.Subscribe(obs);
+        public Professor? Remove(int id) => _professors.Remove(id);
+
+        public Professor? Update(Professor professor) => _professors.Update(professor);
+
+        public Professor? FindById(int id) => _professors.FindById(id);
+
+        public void AddSubject(int professorId, Subject subject) =>
+            _professors.AddSubject(professorId, subject);
+
+        public void RemoveSubject(int professorId, int subjectId) =>
+            _professors.RemoveSubject(professorId, subjectId);
+
+        public void Subscribe(IObserver observer) => _professors.Subscribe(observer);
+        public void Unsubscribe(IObserver observer) => _professors.Unsubscribe(observer);
     }
 }

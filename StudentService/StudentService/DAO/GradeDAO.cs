@@ -1,4 +1,5 @@
-﻿using System.Collections.Generic;
+﻿using System;
+using System.Collections.Generic;
 using System.Linq;
 using StudentService.Model;
 using StudentService.Observer;
@@ -10,74 +11,72 @@ namespace StudentService.DAO
     {
         private readonly List<Grade> _grades;
         private readonly Storage<Grade> _storage;
-
-        // za resolve veza pri učitavanju
-        private readonly StudentDAO _students = new();
-        private readonly SubjectDAO _subjects = new();
+        private readonly StudentDAO _students;
+        private readonly SubjectDAO _subjects;
 
         public GradeDAO()
         {
             _storage = new Storage<Grade>("grades.txt");
             _grades = _storage.Load();
-
-            // doseta ID-eva ako fale (u tvom fajlu id nije eksplicitno naveden)
-            NormalizeIds();
-            // resolve referenci
-            ResolveRefs();
+            _students = new StudentDAO();
+            _subjects = new SubjectDAO();
         }
 
-        private void NormalizeIds()
-        {
-            int next = _grades.Count == 0 ? 1 : 1;
-            for (int i = 0; i < _grades.Count; i++)
-            {
-                if (_grades[i].Id <= 0) _grades[i].Id = next;
-                next++;
-            }
-        }
-
-        private void ResolveRefs()
-        {
-            foreach (var g in _grades)
-            {
-                if (g.Student != null)
-                    g.Student = _students.FindById(g.Student.Id);
-
-                if (g.Subject != null)
-                    g.Subject = _subjects.FindById(g.Subject.Id);
-            }
-        }
-
-        private int CreateID() => _grades.Count == 0 ? 1 : _grades.Max(x => x.Id) + 1;
+        private int CreateId() => _grades.Count == 0 ? 1 : _grades[^1].Id + 1;
 
         public List<Grade> All() => _grades;
 
         public Grade? FindById(int id) => _grades.FirstOrDefault(g => g.Id == id);
 
-        public List<Grade> ForStudent(int studentId)
-            => _grades.Where(g => g.Student != null && g.Student.Id == studentId).ToList();
-
-        public Grade Add(Grade g)
+        public Grade Add(Grade grade)
         {
-            if (g.Id == 0) g.Id = CreateID();
+            if (grade == null) throw new ArgumentNullException(nameof(grade));
+            if (grade.Id == 0) grade.Id = CreateId();
 
-            // refresh referenci na canonical objekte iz DAO sloja
-            if (g.Student != null) g.Student = _students.FindById(g.Student.Id);
-            if (g.Subject != null) g.Subject = _subjects.FindById(g.Subject.Id);
 
-            _grades.Add(g);
+            if (grade.Student != null)
+            {
+                var s = _students.FindById(grade.Student.Id);
+                if (s != null) grade.Student = s;
+            }
+            if (grade.Subject != null)
+            {
+                var subj = _subjects.FindById(grade.Subject.Id);
+                if (subj != null) grade.Subject = subj;
+            }
+
+            _grades.Add(grade);
             _storage.Save(_grades);
             NotifyObservers();
-            return g;
+            return grade;
         }
 
-        public Grade? Update(Grade g)
+        public Grade Add(Student student, Subject subject, int value, DateOnly date)
         {
-            var old = FindById(g.Id);
+            var grade = new Grade
+            {
+                Id = CreateId(),
+                Student = student,
+                Subject = subject,
+                ValueOfGrade = value,
+                ExamDate = date
+            };
+
+            _grades.Add(grade);
+            _storage.Save(_grades);
+            NotifyObservers();
+            return grade;
+        }
+
+        public Grade? Change(Grade grade)
+        {
+            var old = FindById(grade.Id);
             if (old == null) return null;
 
-            old.ValueOfGrade = g.ValueOfGrade;
-            old.ExamDate = g.ExamDate;
+            old.Student = grade.Student ?? old.Student;
+            old.Subject = grade.Subject ?? old.Subject;
+            old.ValueOfGrade = grade.ValueOfGrade;
+            old.ExamDate = grade.ExamDate;
 
             _storage.Save(_grades);
             NotifyObservers();
