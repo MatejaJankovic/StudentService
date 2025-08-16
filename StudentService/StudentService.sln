@@ -7,15 +7,15 @@ Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "StudentService", "StudentSe
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "GUI", "GUI\GUI.csproj", "{BCE06F84-2B5E-424C-BAAF-57F53ED14DC8}"
 EndProject
-Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Data", "Data", "{3A16918F-AA94-4048-91E5-D6895DD9C5E1}"
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Data", "Data", "{8EC462FD-D22E-90A8-E5CE-7E832BA40C5D}"
 	ProjectSection(SolutionItems) = preProject
-		departments.txt = departments.txt
-		addresses.txt = addresses.txt
-		failedExams.txt = failedExams.txt
-		grades.txt = grades.txt
-		professors.txt = professors.txt
-		students.txt = students.txt
-		subjects.txt = subjects.txt
+		Data\addresses.txt = Data\addresses.txt
+		Data\departments.txt = Data\departments.txt
+		Data\failedExams.txt = Data\failedExams.txt
+		Data\grades.txt = Data\grades.txt
+		Data\professors.txt = Data\professors.txt
+		Data\students.txt = Data\students.txt
+		Data\subjects.txt = Data\subjects.txt
 	EndProjectSection
 EndProject
 Global
