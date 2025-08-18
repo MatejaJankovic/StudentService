@@ -11,7 +11,7 @@ namespace StudentService.DAO
 
         public AddressDAO()
         {
-            _storage = new Storage<Address>("address.txt");
+            _storage = new Storage<Address>("addresses.txt");
             _addresses = _storage.Load();
         }
 

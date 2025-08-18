@@ -1,4 +1,5 @@
-﻿using System.Collections.Generic;
+﻿using System;
+using System.Collections.Generic;
 using System.Linq;
 using StudentService.Model;
 using StudentService.Serialization;
@@ -13,6 +14,8 @@ namespace StudentService.DAO
         public FailedExamDAO()
         {
             _items = _storage.Load();
+
+            NormalizeIdsIfNeeded();
         }
 
         public List<FailedExam> All() => new List<FailedExam>(_items);
@@ -24,11 +27,9 @@ namespace StudentService.DAO
 
         public FailedExam Add(Student student, Subject subject)
         {
-            var fe = new FailedExam
+            var fe = new FailedExam(student, subject)
             {
-                Id = NextId(),
-                Student = student,
-                Subject = subject
+                Id = NextId()
             };
 
             _items.Add(fe);
@@ -46,19 +47,44 @@ namespace StudentService.DAO
             }
         }
 
-        private int NextId() => _items.Count == 0 ? 1 : _items.Max(x => x.Id) + 1;
-
-        public void ResolveReferences(
-            System.Func<int, Student?> findStudent,
-            System.Func<int, Subject?> findSubject)
+        public void ResolveReferences(Func<int, Student?> findStudent,
+                                      Func<int, Subject?> findSubject)
         {
             foreach (var fe in _items)
             {
                 if (fe.Student != null)
-                    fe.Student = findStudent(fe.Student.Id)!; 
+                {
+                    var s = findStudent(fe.Student.Id);
+                    if (s != null) fe.Student = s;
+                }
 
                 if (fe.Subject != null)
-                    fe.Subject = findSubject(fe.Subject.Id)!;  
+                {
+                    var subj = findSubject(fe.Subject.Id);
+                    if (subj != null) fe.Subject = subj;
+                }
+            }
+        }
+
+        private int NextId()
+        {
+            var max = _items.Count == 0 ? 0 : _items.Max(x => x.Id);
+            return max + 1;
+        }
+
+        private void NormalizeIdsIfNeeded()
+        {
+            if (_items.Any(x => x.Id <= 0))
+            {
+                int next = NextId();
+                foreach (var fe in _items)
+                {
+                    if (fe.Id <= 0)
+                    {
+                        fe.Id = next++;
+                    }
+                }
+                _storage.Save(_items);
             }
         }
     }
