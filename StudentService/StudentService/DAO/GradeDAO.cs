@@ -17,9 +17,27 @@ namespace StudentService.DAO
         public GradeDAO()
         {
             _storage = new Storage<Grade>("grades.txt");
-            _grades = _storage.Load();
+            _grades = _storage.Load();            
             _students = new StudentDAO();
             _subjects = new SubjectDAO();
+            ResolveReferences();                  
+        }
+
+        private void ResolveReferences()
+        {
+            foreach (var g in _grades)
+            {
+                if (g.Student != null)
+                {
+                    var s = _students.FindById(g.Student.Id);
+                    if (s != null) g.Student = s;
+                }
+                if (g.Subject != null)
+                {
+                    var sub = _subjects.FindById(g.Subject.Id);
+                    if (sub != null) g.Subject = sub;
+                }
+            }
         }
 
         private int CreateId() => _grades.Count == 0 ? 1 : _grades[^1].Id + 1;
@@ -32,8 +50,6 @@ namespace StudentService.DAO
         {
             if (grade == null) throw new ArgumentNullException(nameof(grade));
             if (grade.Id == 0) grade.Id = CreateId();
-
-
             if (grade.Student != null)
             {
                 var s = _students.FindById(grade.Student.Id);
