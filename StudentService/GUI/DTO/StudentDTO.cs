@@ -134,6 +134,19 @@ namespace StudentService.GUI.DTO
         }
         #endregion
 
+        public string IsValid
+        {
+            get
+            {
+                foreach (var p in new[] { nameof(Name), nameof(Surname), nameof(Email), nameof(Indeks), nameof(DateOfBirth) })
+                {
+                    var err = this[p];
+                    if (!string.IsNullOrEmpty(err)) return err!;
+                }
+                return string.Empty;
+            }
+        }
+
         public event PropertyChangedEventHandler? PropertyChanged;
         private void OnPropertyChanged(string name) =>
             PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(name));

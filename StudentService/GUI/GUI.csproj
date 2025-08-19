@@ -19,4 +19,9 @@
 		<ProjectReference Include="..\StudentService\StudentService.csproj" />
 	</ItemGroup>
 
+	<ItemGroup>
+	  <Folder Include="View\DepartmentView\" />
+	  <Folder Include="View\ProfessorView\" />
+	</ItemGroup>
+
 </Project>
