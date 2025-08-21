@@ -27,7 +27,7 @@ namespace StudentService.View
             foreach (var a in all)
             {
                 Console.WriteLine("{0,-3} | {1,-24} | {2,-8} | {3,-18} | {4}",
-                    a.Id, a.Street, a.Num, a.City, a.Country);
+                    a.Id, a.Street, a.Number, a.City, a.Country);
             }
             ConsoleHelpers.Pause();
         }

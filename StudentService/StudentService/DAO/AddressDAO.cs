@@ -36,7 +36,7 @@ namespace StudentService.DAO
             if (old is null) return null;
 
             old.Street = address.Street;
-            old.Num = address.Num;
+            old.Number = address.Number;
             old.City = address.City;
             old.Country = address.Country;
 

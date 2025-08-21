@@ -1,32 +1,18 @@
-﻿using StudentService.Model;
-using System;
+﻿using System;
 using System.ComponentModel;
 using System.Globalization;
+using StudentService.Model;
 
-namespace StudentService.GUI.DTO
+namespace GUI.DTO
 {
-    public class AddressDTO : IDataErrorInfo, INotifyPropertyChanged
+    public class AddressDTO : IDataErrorInfo
     {
         public int Id { get; set; }
 
-        private string _street = string.Empty;
-        private string _num = string.Empty;
-        private string _city = string.Empty;
-        private string _country = string.Empty;
-
-        public string AddressBinding
-        {
-            get => $"{_street}|{_num}|{_city}|{_country}";
-            set
-            {
-                var parts = (value ?? string.Empty).Split('|');
-                _street = parts.Length > 0 ? parts[0] : string.Empty;
-                _num = parts.Length > 1 ? parts[1] : string.Empty;
-                _city = parts.Length > 2 ? parts[2] : string.Empty;
-                _country = parts.Length > 3 ? parts[3] : string.Empty;
-                OnPropertyChanged(nameof(AddressBinding));
-            }
-        }
+        public string Street { get; set; } = string.Empty;
+        public string Number { get; set; } = string.Empty; 
+        public string City { get; set; } = string.Empty;
+        public string Country { get; set; } = string.Empty;
 
         public AddressDTO() { }
 
@@ -34,38 +20,75 @@ namespace StudentService.GUI.DTO
         {
             if (a == null) return;
             Id = a.Id;
-            _street = a.Street ?? string.Empty;
-            _num = a.Num ?? string.Empty;
-            _city = a.City ?? string.Empty;
-            _country = a.Country ?? string.Empty;
+            Street = a.Street ?? string.Empty;
+            Number = a.Number.ToString(CultureInfo.InvariantCulture);
+            City = a.City ?? string.Empty;
+            Country = a.Country ?? string.Empty;
         }
 
         public Address ToAddress()
         {
-            return new Address(_street, _num, _city, _country) { Id = Id };
+            return new Address
+            {
+                Id = Id,
+                Street = Street ?? string.Empty,
+                Number = Number ?? string.Empty,
+                City = City ?? string.Empty,
+                Country = Country ?? string.Empty
+            };
         }
 
-        #region IDataErrorInfo
+
         public string Error => string.Empty;
 
         public string this[string columnName]
         {
             get
             {
-                if (columnName == nameof(AddressBinding))
+                switch (columnName)
                 {
-                    if (string.IsNullOrWhiteSpace(_street)) return "Street is required.";
-                    if (string.IsNullOrWhiteSpace(_num)) return "Number is required.";
-                    if (string.IsNullOrWhiteSpace(_city)) return "City is required.";
-                    if (string.IsNullOrWhiteSpace(_country)) return "Country is required.";
+                    case nameof(Street):
+                        return string.IsNullOrWhiteSpace(Street) ? "Street is required." : string.Empty;
+
+                    case nameof(Number):
+                        return string.IsNullOrWhiteSpace(Number) ? "Number is required." : string.Empty;
+
+                    case nameof(City):
+                        return string.IsNullOrWhiteSpace(City) ? "City is required." : string.Empty;
+
+                    case nameof(Country):
+                        return string.IsNullOrWhiteSpace(Country) ? "Country is required." : string.Empty;
+
+
+                    case "AddressBinding":
+                        if (string.IsNullOrWhiteSpace(Street) ||
+                            !int.TryParse(Number, NumberStyles.Integer, CultureInfo.InvariantCulture, out _) ||
+                            string.IsNullOrWhiteSpace(City) ||
+                            string.IsNullOrWhiteSpace(Country))
+                        {
+                            return "Enter address as: Street Number, City, Country";
+                        }
+                        return string.Empty;
+
+                    default:
+                        return string.Empty;
                 }
-                return string.Empty;
             }
         }
-        #endregion
 
-        public event PropertyChangedEventHandler? PropertyChanged;
-        private void OnPropertyChanged(string name) =>
-            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(name));
+        public string IsValid
+        {
+            get
+            {
+                foreach (var prop in new[] { nameof(Street), nameof(Number), nameof(City), nameof(Country) })
+                {
+                    var err = this[prop];
+                    if (!string.IsNullOrEmpty(err)) return err;
+                }
+
+                var composite = this["AddressBinding"];
+                return string.IsNullOrEmpty(composite) ? string.Empty : composite;
+            }
+        }
     }
 }

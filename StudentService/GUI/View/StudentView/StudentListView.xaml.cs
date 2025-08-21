@@ -3,6 +3,7 @@ using StudentService.Model;
 using System.Collections.ObjectModel;
 using System.Linq;
 using System.Windows;
+using System.Windows.Controls.Primitives;
 
 namespace GUI.View.StudentView
 {
@@ -25,7 +26,6 @@ namespace GUI.View.StudentView
             SubjectController subjectController)
         {
             InitializeComponent();
-            DataContext = this;
 
             _studentController = studentController;
             _addressController = addressController;
@@ -33,6 +33,7 @@ namespace GUI.View.StudentView
             _failedExamController = failedExamController;
             _subjectController = subjectController;
 
+            DataContext = this;
             LoadAll();
         }
 
@@ -59,9 +60,9 @@ namespace GUI.View.StudentView
             }
 
             var win = new UpdateStudent(
-                SelectedStudent,
                 _studentController,
                 _addressController,
+                SelectedStudent,             
                 _gradeController,
                 _failedExamController,
                 _subjectController);
@@ -78,42 +79,44 @@ namespace GUI.View.StudentView
                 return;
             }
 
-            var confirm = MessageBox.Show(
-                $"Delete student {SelectedStudent.Name} {SelectedStudent.Surname}?",
-                "Confirm",
-                MessageBoxButton.YesNo,
-                MessageBoxImage.Warning);
+            if (MessageBox.Show("Are you sure you want to delete the selected student?",
+                                "Confirm", MessageBoxButton.YesNo, MessageBoxImage.Question) == MessageBoxResult.Yes)
+            {
 
-            if (confirm != MessageBoxResult.Yes) return;
+                var addressId = SelectedStudent.Address?.Id;
 
-            var grades = _gradeController.All().Where(g => g.Student.Id == SelectedStudent.Id).ToList();
-            foreach (var g in grades) _gradeController.Remove(g.Id);
+                _studentController.Remove(SelectedStudent.Id);
 
-            var failed = _failedExamController.All().Where(f => f.Student.Id == SelectedStudent.Id).ToList();
-            foreach (var f in failed) _failedExamController.Remove(f.Id);
+                if (addressId.HasValue)
+                {
+                    _addressController.Remove(addressId.Value);
+                }
 
-            var addrId = SelectedStudent.Address?.Id;
-
-            _studentController.Remove(SelectedStudent.Id);
-
-            if (addrId.HasValue)
-                _addressController.Remove(addrId.Value);
-
-            LoadAll();
+                LoadAll();
+            }
         }
 
-        private void SearchBox_TextChanged(object sender, System.Windows.Controls.TextChangedEventArgs e)
+        private void Search_Click(object sender, RoutedEventArgs e)
         {
-            var q = (SearchBox.Text ?? "").Trim().ToLower();
-            var list = string.IsNullOrWhiteSpace(q)
-                ? _studentController.All()
-                : _studentController.All().Where(s =>
-                        (s.Surname?.ToLower().Contains(q) ?? false) ||
-                        (s.Name?.ToLower().Contains(q) ?? false))
-                  .ToList();
+            var query = (SearchBox?.Text ?? string.Empty).Trim().ToLower();
+
+            var all = _studentController.All();
+            var filtered = string.IsNullOrWhiteSpace(query)
+                ? all
+                : all.Where(s =>
+                        (s.Name ?? "").ToLower().Contains(query) ||
+                        (s.Surname ?? "").ToLower().Contains(query) ||
+                        (s.Index?.ToString() ?? "").ToLower().Contains(query))
+                     .ToList();
 
             Students.Clear();
-            foreach (var s in list) Students.Add(s);
+            foreach (var s in filtered)
+                Students.Add(s);
+        }
+        private void SearchBox_TextChanged(object sender, System.Windows.Controls.TextChangedEventArgs e)
+        {
+            if (string.IsNullOrWhiteSpace(SearchBox.Text))
+                LoadAll();
         }
     }
 }

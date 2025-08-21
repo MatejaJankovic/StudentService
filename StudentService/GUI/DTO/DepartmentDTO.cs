@@ -2,7 +2,7 @@
 using System.Collections.ObjectModel;
 using System.ComponentModel;
 
-namespace StudentService.GUI.DTO
+namespace GUI.DTO
 {
     public class DepartmentDTO : INotifyPropertyChanged
     {
