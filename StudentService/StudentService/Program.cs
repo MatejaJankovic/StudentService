@@ -2,6 +2,7 @@
 using StudentService.Model;
 using System;
 using System.Globalization;
+using StudentService.Utils;
 using Index = StudentService.Model.Index;
 
 namespace StudentService;
@@ -96,9 +97,9 @@ internal static class Program
 
                 case "2":
                     {
-                        var id = ReadInt("Student Id");
+                        var id = Helpers.ReadInt("Student Id");
                         var s = _students.FindById(id);
-                        if (s == null) { NotFound(); break; }
+                        if (s == null) { Helpers.NotFound(); break; }
                         PrintStudent(s);
                         break;
                     }
@@ -113,9 +114,9 @@ internal static class Program
 
                 case "4":
                     {
-                        var id = ReadInt("Student Id");
+                        var id = Helpers.ReadInt("Student Id");
                         var s = _students.FindById(id);
-                        if (s == null) { NotFound(); break; }
+                        if (s == null) { Helpers.NotFound(); break; }
 
                         Console.WriteLine("Leave empty to keep current value.");
                         UpdateStudentInPlace(s);
@@ -126,7 +127,7 @@ internal static class Program
 
                 case "5":
                     {
-                        var id = ReadInt("Student Id");
+                        var id = Helpers.ReadInt("Student Id");
                         _students.Remove(id);
                         Console.WriteLine("Deleted (if existed).");
                         break;
@@ -134,32 +135,32 @@ internal static class Program
 
                 case "6":
                     {
-                        var sid = ReadInt("Student Id");
-                        var s = _students.FindById(sid);
-                        if (s == null) { NotFound(); break; }
+                        var sid = Helpers.ReadInt("Student Id");
+                        var stud = _students.FindById(sid);
+                        if (stud == null) { Helpers.NotFound(); break; }
 
-                        var subId = ReadInt("Subject Id");
+                        var subId = Helpers.ReadInt("Subject Id");
                         var subj = _subjects.FindById(subId);
-                        if (subj == null) { NotFound("Subject"); break; }
+                        if (subj == null) { Helpers.NotFound("Subject"); break; }
 
-                        var value = ReadInt("Grade value (6-10)");
-                        var date = ReadDate("Exam date (yyyy-MM-dd)");
-                        _grades.Add(s, subj, value, date);
+                        var value = Helpers.ReadInt("Grade value (6-10)");
+                        var date = Helpers.ReadDate("Exam date (yyyy-MM-dd)");
+                        _grades.Add(stud, subj, value, date);
                         Console.WriteLine("Grade added.");
                         break;
                     }
 
                 case "7":
                     {
-                        var sid = ReadInt("Student Id");
-                        var s = _students.FindById(sid);
-                        if (s == null) { NotFound(); break; }
+                        var sid = Helpers.ReadInt("Student Id");
+                        var stud = _students.FindById(sid);
+                        if (stud == null) { Helpers.NotFound(); break; }
 
-                        var subId = ReadInt("Subject Id");
+                        var subId = Helpers.ReadInt("Subject Id");
                         var subj = _subjects.FindById(subId);
-                        if (subj == null) { NotFound("Subject"); break; }
+                        if (subj == null) { Helpers.NotFound("Subject"); break; }
 
-                        _fails.Add(s, subj);
+                        _fails.Add(stud, subj);
                         Console.WriteLine("Failed exam added.");
                         break;
                     }
@@ -172,19 +173,20 @@ internal static class Program
 
     private static Student ReadStudent()
     {
-        var surname = ReadRequired("Surname");
-        var name = ReadRequired("Name");
-        var bdate = ReadDate("Birth date (yyyy-MM-dd)");
-        var addrId = ReadInt("Address Id");
-        var addr = _address.FindById(addrId) ?? new Address { Id = addrId }; 
+        var surname = Helpers.ReadRequired("Surname");
+        var name = Helpers.ReadRequired("Name");
+        var bdate = Helpers.ReadDate("Birth date (yyyy-MM-dd)");
 
-        var phone = ReadRequired("Phone");
-        var email = ReadRequired("Email");
-        var indexS = ReadRequired("Index (e.g. RA-1/2021 or RA/1/2021)");
+        // Address MUST exist -> nema null warn-ova
+        var addr = Helpers.Require("Address Id", _address.FindById);
+
+        var phone = Helpers.ReadRequired("Phone");
+        var email = Helpers.ReadRequired("Email");
+        var indexS = Helpers.ReadRequired("Index (e.g. RA-1/2021 or RA/1/2021)");
         var index = Index.Parse(indexS);
 
-        var year = ReadInt("Current year (1-4)");
-        var statusS = ReadRequired("Status (B = budget, S = self)");
+        var year = Helpers.ReadInt("Current year (1-4)");
+        var statusS = Helpers.ReadRequired("Status (B = budget, S = self)");
         var status = (statusS.Trim().ToUpperInvariant() == "B") ? StatusFinance.BUDGET : StatusFinance.SELF_FINANCING;
 
         return new Student(surname, name, bdate, addr, phone, email, index, year, status);
@@ -192,25 +194,26 @@ internal static class Program
 
     private static void UpdateStudentInPlace(Student s)
     {
-        s.Surname = ReadOptional("Surname", s.Surname);
-        s.Name = ReadOptional("Name", s.Name);
-        var bd = ReadOptional("Birth date (yyyy-MM-dd)", s.BDate.ToString("yyyy-MM-dd"));
+        s.Surname = Helpers.ReadOptional("Surname", s.Surname);
+        s.Name = Helpers.ReadOptional("Name", s.Name);
+
+        var bd = Helpers.ReadOptional("Birth date (yyyy-MM-dd)", s.BDate.ToString("yyyy-MM-dd"));
         s.BDate = DateOnly.ParseExact(bd, "yyyy-MM-dd", CultureInfo.InvariantCulture);
 
-        var addrIdStr = ReadOptional("Address Id", s.Address?.Id.ToString() ?? "0");
+        var addrIdStr = Helpers.ReadOptional("Address Id", s.Address?.Id.ToString() ?? "0");
         if (int.TryParse(addrIdStr, out var aid))
             s.Address = _address.FindById(aid) ?? new Address { Id = aid };
 
-        s.PhoneNumber = ReadOptional("Phone", s.PhoneNumber);
-        s.Email = ReadOptional("Email", s.Email);
+        s.PhoneNumber = Helpers.ReadOptional("Phone", s.PhoneNumber);
+        s.Email = Helpers.ReadOptional("Email", s.Email);
 
-        var indexStr = ReadOptional("Index", s.Index.ToString());
+        var indexStr = Helpers.ReadOptional("Index", s.Index.ToString());
         s.Index = Index.Parse(indexStr);
 
-        var yrStr = ReadOptional("Current year (1-4)", s.CurrentYear.ToString());
+        var yrStr = Helpers.ReadOptional("Current year (1-4)", s.CurrentYear.ToString());
         if (int.TryParse(yrStr, out var yr)) s.CurrentYear = yr;
 
-        var stStr = ReadOptional("Status (B/S)", s.Status == StatusFinance.BUDGET ? "B" : "S");
+        var stStr = Helpers.ReadOptional("Status (B/S)", s.Status == StatusFinance.BUDGET ? "B" : "S");
         s.Status = (stStr.Trim().ToUpperInvariant() == "B") ? StatusFinance.BUDGET : StatusFinance.SELF_FINANCING;
     }
 
@@ -219,7 +222,7 @@ internal static class Program
         Console.WriteLine($"{s.Id}: {s.Surname} {s.Name}");
         Console.WriteLine($"  Index    : {s.Index}");
         Console.WriteLine($"  Birth    : {s.BDate:yyyy-MM-dd}");
-        Console.WriteLine($"  Address  : {s.Address?.Id} ({s.Address?.Street} {s.Address?.Num}, {s.Address?.City}, {s.Address?.Country})");
+        Console.WriteLine($"  Address  : {s.Address?.Id} ({s.Address?.Street} {s.Address?.Number}, {s.Address?.City}, {s.Address?.Country})");
         Console.WriteLine($"  Phone    : {s.PhoneNumber}");
         Console.WriteLine($"  Email    : {s.Email}");
         Console.WriteLine($"  Year     : {s.CurrentYear}");
@@ -261,9 +264,9 @@ internal static class Program
 
                 case "2":
                     {
-                        var id = ReadInt("Professor Id");
+                        var id = Helpers.ReadInt("Professor Id");
                         var p = _professors.FindById(id);
-                        if (p == null) { NotFound(); break; }
+                        if (p == null) { Helpers.NotFound(); break; }
                         Console.WriteLine($"{p.Id}: {p.Surname} {p.Name}");
                         Console.WriteLine($"  Title: {p.Title}  Years: {p.YearsOfService}");
                         Console.WriteLine($"  Email: {p.Email}  Phone: {p.PhoneNumber}");
@@ -277,15 +280,15 @@ internal static class Program
                     {
                         var p = new Professor
                         {
-                            Surname = ReadRequired("Surname"),
-                            Name = ReadRequired("Name"),
-                            DateOfBirth = ReadDate("Birth date (yyyy-MM-dd)"),
-                            Address = _address.FindById(ReadInt("Address Id")),
-                            PhoneNumber = ReadRequired("Phone"),
-                            Email = ReadRequired("Email"),
-                            SocSecNum = ReadRequired("SocSecNum"),
-                            Title = ReadRequired("Title"),
-                            YearsOfService = ReadInt("Years of service")
+                            Surname = Helpers.ReadRequired("Surname"),
+                            Name = Helpers.ReadRequired("Name"),
+                            DateOfBirth = Helpers.ReadDate("Birth date (yyyy-MM-dd)"),
+                            Address = Helpers.Require("Address Id", _address.FindById),
+                            PhoneNumber = Helpers.ReadRequired("Phone"),
+                            Email = Helpers.ReadRequired("Email"),
+                            SocSecNum = Helpers.ReadRequired("SocSecNum"),
+                            Title = Helpers.ReadRequired("Title"),
+                            YearsOfService = Helpers.ReadInt("Years of service")
                         };
                         _professors.Add(p);
                         Console.WriteLine("Added.");
@@ -294,16 +297,16 @@ internal static class Program
 
                 case "4":
                     {
-                        var id = ReadInt("Professor Id");
+                        var id = Helpers.ReadInt("Professor Id");
                         var p = _professors.FindById(id);
-                        if (p == null) { NotFound(); break; }
+                        if (p == null) { Helpers.NotFound(); break; }
 
-                        p.Surname = ReadOptional("Surname", p.Surname);
-                        p.Name = ReadOptional("Name", p.Name);
-                        p.Email = ReadOptional("Email", p.Email);
-                        p.PhoneNumber = ReadOptional("Phone", p.PhoneNumber);
-                        p.Title = ReadOptional("Title", p.Title);
-                        var yos = ReadOptional("Years of service", p.YearsOfService.ToString());
+                        p.Surname = Helpers.ReadOptional("Surname", p.Surname);
+                        p.Name = Helpers.ReadOptional("Name", p.Name);
+                        p.Email = Helpers.ReadOptional("Email", p.Email);
+                        p.PhoneNumber = Helpers.ReadOptional("Phone", p.PhoneNumber);
+                        p.Title = Helpers.ReadOptional("Title", p.Title);
+                        var yos = Helpers.ReadOptional("Years of service", p.YearsOfService.ToString());
                         if (int.TryParse(yos, out var i)) p.YearsOfService = i;
 
                         _professors.Update(p);
@@ -312,7 +315,7 @@ internal static class Program
                     }
 
                 case "5":
-                    _professors.Remove(ReadInt("Professor Id"));
+                    _professors.Remove(Helpers.ReadInt("Professor Id"));
                     Console.WriteLine("Deleted (if existed).");
                     break;
 
@@ -352,9 +355,9 @@ internal static class Program
 
                 case "2":
                     {
-                        var id = ReadInt("Subject Id");
+                        var id = Helpers.ReadInt("Subject Id");
                         var s = _subjects.FindById(id);
-                        if (s == null) { NotFound(); break; }
+                        if (s == null) { Helpers.NotFound(); break; }
                         Console.WriteLine($"{s.Id}: {s.Name} ({s.id})");
                         Console.WriteLine($"  Semester: {s.Semester}  Year: {s.YearOfStudy}");
                         Console.WriteLine($"  ESPB: {s.Espb}  ProfessorId: {s.Professor?.Id}");
@@ -366,13 +369,13 @@ internal static class Program
                     {
                         var sub = new Subject
                         {
-                            id = ReadRequired("Code"),
-                            Name = ReadRequired("Name"),
-                            Espb = ReadInt("ESPB"),
-                            Semester = ReadRequired("Semester (Zimski/Letnji)"),
-                            YearOfStudy = ReadInt("Year of study (1-4)")
+                            id = Helpers.ReadRequired("Code"),
+                            Name = Helpers.ReadRequired("Name"),
+                            Espb = Helpers.ReadInt("ESPB"),
+                            Semester = Helpers.ReadRequired("Semester (Zimski/Letnji)"),
+                            YearOfStudy = Helpers.ReadInt("Year of study (1-4)")
                         };
-                        var pid = ReadInt("Professor Id (0 = none)");
+                        var pid = Helpers.ReadInt("Professor Id (0 = none)");
                         if (pid > 0) sub.Professor = _professors.FindById(pid);
 
                         _subjects.Add(sub);
@@ -382,16 +385,16 @@ internal static class Program
 
                 case "4":
                     {
-                        var id = ReadInt("Subject Id");
+                        var id = Helpers.ReadInt("Subject Id");
                         var s = _subjects.FindById(id);
-                        if (s == null) { NotFound(); break; }
+                        if (s == null) { Helpers.NotFound(); break; }
 
-                        s.Name = ReadOptional("Name", s.Name);
-                        s.id = ReadOptional("Code", s.id);
-                        s.Semester = ReadOptional("Semester", s.Semester);
-                        var espb = ReadOptional("ESPB", s.Espb.ToString());
+                        s.Name = Helpers.ReadOptional("Name", s.Name);
+                        s.id = Helpers.ReadOptional("Code", s.id);
+                        s.Semester = Helpers.ReadOptional("Semester", s.Semester);
+                        var espb = Helpers.ReadOptional("ESPB", s.Espb.ToString());
                         if (int.TryParse(espb, out var e)) s.Espb = e;
-                        var year = ReadOptional("Year of study", s.YearOfStudy.ToString());
+                        var year = Helpers.ReadOptional("Year of study", s.YearOfStudy.ToString());
                         if (int.TryParse(year, out var y)) s.YearOfStudy = y;
 
                         _subjects.Update(s);
@@ -400,19 +403,19 @@ internal static class Program
                     }
 
                 case "5":
-                    _subjects.Remove(ReadInt("Subject Id"));
+                    _subjects.Remove(Helpers.ReadInt("Subject Id"));
                     Console.WriteLine("Deleted (if existed).");
                     break;
 
                 case "6":
                     {
-                        var sid = ReadInt("Subject Id");
+                        var sid = Helpers.ReadInt("Subject Id");
                         var s = _subjects.FindById(sid);
-                        if (s == null) { NotFound("Subject"); break; }
+                        if (s == null) { Helpers.NotFound("Subject"); break; }
 
-                        var pid = ReadInt("Professor Id");
+                        var pid = Helpers.ReadInt("Professor Id");
                         var p = _professors.FindById(pid);
-                        if (p == null) { NotFound("Professor"); break; }
+                        if (p == null) { Helpers.NotFound("Professor"); break; }
 
                         s.Professor = p;
                         _subjects.Update(s);
@@ -423,9 +426,9 @@ internal static class Program
 
                 case "7":
                     {
-                        var sid = ReadInt("Subject Id");
+                        var sid = Helpers.ReadInt("Subject Id");
                         var s = _subjects.FindById(sid);
-                        if (s == null) { NotFound("Subject"); break; }
+                        if (s == null) { Helpers.NotFound("Subject"); break; }
                         if (s.Professor != null)
                         {
                             _professors.RemoveSubject(s.Professor.Id, s.Id);
@@ -472,9 +475,9 @@ internal static class Program
 
                 case "2":
                     {
-                        var id = ReadInt("Department Id");
+                        var id = Helpers.ReadInt("Department Id");
                         var d = _departments.FindById(id);
-                        if (d == null) { NotFound(); break; }
+                        if (d == null) { Helpers.NotFound(); break; }
                         Console.WriteLine($"{d.Id}: {d.DepartmentName}");
                         Console.WriteLine($"  Boss: {d.DepartmentBoss?.Id} {d.DepartmentBoss?.Surname} {d.DepartmentBoss?.Name}");
                         break;
@@ -482,10 +485,7 @@ internal static class Program
 
                 case "3":
                     {
-                        var d = new Department
-                        {
-                            DepartmentName = ReadRequired("Name")
-                        };
+                        var d = new Department { DepartmentName = Helpers.ReadRequired("Name") };
                         _departments.Add(d);
                         Console.WriteLine("Added.");
                         break;
@@ -493,28 +493,26 @@ internal static class Program
 
                 case "4":
                     {
-                        var id = ReadInt("Department Id");
+                        var id = Helpers.ReadInt("Department Id");
                         var d = _departments.FindById(id);
-                        if (d == null) { NotFound(); break; }
-                        d.DepartmentName = ReadOptional("Name", d.DepartmentName);
+                        if (d == null) { Helpers.NotFound(); break; }
+                        d.DepartmentName = Helpers.ReadOptional("Name", d.DepartmentName);
                         _departments.Update(d);
                         Console.WriteLine("Saved.");
                         break;
                     }
 
                 case "5":
-                    _departments.Remove(ReadInt("Department Id"));
+                    _departments.Remove(Helpers.ReadInt("Department Id"));
                     Console.WriteLine("Deleted (if existed).");
                     break;
 
                 case "6":
                     {
-                        var id = ReadInt("Department Id");
+                        var id = Helpers.ReadInt("Department Id");
                         var d = _departments.FindById(id);
-                        if (d == null) { NotFound(); break; }
-                        var pid = ReadInt("Professor Id (new boss)");
-                        var p = _professors.FindById(pid);
-                        if (p == null) { NotFound("Professor"); break; }
+                        if (d == null) { Helpers.NotFound(); break; }
+                        var p = Helpers.Require("Professor Id (new boss)", _professors.FindById);
                         d.DepartmentBoss = p;
                         _departments.Update(d);
                         Console.WriteLine("Boss set.");
@@ -549,17 +547,17 @@ internal static class Program
             {
                 case "1":
                     foreach (var a in _address.All())
-                        Console.WriteLine($"{a.Id,3} | {a.Street} {a.Num}, {a.City}, {a.Country}");
+                        Console.WriteLine($"{a.Id,3} | {a.Street} {a.Number}, {a.City}, {a.Country}");
                     break;
 
                 case "2":
                     {
                         var a = new Address
                         {
-                            Street = ReadRequired("Street"),
-                            Num = ReadRequired("Number"),
-                            City = ReadRequired("City"),
-                            Country = ReadRequired("Country")
+                            Street = Helpers.ReadRequired("Street"),
+                            Number = Helpers.ReadRequired("Number"),
+                            City = Helpers.ReadRequired("City"),
+                            Country = Helpers.ReadRequired("Country")
                         };
                         _address.Add(a);
                         Console.WriteLine("Added.");
@@ -568,20 +566,20 @@ internal static class Program
 
                 case "3":
                     {
-                        var id = ReadInt("Address Id");
+                        var id = Helpers.ReadInt("Address Id");
                         var a = _address.FindById(id);
-                        if (a == null) { NotFound(); break; }
-                        a.Street = ReadOptional("Street", a.Street);
-                        a.Num = ReadOptional("Number", a.Num);
-                        a.City = ReadOptional("City", a.City);
-                        a.Country = ReadOptional("Country", a.Country);
+                        if (a == null) { Helpers.NotFound(); break; }
+                        a.Street = Helpers.ReadOptional("Street", a.Street);
+                        a.Number = Helpers.ReadOptional("Number", a.Number);
+                        a.City = Helpers.ReadOptional("City", a.City);
+                        a.Country = Helpers.ReadOptional("Country", a.Country);
                         _address.Update(a);
                         Console.WriteLine("Saved.");
                         break;
                     }
 
                 case "4":
-                    _address.Remove(ReadInt("Address Id"));
+                    _address.Remove(Helpers.ReadInt("Address Id"));
                     Console.WriteLine("Deleted (if existed).");
                     break;
 
@@ -619,7 +617,7 @@ internal static class Program
 
                 case "2":
                     {
-                        var sid = ReadInt("Student Id");
+                        var sid = Helpers.ReadInt("Student Id");
                         foreach (var g in _grades.ForStudent(sid))
                             Console.WriteLine($"{g.Id,3} | {g.Subject?.Name} => {g.ValueOfGrade} ({g.ExamDate:yyyy-MM-dd})");
                         break;
@@ -627,24 +625,17 @@ internal static class Program
 
                 case "3":
                     {
-                        var sid = ReadInt("Student Id");
-                        var s = _students.FindById(sid);
-                        if (s == null) { NotFound("Student"); break; }
-
-                        var subId = ReadInt("Subject Id");
-                        var subj = _subjects.FindById(subId);
-                        if (subj == null) { NotFound("Subject"); break; }
-
-                        var value = ReadInt("Grade value (6-10)");
-                        var date = ReadDate("Exam date (yyyy-MM-dd)");
-
-                        _grades.Add(s, subj, value, date);
+                        var stud = Helpers.Require("Student Id", _students.FindById);
+                        var subj = Helpers.Require("Subject Id", _subjects.FindById);
+                        var value = Helpers.ReadInt("Grade value (6-10)");
+                        var date = Helpers.ReadDate("Exam date (yyyy-MM-dd)");
+                        _grades.Add(stud, subj, value, date);
                         Console.WriteLine("Added.");
                         break;
                     }
 
                 case "4":
-                    _grades.Remove(ReadInt("Grade Id"));
+                    _grades.Remove(Helpers.ReadInt("Grade Id"));
                     Console.WriteLine("Deleted (if existed).");
                     break;
 
@@ -681,7 +672,7 @@ internal static class Program
 
                 case "2":
                     {
-                        var sid = ReadInt("Student Id");
+                        var sid = Helpers.ReadInt("Student Id");
                         foreach (var f in _fails.getFaieldExamsForStudent(sid))
                             Console.WriteLine($"{f.Id,3} | Sub:{f.Subject?.Id} {f.Subject?.Name}");
                         break;
@@ -689,74 +680,21 @@ internal static class Program
 
                 case "3":
                     {
-                        var sid = ReadInt("Student Id");
-                        var s = _students.FindById(sid);
-                        if (s == null) { NotFound("Student"); break; }
-
-                        var subId = ReadInt("Subject Id");
-                        var subj = _subjects.FindById(subId);
-                        if (subj == null) { NotFound("Subject"); break; }
-
-                        _fails.Add(s, subj);
+                        var stud = Helpers.Require("Student Id", _students.FindById);
+                        var subj = Helpers.Require("Subject Id", _subjects.FindById);
+                        _fails.Add(stud, subj);
                         Console.WriteLine("Added.");
                         break;
                     }
 
                 case "4":
-                    _fails.Remove(ReadInt("FailedExam Id"));
+                    _fails.Remove(Helpers.ReadInt("FailedExam Id"));
                     Console.WriteLine("Deleted (if existed).");
                     break;
 
                 default: Console.WriteLine("Unknown option."); break;
             }
             Console.WriteLine();
-        }
-    }
-    #endregion
-
-    #region Helpers
-    private static void NotFound(string what = "Entity") => Console.WriteLine($"{what} not found.");
-
-    private static int ReadInt(string label)
-    {
-        while (true)
-        {
-            Console.Write($"{label}: ");
-            var s = Console.ReadLine();
-            if (int.TryParse(s, out var v)) return v;
-            Console.WriteLine("Invalid integer. Try again.");
-        }
-    }
-
-    private static string ReadRequired(string label)
-    {
-        while (true)
-        {
-            Console.Write($"{label}: ");
-            var s = Console.ReadLine() ?? "";
-            if (!string.IsNullOrWhiteSpace(s)) return s.Trim();
-            Console.WriteLine("Value required.");
-        }
-    }
-
-    private static string ReadOptional(string label, string current)
-    {
-        Console.Write($"{label} [{current}]: ");
-        var s = Console.ReadLine();
-        return string.IsNullOrEmpty(s) ? current : s;
-    }
-
-    private static DateOnly ReadDate(string label)
-    {
-        while (true)
-        {
-            Console.Write($"{label}: ");
-            var s = Console.ReadLine();
-            if (!string.IsNullOrWhiteSpace(s) &&
-                DateOnly.TryParseExact(s, "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var d))
-                return d;
-
-            Console.WriteLine("Invalid date. Expected yyyy-MM-dd.");
         }
     }
     #endregion

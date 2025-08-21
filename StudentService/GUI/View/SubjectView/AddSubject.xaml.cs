@@ -1,55 +1,57 @@
-﻿using StudentService.Controllers;
-using StudentService.GUI.DTO;
-using System;
-using System.ComponentModel;
-using System.Runtime.CompilerServices;
+﻿using System;
 using System.Windows;
+using System.Windows.Controls;
+using GUI.DTO;
+using StudentService.Controllers;
 
 namespace GUI.View.SubjectView
 {
-    public partial class AddSubject : Window, INotifyPropertyChanged
+    public partial class AddSubject : Window
     {
         private readonly SubjectController _subjectController;
 
-        public SubjectDTO Subject { get; set; }
+        public SubjectDTO? Subject { get; set; }
 
         public AddSubject(SubjectController subjectController)
         {
             InitializeComponent();
+            _subjectController = subjectController ?? throw new ArgumentNullException(nameof(subjectController));
+
+            Subject = new SubjectDTO();
             DataContext = this;
 
-            _subjectController = subjectController;
-            Subject = new SubjectDTO();
+            UpdateConfirm();
         }
 
-        private void OnAnyChanged(object sender, EventArgs e)
+        private void OnAnyChanged(object sender, RoutedEventArgs e) => UpdateConfirm();
+
+        private void UpdateConfirm()
         {
-            ConfirmBtn.IsEnabled =
-                !string.IsNullOrWhiteSpace(TbCode.Text) &&
-                !string.IsNullOrWhiteSpace(TbName.Text) &&
-                !string.IsNullOrWhiteSpace(TbEspb.Text) &&
-                CbSem.SelectedIndex >= 0 &&
-                CbYear.SelectedIndex >= 0;
+            var confirm = FindName("Confirm") as Button;
+            if (confirm == null) return;
+
+            confirm.IsEnabled = string.IsNullOrEmpty(Subject?.IsValid);
         }
 
         private void Add_Click(object sender, RoutedEventArgs e)
         {
-            if (!string.IsNullOrEmpty(Subject.IsValid))
+            if (Subject == null)
             {
-                MessageBox.Show(Subject.IsValid, "Validation Error", MessageBoxButton.OK, MessageBoxImage.Warning);
+                MessageBox.Show("Unexpected null data.", "Error", MessageBoxButton.OK, MessageBoxImage.Error);
                 return;
             }
 
-            var s = Subject.ToSubject();
-            _subjectController.Add(s);
+            if (!string.IsNullOrEmpty(Subject.IsValid))
+            {
+                MessageBox.Show(Subject.IsValid, "Validation", MessageBoxButton.OK, MessageBoxImage.Warning);
+                return;
+            }
+
+            _subjectController.Add(Subject.ToSubject());
             DialogResult = true;
             Close();
         }
 
         private void Close_Click(object sender, RoutedEventArgs e) => Close();
-
-        public event PropertyChangedEventHandler? PropertyChanged;
-        protected void OnPropertyChanged([CallerMemberName] string name = null)
-            => PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(name));
     }
 }

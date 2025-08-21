@@ -3,7 +3,7 @@ using System.ComponentModel;
 using System.Globalization;
 using StudentService.Model;
 
-namespace StudentService.GUI.DTO
+namespace GUI.DTO
 {
     public class GradeDTO : INotifyPropertyChanged, IDataErrorInfo
     {

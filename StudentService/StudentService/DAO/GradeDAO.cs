@@ -84,7 +84,7 @@ namespace StudentService.DAO
             return grade;
         }
 
-        public Grade? Change(Grade grade)
+        public Grade? Update(Grade grade)
         {
             var old = FindById(grade.Id);
             if (old == null) return null;

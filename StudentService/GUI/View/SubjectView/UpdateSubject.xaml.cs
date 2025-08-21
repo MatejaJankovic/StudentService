@@ -1,9 +1,9 @@
-﻿using StudentService.Controllers;
-using StudentService.GUI.DTO;
-using StudentService.Model;
-using System.ComponentModel;
+﻿using System.ComponentModel;
 using System.Runtime.CompilerServices;
 using System.Windows;
+using GUI.DTO;
+using StudentService.Controllers;
+using StudentService.Model;
 
 namespace GUI.View.SubjectView
 {
@@ -16,17 +16,17 @@ namespace GUI.View.SubjectView
         public UpdateSubject(Subject selected, SubjectController subjectController)
         {
             InitializeComponent();
-            DataContext = this;
-
             _subjectController = subjectController;
             Subject = new SubjectDTO(selected);
+            DataContext = this;
         }
 
         private void Save_Click(object sender, RoutedEventArgs e)
         {
-            if (!string.IsNullOrEmpty(Subject.IsValid))
+            var err = Subject.IsValid;
+            if (!string.IsNullOrWhiteSpace(err))
             {
-                MessageBox.Show(Subject.IsValid, "Validation Error", MessageBoxButton.OK, MessageBoxImage.Warning);
+                MessageBox.Show(err, "Validation", MessageBoxButton.OK, MessageBoxImage.Warning);
                 return;
             }
 
@@ -39,7 +39,7 @@ namespace GUI.View.SubjectView
         private void Close_Click(object sender, RoutedEventArgs e) => Close();
 
         public event PropertyChangedEventHandler? PropertyChanged;
-        protected void OnPropertyChanged([CallerMemberName] string name = null)
+        protected void OnPropertyChanged([CallerMemberName] string? name = null)
             => PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(name));
     }
 }

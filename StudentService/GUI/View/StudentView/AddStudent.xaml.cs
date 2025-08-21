@@ -1,69 +1,68 @@
-﻿using StudentService.Controllers;
-using StudentService.GUI.DTO;
-using System;
-using System.ComponentModel;
-using System.Runtime.CompilerServices;
+﻿using System;
 using System.Windows;
+using System.Windows.Controls;
+using GUI.DTO;
+using StudentService.Controllers;
 
 namespace GUI.View.StudentView
 {
-    public partial class AddStudent : Window, INotifyPropertyChanged
+    public partial class AddStudent : Window
     {
         private readonly StudentController _studentController;
         private readonly AddressController _addressController;
 
-        public StudentDTO Student { get; set; }
-        public AddressDTO Address { get; set; }
+        public StudentDTO? Student { get; set; }
+        public AddressDTO? Address { get; set; }
 
         public AddStudent(StudentController studentController, AddressController addressController)
         {
             InitializeComponent();
-            DataContext = this;
 
-            _studentController = studentController;
-            _addressController = addressController;
+            _studentController = studentController ?? throw new ArgumentNullException(nameof(studentController));
+            _addressController = addressController ?? throw new ArgumentNullException(nameof(addressController));
 
             Student = new StudentDTO();
             Address = new AddressDTO();
+
+            DataContext = this;
+            UpdateConfirm();
+        }
+
+        private void OnAnyTextChanged(object sender, RoutedEventArgs e) => UpdateConfirm();
+
+        private void UpdateConfirm()
+        {
+            var confirm = FindName("Confirm") as Button;
+            if (confirm == null) return;
+
+            var studentOk = string.IsNullOrEmpty(Student?.IsValid);
+            var addressOk = string.IsNullOrEmpty(Address?.IsValid);
+            confirm.IsEnabled = studentOk && addressOk;
         }
 
         private void Add_Click(object sender, RoutedEventArgs e)
         {
-            var studentErr = Student.IsValid;
-            var addrErr = Address["AddressBinding"];
-
-            if (!string.IsNullOrEmpty(studentErr) || !string.IsNullOrEmpty(addrErr))
+            if (Student == null || Address == null)
             {
-                MessageBox.Show($"{studentErr}\n{addrErr}", "Validation", MessageBoxButton.OK, MessageBoxImage.Warning);
+                MessageBox.Show("Unexpected null data.", "Error", MessageBoxButton.OK, MessageBoxImage.Error);
                 return;
             }
 
-            var address = _addressController.Add(Address.ToAddress());
+            if (!string.IsNullOrEmpty(Student.IsValid) || !string.IsNullOrEmpty(Address.IsValid))
+            {
+                MessageBox.Show($"{Student.IsValid}\n{Address.IsValid}", "Validation", MessageBoxButton.OK, MessageBoxImage.Warning);
+                return;
+            }
+
+            var addr = _addressController.Add(Address.ToAddress());
             var s = Student.ToStudent();
-            s.Address = address;
+            s.Address = addr;
 
             _studentController.Add(s);
-
-            DialogResult = true; 
+            DialogResult = true;
             Close();
         }
 
         private void Close_Click(object sender, RoutedEventArgs e) => Close();
-
-        public event PropertyChangedEventHandler? PropertyChanged;
-        protected void OnPropertyChanged([CallerMemberName] string name = null)
-            => PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(name));
-
-        private void OnAnyTextChanged(object sender, EventArgs e)
-        {
-            ConfirmBtn.IsEnabled =
-                !string.IsNullOrWhiteSpace(TB1.Text) &&
-                !string.IsNullOrWhiteSpace(TB2.Text) &&
-                !string.IsNullOrWhiteSpace(TB3.Text) &&
-                !string.IsNullOrWhiteSpace(TB4.Text) &&
-                !string.IsNullOrWhiteSpace(TB5.Text) &&
-                !string.IsNullOrWhiteSpace(TB6.Text) &&
-                !string.IsNullOrWhiteSpace(TB7.Text);
-        }
     }
 }

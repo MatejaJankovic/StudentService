@@ -3,7 +3,7 @@ using System;
 using System.ComponentModel;
 using System.Globalization;
 
-namespace StudentService.GUI.DTO
+namespace GUI.DTO
 {
     public class ProfessorDTO : INotifyPropertyChanged, IDataErrorInfo
     {
