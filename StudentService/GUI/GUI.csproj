@@ -16,12 +16,29 @@
 	</ItemGroup>
 
 	<ItemGroup>
+	  <None Remove="delete.png" />
+	  <None Remove="edit.png" />
+	  <None Remove="new.png" />
+	  <None Remove="search.png" />
+	</ItemGroup>
+
+	<ItemGroup>
 		<ProjectReference Include="..\StudentService\StudentService.csproj" />
 	</ItemGroup>
 
 	<ItemGroup>
-	  <Folder Include="View\DepartmentView\" />
-	  <Folder Include="View\ProfessorView\" />
+	  <Resource Include="delete.png">
+	    <CopyToOutputDirectory>Never</CopyToOutputDirectory>
+	  </Resource>
+	  <Resource Include="edit.png">
+	    <CopyToOutputDirectory>Never</CopyToOutputDirectory>
+	  </Resource>
+	  <Resource Include="new.png">
+	    <CopyToOutputDirectory>Never</CopyToOutputDirectory>
+	  </Resource>
+	  <Resource Include="search.png">
+	    <CopyToOutputDirectory>Never</CopyToOutputDirectory>
+	  </Resource>
 	</ItemGroup>
 
 </Project>

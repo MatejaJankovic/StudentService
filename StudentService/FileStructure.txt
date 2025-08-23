@@ -1,0 +1,351 @@
+﻿C:.
+│   FileStructure.txt
+│   StudentService.sln
+│   
+├───Data
+│       addresses.txt
+│       departments.txt
+│       failedExams.txt
+│       grades.txt
+│       professors.txt
+│       students.txt
+│       subjects.txt
+│       
+├───GUI
+│   │   App.xaml
+│   │   App.xaml.cs
+│   │   AssemblyInfo.cs
+│   │   GUI.csproj
+│   │   MainWindow.xaml
+│   │   MainWindow.xaml.cs
+│   │   
+│   ├───bin
+│   │   └───Debug
+│   │       └───net8.0-windows
+│   │           │   GUI.deps.json
+│   │           │   GUI.dll
+│   │           │   GUI.exe
+│   │           │   GUI.pdb
+│   │           │   GUI.runtimeconfig.json
+│   │           │   StudentService.deps.json
+│   │           │   StudentService.dll
+│   │           │   StudentService.exe
+│   │           │   StudentService.pdb
+│   │           │   StudentService.runtimeconfig.json
+│   │           │   
+│   │           └───Data
+│   │                   addresses.txt
+│   │                   departments.txt
+│   │                   failedExams.txt
+│   │                   grades.txt
+│   │                   professors.txt
+│   │                   students.txt
+│   │                   subjects.txt
+│   │                   
+│   ├───DTO
+│   │       AddressDTO.cs
+│   │       DepartmentDTO.cs
+│   │       GradeDTO.cs
+│   │       ProfessorDTO.cs
+│   │       StudentDTO.cs
+│   │       SubjectDTO.cs
+│   │       
+│   ├───obj
+│   │   │   GUI.csproj.nuget.dgspec.json
+│   │   │   GUI.csproj.nuget.g.props
+│   │   │   GUI.csproj.nuget.g.targets
+│   │   │   GUI_jkv2xwda_wpftmp.csproj.nuget.dgspec.json
+│   │   │   GUI_jkv2xwda_wpftmp.csproj.nuget.g.props
+│   │   │   GUI_jkv2xwda_wpftmp.csproj.nuget.g.targets
+│   │   │   project.assets.json
+│   │   │   project.nuget.cache
+│   │   │   
+│   │   └───Debug
+│   │       └───net8.0-windows
+│   │           │   .NETCoreApp,Version=v8.0.AssemblyAttributes.cs
+│   │           │   App.g.cs
+│   │           │   App.g.i.cs
+│   │           │   apphost.exe
+│   │           │   GUI.AssemblyInfo.cs
+│   │           │   GUI.AssemblyInfoInputs.cache
+│   │           │   GUI.assets.cache
+│   │           │   GUI.csproj.AssemblyReference.cache
+│   │           │   GUI.csproj.BuildWithSkipAnalyzers
+│   │           │   GUI.csproj.CoreCompileInputs.cache
+│   │           │   GUI.csproj.FileListAbsolute.txt
+│   │           │   GUI.csproj.Up2Date
+│   │           │   GUI.designer.deps.json
+│   │           │   GUI.designer.runtimeconfig.json
+│   │           │   GUI.dll
+│   │           │   GUI.g.resources
+│   │           │   GUI.GeneratedMSBuildEditorConfig.editorconfig
+│   │           │   GUI.genruntimeconfig.cache
+│   │           │   GUI.GlobalUsings.g.cs
+│   │           │   GUI.pdb
+│   │           │   GUI.sourcelink.json
+│   │           │   GUI_Content.g.cs
+│   │           │   GUI_Content.g.i.cs
+│   │           │   GUI_jkv2xwda_wpftmp.AssemblyInfo.cs
+│   │           │   GUI_jkv2xwda_wpftmp.AssemblyInfoInputs.cache
+│   │           │   GUI_jkv2xwda_wpftmp.assets.cache
+│   │           │   GUI_jkv2xwda_wpftmp.GeneratedMSBuildEditorConfig.editorconfig
+│   │           │   GUI_jkv2xwda_wpftmp.GlobalUsings.g.cs
+│   │           │   GUI_jkv2xwda_wpftmp.sourcelink.json
+│   │           │   GUI_kjx3gojd_wpftmp.AssemblyInfo.cs
+│   │           │   GUI_kjx3gojd_wpftmp.AssemblyInfoInputs.cache
+│   │           │   GUI_kjx3gojd_wpftmp.assets.cache
+│   │           │   GUI_kjx3gojd_wpftmp.csproj.BuildWithSkipAnalyzers
+│   │           │   GUI_kjx3gojd_wpftmp.GeneratedMSBuildEditorConfig.editorconfig
+│   │           │   GUI_kjx3gojd_wpftmp.GlobalUsings.g.cs
+│   │           │   GUI_kjx3gojd_wpftmp.sourcelink.json
+│   │           │   GUI_MarkupCompile.cache
+│   │           │   GUI_MarkupCompile.i.cache
+│   │           │   GUI_MarkupCompile.lref
+│   │           │   MainWindow.baml
+│   │           │   MainWindow.g.cs
+│   │           │   MainWindow.g.i.cs
+│   │           │   
+│   │           ├───ref
+│   │           │       GUI.dll
+│   │           │       
+│   │           ├───refint
+│   │           │       GUI.dll
+│   │           │       
+│   │           └───View
+│   │               ├───GradeView
+│   │               │       AddFailedExamDialog.baml
+│   │               │       AddFailedExamDialog.g.cs
+│   │               │       AddFailedExamDialog.g.i.cs
+│   │               │       
+│   │               ├───StudentView
+│   │               │       AddStudent.baml
+│   │               │       AddStudent.g.cs
+│   │               │       AddStudent.g.i.cs
+│   │               │       StudentListView.baml
+│   │               │       StudentListView.g.cs
+│   │               │       StudentListView.g.i.cs
+│   │               │       UpdateStudent.baml
+│   │               │       UpdateStudent.g.cs
+│   │               │       UpdateStudent.g.i.cs
+│   │               │       
+│   │               └───SubjectView
+│   │                       AddSubject.baml
+│   │                       AddSubject.g.cs
+│   │                       AddSubject.g.i.cs
+│   │                       UpdateSubject.baml
+│   │                       UpdateSubject.g.cs
+│   │                       UpdateSubject.g.i.cs
+│   │                       
+│   └───View
+│       ├───GradeView
+│       │       AddFailedExamDialog.xaml
+│       │       AddFailedExamDialog.xaml.cs
+│       │       
+│       ├───StudentView
+│       │       AddStudent.xaml
+│       │       AddStudent.xaml.cs
+│       │       StudentListView.xaml
+│       │       StudentListView.xaml.cs
+│       │       UpdateStudent.xaml
+│       │       UpdateStudent.xaml.cs
+│       │       
+│       └───SubjectView
+│               AddSubject.xaml
+│               AddSubject.xaml.cs
+│               UpdateSubject.xaml
+│               UpdateSubject.xaml.cs
+│               
+├───StudentService
+│   │   Program.cs
+│   │   StudentService.csproj
+│   │   
+│   ├───bin
+│   │   └───Debug
+│   │       └───net8.0
+│   │           │   StudentService.deps.json
+│   │           │   StudentService.dll
+│   │           │   StudentService.exe
+│   │           │   StudentService.pdb
+│   │           │   StudentService.runtimeconfig.json
+│   │           │   
+│   │           └───Data
+│   │                   addresses.txt
+│   │                   departments.txt
+│   │                   failedExams.txt
+│   │                   grades.txt
+│   │                   professors.txt
+│   │                   students.txt
+│   │                   subjects.txt
+│   │                   
+│   ├───Controllers
+│   │       AddressController.cs
+│   │       DepartmentController.cs
+│   │       FailedExamController.cs
+│   │       GradeController.cs
+│   │       ProfessorController.cs
+│   │       StudentController.cs
+│   │       SubjectController.cs
+│   │       
+│   ├───DAO
+│   │       AddressDAO.cs
+│   │       DepartmentDAO.cs
+│   │       FailedExamDAO.cs
+│   │       GradeDAO.cs
+│   │       ProfessorDAO.cs
+│   │       StudentDAO.cs
+│   │       SubjectDAO.cs
+│   │       
+│   ├───Model
+│   │       Address.cs
+│   │       Department.cs
+│   │       FailedExam.cs
+│   │       Grade.cs
+│   │       Index.cs
+│   │       Professor.cs
+│   │       Student.cs
+│   │       Subject.cs
+│   │       
+│   ├───obj
+│   │   │   project.assets.json
+│   │   │   project.nuget.cache
+│   │   │   StudentService.csproj.nuget.dgspec.json
+│   │   │   StudentService.csproj.nuget.g.props
+│   │   │   StudentService.csproj.nuget.g.targets
+│   │   │   
+│   │   └───Debug
+│   │       └───net8.0
+│   │           │   .NETCoreApp,Version=v8.0.AssemblyAttributes.cs
+│   │           │   apphost.exe
+│   │           │   StudentService.AssemblyInfo.cs
+│   │           │   StudentService.AssemblyInfoInputs.cache
+│   │           │   StudentService.assets.cache
+│   │           │   StudentService.csproj.BuildWithSkipAnalyzers
+│   │           │   StudentService.csproj.CoreCompileInputs.cache
+│   │           │   StudentService.csproj.FileListAbsolute.txt
+│   │           │   StudentService.dll
+│   │           │   StudentService.GeneratedMSBuildEditorConfig.editorconfig
+│   │           │   StudentService.genruntimeconfig.cache
+│   │           │   StudentService.GlobalUsings.g.cs
+│   │           │   StudentService.pdb
+│   │           │   StudentService.sourcelink.json
+│   │           │   
+│   │           ├───ref
+│   │           │       StudentService.dll
+│   │           │       
+│   │           └───refint
+│   │                   StudentService.dll
+│   │                   
+│   ├───Observer
+│   │       IObserver.cs
+│   │       SubjectNotifier.cs
+│   │       
+│   ├───Serialization
+│   │       ISerializable.cs
+│   │       Serializer.cs
+│   │       Storage.cs
+│   │       
+│   ├───Utils
+│   │       Helpers.cs
+│   │       
+│   └───View
+│           AddressView.cs
+│           ConsoleHelpers.cs
+│           DepartmentView.cs
+│           FailedExamView.cs
+│           GradeView.cs
+│           ProfessorView.cs
+│           StudentView.cs
+│           SubjectView.cs
+│           
+└───WPFApp
+    ├───bin
+    │   └───Debug
+    │       └───net8.0-windows
+    └───obj
+        │   project.assets.json
+        │   project.nuget.cache
+        │   WPFApp.csproj.nuget.dgspec.json
+        │   WPFApp.csproj.nuget.g.props
+        │   WPFApp.csproj.nuget.g.targets
+        │   WPFApp_ilcrjovf_wpftmp.csproj.nuget.dgspec.json
+        │   WPFApp_ilcrjovf_wpftmp.csproj.nuget.g.props
+        │   WPFApp_ilcrjovf_wpftmp.csproj.nuget.g.targets
+        │   WPFApp_q3nep0jp_wpftmp.csproj.nuget.dgspec.json
+        │   WPFApp_q3nep0jp_wpftmp.csproj.nuget.g.props
+        │   WPFApp_q3nep0jp_wpftmp.csproj.nuget.g.targets
+        │   
+        └───Debug
+            └───net8.0-windows
+                │   .NETCoreApp,Version=v8.0.AssemblyAttributes.cs
+                │   App.g.cs
+                │   App.g.i.cs
+                │   MainWindow.g.cs
+                │   MainWindow.g.i.cs
+                │   WPFApp.AssemblyInfo.cs
+                │   WPFApp.AssemblyInfoInputs.cache
+                │   WPFApp.assets.cache
+                │   WPFApp.csproj.AssemblyReference.cache
+                │   WPFApp.csproj.FileListAbsolute.txt
+                │   WPFApp.designer.deps.json
+                │   WPFApp.designer.runtimeconfig.json
+                │   WPFApp.GeneratedMSBuildEditorConfig.editorconfig
+                │   WPFApp.GlobalUsings.g.cs
+                │   WPFApp_ilcrjovf_wpftmp.AssemblyInfo.cs
+                │   WPFApp_ilcrjovf_wpftmp.AssemblyInfoInputs.cache
+                │   WPFApp_ilcrjovf_wpftmp.assets.cache
+                │   WPFApp_ilcrjovf_wpftmp.GeneratedMSBuildEditorConfig.editorconfig
+                │   WPFApp_ilcrjovf_wpftmp.GlobalUsings.g.cs
+                │   WPFApp_ilcrjovf_wpftmp.sourcelink.json
+                │   WPFApp_MarkupCompile.cache
+                │   WPFApp_MarkupCompile.i.cache
+                │   WPFApp_MarkupCompile.lref
+                │   WPFApp_q3nep0jp_wpftmp.AssemblyInfo.cs
+                │   WPFApp_q3nep0jp_wpftmp.AssemblyInfoInputs.cache
+                │   WPFApp_q3nep0jp_wpftmp.assets.cache
+                │   WPFApp_q3nep0jp_wpftmp.GeneratedMSBuildEditorConfig.editorconfig
+                │   WPFApp_q3nep0jp_wpftmp.GlobalUsings.g.cs
+                │   WPFApp_q3nep0jp_wpftmp.sourcelink.json
+                │   
+                ├───Departments
+                │       AddDepartment.g.i.cs
+                │       EditDepartment.g.i.cs
+                │       
+                ├───Professors
+                │       AddProfessor.g.i.cs
+                │       EditProfessor.g.i.cs
+                │       
+                ├───ref
+                ├───refint
+                ├───Students
+                │       AddStudent.g.i.cs
+                │       EditStudent.g.i.cs
+                │       
+                ├───Subjects
+                │       AddSubject.g.i.cs
+                │       EditSubject.g.i.cs
+                │       
+                └───View
+                    ├───Departments
+                    │       AddDepartment.g.cs
+                    │       AddDepartment.g.i.cs
+                    │       EditDepartment.g.cs
+                    │       EditDepartment.g.i.cs
+                    │       
+                    ├───Professors
+                    │       AddProfessor.g.cs
+                    │       AddProfessor.g.i.cs
+                    │       EditProfessor.g.cs
+                    │       EditProfessor.g.i.cs
+                    │       
+                    ├───Students
+                    │       AddStudent.g.cs
+                    │       AddStudent.g.i.cs
+                    │       EditStudent.g.cs
+                    │       EditStudent.g.i.cs
+                    │       
+                    └───Subjects
+                            AddSubject.g.cs
+                            AddSubject.g.i.cs
+                            EditSubject.g.cs
+                            EditSubject.g.i.cs
+                            
