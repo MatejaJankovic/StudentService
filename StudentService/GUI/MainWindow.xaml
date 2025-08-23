@@ -1,8 +1,212 @@
 ﻿<Window x:Class="GUI.MainWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
-        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-        xmlns:local="clr-namespace:GUI"
-        mc:Ignorable="d">
+        Title="Studentska služba"
+        WindowStartupLocation="CenterScreen"
+        Height="650" Width="1050">
+
+    <Window.Resources>
+        <!-- Toolbar 'spring' to push following items to the right -->
+        <Style x:Key="ToolBarSpring" TargetType="Separator">
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Separator">
+                        <Grid>
+                            <!-- The star width makes this separator expand -->
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="600"/>
+                            </Grid.ColumnDefinitions>
+                        </Grid>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+            <!-- Hide the visual so it looks like empty space -->
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="Opacity" Value="0"/>
+        </Style>
+    </Window.Resources>
+
+    <DockPanel>
+
+        <!-- Menu Bar -->
+        <Menu DockPanel.Dock="Top">
+            <MenuItem Header="_File">
+                <MenuItem Header="_New" Click="OnNewClick" InputGestureText="Ctrl+N"/>
+                <MenuItem Header="_Save" Click="OnSaveClick" InputGestureText="Ctrl+S"/>
+                <MenuItem Header="_Open">
+                    <MenuItem Header="_Studenti" Click="OnOpenStudents"/>
+                    <MenuItem Header="_Profesori" Click="OnOpenProfessors"/>
+                    <MenuItem Header="_Predmeti" Click="OnOpenSubjects"/>
+                    <MenuItem Header="_Katedre" Click="OnOpenDepartments"/>
+                </MenuItem>
+                <Separator/>
+                <MenuItem Header="_Close" Click="OnCloseClick" InputGestureText="Alt+F4"/>
+            </MenuItem>
+
+            <MenuItem Header="_Edit">
+                <MenuItem Header="_Edit" Click="OnEditClick" InputGestureText="Ctrl+E"/>
+                <MenuItem Header="_Delete" Click="OnDeleteClick" InputGestureText="Del"/>
+            </MenuItem>
+
+            <MenuItem Header="_Help">
+                <MenuItem Header="_About" Click="OnAboutClick"/>
+            </MenuItem>
+        </Menu>
+        
+        
+
+        <!-- Toolbar -->
+        <ToolBarTray DockPanel.Dock="Top">
+            <ToolBar>
+                <Button Name="BtnNew" Click="OnNewClick" ToolTip="New (Ctrl+N)">
+                    <StackPanel Orientation="Horizontal">
+                        <Image Width="16" Height="16" Source="/new.png"/>
+                        <!--<TextBlock Margin="6,0,0,0" Text="New"/>-->
+                    </StackPanel>
+                </Button>
+                <Button Name="BtnEdit" Click="OnEditClick" ToolTip="Edit (Ctrl+E)">
+                    <StackPanel Orientation="Horizontal">
+                        <Image Width="16" Height="16" Source="/edit.png"/>
+                        <!--<TextBlock Margin="6,0,0,0" Text="Edit"/>-->
+                    </StackPanel>
+                </Button>
+                <Button Name="BtnDelete" Click="OnDeleteClick" ToolTip="Delete (Del)">
+                    <StackPanel Orientation="Horizontal">
+                        <Image Width="16" Height="16" Source="/delete.png"/>
+                        <!--<TextBlock Margin="6,0,0,0" Text="Delete"/>-->
+                    </StackPanel>
+                </Button>
+                <!-- SPRING: pushes following items (search) to the far right -->
+                <Separator Style="{StaticResource ToolBarSpring}"/>
+
+                <DockPanel Width="225">
+                    <TextBox Name="SearchBox" DockPanel.Dock="Left" Width="185" Margin="0,0,6,0"
+                             ToolTip="Pretraga (aktivan tab)"/>
+                    <Button Name="BtnSearch" Click="OnSearchClick" ToolTip="Search" Width="28">
+                        <StackPanel Orientation="Horizontal">
+                            <Image Width="16" Height="16" Source="/search.png"/>
+                            <!--<TextBlock Margin="6,0,0,0" Text="Search"/>-->
+                        </StackPanel>
+                    </Button>
+                </DockPanel>
+            </ToolBar>
+        </ToolBarTray>
+
+        <!-- Central Tabs -->
+        <TabControl Name="MainTabs" SelectionChanged="OnTabChanged">
+            <!-- STUDENTI -->
+            <TabItem Header="Studenti" Name="TabStudents">
+                <Grid Background="#FFF6FD">
+                    <DataGrid Name="GridStudents"
+                              AutoGenerateColumns="False"
+                              ItemsSource="{Binding Students}"
+                              SelectedItem="{Binding SelectedStudent, Mode=TwoWay}"
+                              SelectionMode="Single"
+                              IsReadOnly="True"
+                              Sorting="OnGridSorting"
+                              Margin="8">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="Index" Binding="{Binding Index}" Width="*"/>
+                            <DataGridTextColumn Header="Name" Binding="{Binding Name}" Width="*"/>
+                            <DataGridTextColumn Header="Surname" Binding="{Binding Surname}" Width="*"/>
+                            <DataGridTextColumn Header="CurrentYear" Binding="{Binding CurrentYear}" Width="*"/>
+                            <DataGridTextColumn Header="Status" Binding="{Binding Status}" Width="*"/>
+                            <DataGridTextColumn Header="AvgGrade" Binding="{Binding AvgGrade, StringFormat=F2}" Width="*"/>
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </Grid>
+            </TabItem>
+
+            <!-- PROFESORI -->
+            <TabItem Header="Profesori" Name="TabProfessors">
+                <Grid Background="#FFF6FD">
+                    <DataGrid Name="GridProfessors"
+                              AutoGenerateColumns="False"
+                              ItemsSource="{Binding Professors}"
+                              SelectedItem="{Binding SelectedProfessor, Mode=TwoWay}"
+                              SelectionMode="Single"
+                              IsReadOnly="True"
+                              Sorting="OnGridSorting"
+                              Margin="8">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="Name" Binding="{Binding Name}" Width="*"/>
+                            <DataGridTextColumn Header="Surname" Binding="{Binding Surname}" Width="*"/>
+                            <DataGridTextColumn Header="Title" Binding="{Binding Title}" Width="*"/>
+                            <DataGridTextColumn Header="Email" Binding="{Binding Email}" Width="*"/>
+                            <DataGridTextColumn Header="Years" Binding="{Binding YearsOfService}" Width="*"/>
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </Grid>
+            </TabItem>
+
+            <!-- PREDMETI -->
+            <TabItem Header="Predmeti" Name="TabSubjects">
+                <Grid Background="#FFF6FD">
+                    <DataGrid Name="GridSubjects"
+                              AutoGenerateColumns="False"
+                              ItemsSource="{Binding Subjects}"
+                              SelectedItem="{Binding SelectedSubject, Mode=TwoWay}"
+                              SelectionMode="Single"
+                              IsReadOnly="True"
+                              Sorting="OnGridSorting"
+                              Margin="8">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="Šifra" Binding="{Binding id}" Width="*"/>
+                            <DataGridTextColumn Header="Naziv" Binding="{Binding Name}" Width="*"/>
+                            <DataGridTextColumn Header="ESPB" Binding="{Binding Espb}" Width="*"/>
+                            <DataGridTextColumn Header="Godina" Binding="{Binding YearOfStudy}" Width="*"/>
+                            <DataGridTextColumn Header="Semestar" Binding="{Binding Semester}" Width="*"/>
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </Grid>
+            </TabItem>
+
+            <!-- KATEDRE -->
+            <TabItem Header="Katedre" Name="TabDepartments">
+                <Grid Background="#FFF6FD">
+                    <DataGrid Name="GridDepartments"
+                              AutoGenerateColumns="False"
+                              ItemsSource="{Binding Departments}"
+                              SelectedItem="{Binding SelectedDepartment, Mode=TwoWay}"
+                              SelectionMode="Single"
+                              IsReadOnly="True"
+                              Sorting="OnGridSorting"
+                              Margin="8">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="Šifra" Binding="{Binding DepartmentID}" Width="*"/>
+                            <DataGridTextColumn Header="Naziv" Binding="{Binding DepartmentName}" Width="*"/>
+                            <DataGridTemplateColumn Header="Šef" Width="*">
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <TextBlock>
+                                            <TextBlock.Text>
+                                                <MultiBinding StringFormat="{}{0} {1}">
+                                                    <Binding Path="DepartmentBoss.Name"/>
+                                                    <Binding Path="DepartmentBoss.Surname"/>
+                                                </MultiBinding>
+                                            </TextBlock.Text>
+                                        </TextBlock>
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </Grid>
+            </TabItem>
+        </TabControl>
+
+        <!-- Status Bar -->
+        <StatusBar DockPanel.Dock="Bottom">
+            <StatusBarItem>
+                <TextBlock Name="StatusAppAndTab" Text="Studentska služba - Studenti"/>
+            </StatusBarItem>
+            <Separator/>
+            <StatusBarItem HorizontalAlignment="Right">
+                <StackPanel Orientation="Horizontal">
+                    <TextBlock Name="StatusDate" Margin="0,0,12,0"/>
+                    <TextBlock Name="StatusTime"/>
+                </StackPanel>
+            </StatusBarItem>
+        </StatusBar>
+    </DockPanel>
 </Window>
