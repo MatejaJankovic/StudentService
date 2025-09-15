@@ -13,68 +13,129 @@
             </Style.Triggers>
         </Style>
     </Window.Resources>
-
     <Grid>
-        <Grid Width="300" Height="450">
-            <Grid.RowDefinitions>
-                <RowDefinition/>
-                <RowDefinition/>
-                <RowDefinition/>
-                <RowDefinition/>
-                <RowDefinition/>
-                <RowDefinition/>
-                <RowDefinition/>
-                <RowDefinition/>
-                <RowDefinition/>
-            </Grid.RowDefinitions>
-            <Grid.ColumnDefinitions>
-                <ColumnDefinition/>
-                <ColumnDefinition/>
-            </Grid.ColumnDefinitions>
+        <TabControl>
+            <!-- Informations Tab -->
+            <TabItem Header="Informations">
+                <Grid Width="400" Height="450">
+                    <Grid.RowDefinitions>
+                        <RowDefinition/>
+                        <RowDefinition/>
+                        <RowDefinition/>
+                        <RowDefinition/>
+                        <RowDefinition/>
+                        <RowDefinition/>
+                        <RowDefinition/>
+                        <RowDefinition/>
+                        <RowDefinition/>
+                        <RowDefinition/>
+                    </Grid.RowDefinitions>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition/>
+                        <ColumnDefinition/>
+                    </Grid.ColumnDefinitions>
+                    <Label Grid.Row="0" Grid.Column="0" Height="30">Name</Label>
+                    <Label Grid.Row="1" Grid.Column="0" Height="30">Surname</Label>
+                    <Label Grid.Row="2" Grid.Column="0" Height="30">Date of birth</Label>
+                    <Label Grid.Row="3" Grid.Column="0" Height="30">Address</Label>
+                    <Label Grid.Row="4" Grid.Column="0" Height="30">Phone</Label>
+                    <Label Grid.Row="5" Grid.Column="0" Height="30">Email</Label>
+                    <Label Grid.Row="6" Grid.Column="0" Height="30">Index</Label>
+                    <Label Grid.Row="7" Grid.Column="0" Height="30">Current year</Label>
+                    <Label Grid.Row="8" Grid.Column="0" Height="30">Status</Label>
+                    <TextBox Grid.Row="0" Grid.Column="1" Height="22"
+                             Text="{Binding Path=Student.Name, UpdateSourceTrigger=PropertyChanged, ValidatesOnDataErrors=True}"/>
+                    <TextBox Grid.Row="1" Grid.Column="1" Height="22"
+                             Text="{Binding Path=Student.Surname, UpdateSourceTrigger=PropertyChanged, ValidatesOnDataErrors=True}"/>
+                    <TextBox Grid.Row="2" Grid.Column="1" Height="22"
+                             Text="{Binding Path=Student.DateOfBirth, UpdateSourceTrigger=PropertyChanged, ValidatesOnDataErrors=True}"/>
+                    <TextBox Grid.Row="3" Grid.Column="1" Height="22"
+                             Text="{Binding Path=Address.AddressBinding, UpdateSourceTrigger=PropertyChanged, ValidatesOnDataErrors=True}"/>
+                    <TextBox Grid.Row="4" Grid.Column="1" Height="22"
+                             Text="{Binding Path=Student.PhoneNum, UpdateSourceTrigger=PropertyChanged}"/>
+                    <TextBox Grid.Row="5" Grid.Column="1" Height="22"
+                             Text="{Binding Path=Student.Email, UpdateSourceTrigger=PropertyChanged, ValidatesOnDataErrors=True}"/>
+                    <TextBox Grid.Row="6" Grid.Column="1" Height="22"
+                             Text="{Binding Path=Student.Indeks, UpdateSourceTrigger=PropertyChanged, ValidatesOnDataErrors=True}"/>
+                    <ComboBox Grid.Row="7" Grid.Column="1" Height="22"
+                              SelectedIndex="{Binding Path=Student.CurrentYear, Mode=TwoWay}">
+                        <ComboBoxItem>I</ComboBoxItem>
+                        <ComboBoxItem>II</ComboBoxItem>
+                        <ComboBoxItem>III</ComboBoxItem>
+                        <ComboBoxItem>IV</ComboBoxItem>
+                    </ComboBox>
+                    <ComboBox Grid.Row="8" Grid.Column="1" Height="22"
+                              SelectedIndex="{Binding Path=Student.StatusBinding, Mode=TwoWay}">
+                        <ComboBoxItem>Budget</ComboBoxItem>
+                        <ComboBoxItem>Self-financing</ComboBoxItem>
+                    </ComboBox>
+                    <DockPanel Grid.Row="9" Height="40" VerticalAlignment="Bottom" Grid.ColumnSpan="2">
+                        <Button Content="Save" HorizontalAlignment="Center" Margin="120,5,5,5" Width="80" Click="Save_Click"/>
+                        <Button Content="Cancel" HorizontalAlignment="Center" Margin="0,5,5,5" Width="80" Click="Close_Click"/>
+                    </DockPanel>
+                </Grid>
+            </TabItem>
 
-            <Label Grid.Row="0" Grid.Column="0" Height="30">Name</Label>
-            <Label Grid.Row="1" Grid.Column="0" Height="30">Surname</Label>
-            <Label Grid.Row="2" Grid.Column="0" Height="30">Date of birth</Label>
-            <Label Grid.Row="3" Grid.Column="0" Height="30">Address</Label>
-            <Label Grid.Row="4" Grid.Column="0" Height="30">Phone</Label>
-            <Label Grid.Row="5" Grid.Column="0" Height="30">Email</Label>
-            <Label Grid.Row="6" Grid.Column="0" Height="30">Index</Label>
-            <Label Grid.Row="7" Grid.Column="0" Height="30">Current year</Label>
-            <Label Grid.Row="8" Grid.Column="0" Height="30">Status</Label>
+            <!-- Passed Exams Tab -->
+            <TabItem Header="Passed Exams">
+                <Grid Margin="10">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+                    <Button Grid.Row="0" Content="Poništi ocenu" Width="120" Height="30" HorizontalAlignment="Left" Margin="0,0,0,5" Click="PonistiOcenu_Click"/>
+                    <DataGrid Grid.Row="1" x:Name="PassedGradesGrid"
+                        ItemsSource="{Binding Path=GradesForStudent}"
+                        SelectedItem="{Binding SelectedGrade, Mode=TwoWay}"
+                        AutoGenerateColumns="False"
+                        IsReadOnly="True" SelectionMode="Single"
+                        Margin="0,0,0,5">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="Subject ID" Binding="{Binding Subject.id}" Width="*"/>
+                            <DataGridTextColumn Header="Subject Name" Binding="{Binding Subject.Name}" Width="*"/>
+                            <DataGridTextColumn Header="ESPB" Binding="{Binding Subject.Espb}" Width="*"/>
+                            <DataGridTextColumn Header="Grade" Binding="{Binding ValueOfGrade}" Width="*"/>
+                            <DataGridTextColumn Header="Date" Binding="{Binding ExamDate}" Width="*"/>
+                        </DataGrid.Columns>
+                    </DataGrid>
+                    <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Right">
+                        <TextBlock Text="Average grade: " FontWeight="Bold" Margin="0,0,5,0"/>
+                        <TextBlock Text="{Binding AverageGrade, StringFormat=F2}" Width="50"/>
+                        <TextBlock Text="  |  Total ESPB: " FontWeight="Bold" Margin="10,0,5,0"/>
+                        <TextBlock Text="{Binding TotalEspb}" Width="50"/>
+                    </StackPanel>
+                </Grid>
+            </TabItem>
 
-            <TextBox Grid.Row="0" Grid.Column="1" Height="22"
-                     Text="{Binding Path=Student.Name, UpdateSourceTrigger=PropertyChanged, ValidatesOnDataErrors=True}"/>
-            <TextBox Grid.Row="1" Grid.Column="1" Height="22"
-                     Text="{Binding Path=Student.Surname, UpdateSourceTrigger=PropertyChanged, ValidatesOnDataErrors=True}"/>
-            <TextBox Grid.Row="2" Grid.Column="1" Height="22"
-                     Text="{Binding Path=Student.DateOfBirth, UpdateSourceTrigger=PropertyChanged, ValidatesOnDataErrors=True}"/>
-            <TextBox Grid.Row="3" Grid.Column="1" Height="22"
-                     Text="{Binding Path=Address.AddressBinding, UpdateSourceTrigger=PropertyChanged, ValidatesOnDataErrors=True}"/>
-            <TextBox Grid.Row="4" Grid.Column="1" Height="22"
-                     Text="{Binding Path=Student.PhoneNum, UpdateSourceTrigger=PropertyChanged, ValidatesOnDataErrors=True}"/>
-            <TextBox Grid.Row="5" Grid.Column="1" Height="22"
-                     Text="{Binding Path=Student.Email, UpdateSourceTrigger=PropertyChanged, ValidatesOnDataErrors=True}"/>
-            <TextBox Grid.Row="6" Grid.Column="1" Height="22"
-                     Text="{Binding Path=Student.Indeks, UpdateSourceTrigger=PropertyChanged, ValidatesOnDataErrors=True}"/>
-
-            <ComboBox Grid.Row="7" Grid.Column="1" Height="22"
-                      SelectedIndex="{Binding Path=Student.CurrentYear, Mode=TwoWay}">
-                <ComboBoxItem>I</ComboBoxItem>
-                <ComboBoxItem>II</ComboBoxItem>
-                <ComboBoxItem>III</ComboBoxItem>
-                <ComboBoxItem>IV</ComboBoxItem>
-            </ComboBox>
-
-            <ComboBox Grid.Row="8" Grid.Column="1" Height="22"
-                      SelectedIndex="{Binding Path=Student.StatusBinding, Mode=TwoWay}">
-                <ComboBoxItem>Budget</ComboBoxItem>
-                <ComboBoxItem>Self-financing</ComboBoxItem>
-            </ComboBox>
-        </Grid>
-
-        <DockPanel Width="450" Height="40" VerticalAlignment="Bottom">
-            <Button Content="Save" Width="80" Margin="120,5,5,5" Click="Save_Click"/>
-            <Button Content="Cancel" Width="80" Margin="0,5,5,5" Click="Close_Click"/>
-        </DockPanel>
+            <!-- Failed Exams Tab -->
+            <TabItem Header="Failed Exams">
+                <Grid Margin="10">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                    </Grid.RowDefinitions>
+                    <StackPanel Grid.Row="0" Orientation="Horizontal" HorizontalAlignment="Left" Margin="0,0,0,5">
+                        <Button Content="Add" Width="70" Margin="0,0,5,0" Click="AddFailed_Click"/>
+                        <Button Content="Delete" Width="70" Margin="0,0,5,0" Click="DeleteFailed_Click"/>
+                        <Button Content="Add Grade" Width="90" Click="AddGrade_Click"/>
+                    </StackPanel>
+                    <DataGrid Grid.Row="1" x:Name="FailedSubjectsGrid"
+                        ItemsSource="{Binding FailedExams}"
+                        SelectedItem="{Binding SelectedFailedExam, Mode=TwoWay}"
+                        AutoGenerateColumns="False"
+                        IsReadOnly="True"
+                        SelectionMode="Single">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="Subject ID" Binding="{Binding Subject.id}" Width="*"/>
+                            <DataGridTextColumn Header="Subject Name" Binding="{Binding Subject.Name}" Width="*"/>
+                            <DataGridTextColumn Header="ESPB" Binding="{Binding Subject.Espb}" Width="*"/>
+                            <DataGridTextColumn Header="Year of Study" Binding="{Binding Subject.YearOfStudy}" Width="*"/>
+                            <DataGridTextColumn Header="Semester" Binding="{Binding Subject.Semester}" Width="*"/>
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </Grid>
+            </TabItem>
+        </TabControl>
     </Grid>
 </Window>
