@@ -1,4 +1,6 @@
-﻿using StudentService.Model;
+﻿using System.Collections.Generic;
+using System.IO;
+using StudentService.Model;
 using StudentService.Observer;
 using StudentService.Serialization;
 
@@ -61,6 +63,21 @@ namespace StudentService.DAO
                 dep.ResolveDepartmentBoss(allProfessors);
 
             NotifyObservers();
+        }
+
+        // >>> KLJUČNO: direktno postavljanje šefa i snimanje na disk.
+        public (bool ok, string error, string savedAt) SetBoss(int departmentId, Professor boss)
+        {
+            var dep = FindById(departmentId);
+            if (dep is null) return (false, "Katedra nije pronađena.", "");
+
+            dep.DepartmentBoss = boss;          // postavi u modelu
+            _storage.Save(_departments);        // trajno snimi u departments.txt
+            NotifyObservers();
+
+            // Vrati apsolutnu putanju da možeš proveriti gde je snimljeno
+            var path = Path.GetFullPath("departments.txt");
+            return (true, "", path);
         }
     }
 }
