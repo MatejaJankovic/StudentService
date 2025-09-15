@@ -45,10 +45,10 @@ namespace GUI
         private int StudentsPage = 1, ProfessorsPage = 1, SubjectsPage = 1, DepartmentsPage = 1;
         private int StudentsTotalPages = 1, ProfessorsTotalPages = 1, SubjectsTotalPages = 1, DepartmentsTotalPages = 1;
 
-        private List<Student> _studentsBacking = new();
-        private List<Professor> _professorsBacking = new();
-        private List<Subject> _subjectsBacking = new();
-        private List<Department> _departmentsBacking = new();
+        private System.Collections.Generic.List<Student> _studentsBacking = new();
+        private System.Collections.Generic.List<Professor> _professorsBacking = new();
+        private System.Collections.Generic.List<Subject> _subjectsBacking = new();
+        private System.Collections.Generic.List<Department> _departmentsBacking = new();
 
         private string _studentsSearch = "", _professorsSearch = "", _subjectsSearch = "", _departmentsSearch = "";
         private string _studentsSort = "Index", _professorsSort = "Name", _subjectsSort = "id", _departmentsSort = "DepartmentID";
@@ -62,18 +62,14 @@ namespace GUI
             WindowStartupLocation = WindowStartupLocation.CenterScreen;
             DataContext = this;
 
+            var now = DateTime.Now;
+            Date.Content = now.ToString("dd.MM.yyyy");
+            Time.Content = now.ToString("HH:mm:ss");
+
             LoadAll();
-
-            MainTabs.SelectionChanged += OnTabChanged;
-            UpdateStatusAppAndTab();
-
-            _clock.Interval = TimeSpan.FromSeconds(1);
-            _clock.Tick += (_, __) => UpdateClock();
-            _clock.Start();
-            UpdateClock();
         }
 
-        // --------------- LOAD and REFRESH ---------------
+        // --------------- LOAD and REFRESH---------------
         private void LoadAll()
         {
             _studentsBacking = _studentController.All();
@@ -219,7 +215,7 @@ namespace GUI
             }
         }
 
-        // ------------ Search handler: apply to paging lists -----------
+        // ------------ Search handler ----------
         private void OnSearchClick(object sender, RoutedEventArgs e)
         {
             var q = (SearchBox.Text ?? string.Empty).Trim().ToLowerInvariant();
@@ -229,29 +225,17 @@ namespace GUI
             switch (tab)
             {
                 case "TabStudents":
-                    _studentsSearch = q;
-                    StudentsPage = 1;
-                    UpdateStudentsPage();
-                    break;
+                    _studentsSearch = q; StudentsPage = 1; UpdateStudentsPage(); break;
                 case "TabProfessors":
-                    _professorsSearch = q;
-                    ProfessorsPage = 1;
-                    UpdateProfessorsPage();
-                    break;
+                    _professorsSearch = q; ProfessorsPage = 1; UpdateProfessorsPage(); break;
                 case "TabSubjects":
-                    _subjectsSearch = q;
-                    SubjectsPage = 1;
-                    UpdateSubjectsPage();
-                    break;
+                    _subjectsSearch = q; SubjectsPage = 1; UpdateSubjectsPage(); break;
                 case "TabDepartments":
-                    _departmentsSearch = q;
-                    DepartmentsPage = 1;
-                    UpdateDepartmentsPage();
-                    break;
+                    _departmentsSearch = q; DepartmentsPage = 1; UpdateDepartmentsPage(); break;
             }
         }
 
-        // ---------------- Sorting handler: all tabs -------------
+        // ---------------- Sorting handler -------------
         private void OnGridSorting(object sender, DataGridSortingEventArgs e)
         {
             e.Handled = true;
@@ -261,62 +245,25 @@ namespace GUI
 
             if (sender == GridStudents)
             {
-                _studentsSort = sortMember;
-                _studentsDesc = descending;
-                StudentsPage = 1;
-                UpdateStudentsPage();
+                _studentsSort = sortMember; _studentsDesc = descending; StudentsPage = 1; UpdateStudentsPage();
             }
             else if (sender == GridProfessors)
             {
-                _professorsSort = sortMember;
-                _professorsDesc = descending;
-                ProfessorsPage = 1;
-                UpdateProfessorsPage();
+                _professorsSort = sortMember; _professorsDesc = descending; ProfessorsPage = 1; UpdateProfessorsPage();
             }
             else if (sender == GridSubjects)
             {
-                _subjectsSort = sortMember;
-                _subjectsDesc = descending;
-                SubjectsPage = 1;
-                UpdateSubjectsPage();
+                _subjectsSort = sortMember; _subjectsDesc = descending; SubjectsPage = 1; UpdateSubjectsPage();
             }
             else if (sender == GridDepartments)
             {
-                _departmentsSort = sortMember;
-                _departmentsDesc = descending;
-                DepartmentsPage = 1;
-                UpdateDepartmentsPage();
+                _departmentsSort = sortMember; _departmentsDesc = descending; DepartmentsPage = 1; UpdateDepartmentsPage();
             }
         }
 
-        // ----------- Tab change updates status (leave as is) ----------
-        private void OnTabChanged(object sender, SelectionChangedEventArgs e)
-        {
-            if (e.Source is TabControl)
-                UpdateStatusAppAndTab();
-        }
 
-        // ------------ Status bar, clock, help (leave as is) -----------
-        private void UpdateStatusAppAndTab()
-        {
-            if (MainTabs.SelectedItem is TabItem tab)
-                StatusAppAndTab.Text = $"Studentska služba - {tab.Header}";
-        }
-
-        private void UpdateClock()
-        {
-            var now = DateTime.Now;
-            StatusDate.Text = now.ToString("yyyy-MM-dd");
-            StatusTime.Text = now.ToString("HH:mm:ss");
-        }
 
         // ------------- ADD, EDIT, DELETE, etc. -------------
-        private static void RefreshCollection(ObservableCollection<object> target, System.Collections.Generic.List<object> source)
-        {
-            target.Clear();
-            foreach (var item in source) target.Add(item);
-        }
-
         private void OnOpenStudents(object sender, RoutedEventArgs e) => MainTabs.SelectedItem = TabStudents;
         private void OnOpenProfessors(object sender, RoutedEventArgs e) => MainTabs.SelectedItem = TabProfessors;
         private void OnOpenSubjects(object sender, RoutedEventArgs e) => MainTabs.SelectedItem = TabSubjects;
@@ -324,7 +271,7 @@ namespace GUI
 
         private void OnSaveClick(object sender, RoutedEventArgs e)
         {
-            MessageBox.Show("Stanje je sačuvano (persistira se pri svakoj izmeni).", "Save",
+            MessageBox.Show("Stanje je sačuvano (persistira se pri svakoj izmeni).", "Sačuvano",
                 MessageBoxButton.OK, MessageBoxImage.Information);
         }
 
@@ -377,7 +324,7 @@ namespace GUI
                 win.ShowDialog();
                 LoadAll();
             }
-            /* Uncomment if you have the UpdateSubject functionality
+            /*
             else if (tab == nameof(TabSubjects))
             {
                 if (SelectedSubject == null) { MessageBox.Show("Izaberite predmet."); return; }
@@ -389,10 +336,20 @@ namespace GUI
             else if (tab == nameof(TabDepartments))
             {
                 if (SelectedDepartment == null) { MessageBox.Show("Izaberite katedru."); return; }
-                var win = new UpgradeDepartment(_departmentController, SelectedDepartment);
+
+                var win = new EditDepartment(
+                    SelectedDepartment,
+                    _departmentController,   
+                    _professorController
+                )
+                {
+                    Owner = this
+                };
+
                 win.ShowDialog();
                 LoadAll();
             }
+
         }
 
         private void OnDeleteClick(object sender, RoutedEventArgs e)
@@ -431,12 +388,11 @@ namespace GUI
             }
             else if (tab == nameof(TabDepartments))
             {
-                if (SelectedDepartment == null) { MessageBox.Show("Izaberite katedru za brisanje."); return; }
-                if (MessageBox.Show("Obrisati izabranu katedru?", "Potvrda", MessageBoxButton.YesNo, MessageBoxImage.Question) == MessageBoxResult.Yes)
-                {
-                    _departmentController.Remove(SelectedDepartment.Id);
-                    LoadAll();
-                }
+                if (SelectedDepartment == null) { MessageBox.Show("Izaberite katedru."); return; }
+                var win = new EditDepartment(SelectedDepartment, _departmentController, _professorController)
+                { Owner = this };
+                win.ShowDialog();
+                LoadAll();
             }
         }
 
@@ -470,8 +426,8 @@ namespace GUI
         private void OnAboutClick(object sender, RoutedEventArgs e)
         {
             MessageBox.Show(
-                "Studentska služba — WPF\nVerzija: 1.0\n\nAutori:\n- (unesite kratke bio podatke)",
-                "About",
+                "Studentska služba — WPF\nVerzija: 1.0\n\nAutori:\n- Mateja Janković | Godište: 2003. | Bačka Palanka\n-Dejan Mihajlović | Godište: 2003. | Doboj ",
+                "O aplikaciji",
                 MessageBoxButton.OK,
                 MessageBoxImage.Information
             );
