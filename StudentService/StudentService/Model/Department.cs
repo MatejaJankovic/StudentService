@@ -38,6 +38,12 @@ namespace StudentService.Model
 
         public void ResolveDepartmentBoss(List<Professor> allProfessors)
         {
+            if (DepartmentBoss != null)
+            {
+                DepartmentBossIdPlaceholder = DepartmentBoss.Id;
+                return;
+            }
+
             if (DepartmentBossIdPlaceholder.HasValue)
                 DepartmentBoss = allProfessors.FirstOrDefault(p => p.Id == DepartmentBossIdPlaceholder.Value);
         }
