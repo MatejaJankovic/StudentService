@@ -1,42 +1,56 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.Collections.ObjectModel;
+using System.ComponentModel;
+using System.Linq;
+using System.Runtime.CompilerServices;
 using System.Windows;
-using System.Windows.Controls;
 using GUI.DTO;
 using StudentService.Controllers;
 using StudentService.Model;
 
 namespace GUI.View.StudentView
 {
-    public partial class UpdateStudent : Window
+    public partial class UpdateStudent : Window, INotifyPropertyChanged
     {
         private readonly StudentController _studentController;
         private readonly AddressController _addressController;
-        private readonly GradeController? _gradeController;
-        private readonly FailedExamController? _failedExamController;
-        private readonly SubjectController? _subjectController;
+        private readonly GradeController _gradeController;
+        private readonly FailedExamController _failedExamController;
+        private readonly SubjectController _subjectController;
 
-        public StudentDTO? Student { get; set; }
-        public AddressDTO? Address { get; set; }
+        public StudentDTO Student { get; set; }
+        public AddressDTO Address { get; set; }
+        public ObservableCollection<Grade> GradesForStudent { get; set; }
+        public ObservableCollection<FailedExam> FailedExams { get; set; }
 
-        public UpdateStudent(StudentController studentController, AddressController addressController, Student model)
+        public Grade SelectedGrade
         {
-            InitializeComponent();
-
-            _studentController = studentController ?? throw new ArgumentNullException(nameof(studentController));
-            _addressController = addressController ?? throw new ArgumentNullException(nameof(addressController));
-
-            if (model == null) throw new ArgumentNullException(nameof(model));
-
-            Student = new StudentDTO(model);
-            Address = new AddressDTO(model.Address ?? new Address());
-
-            Student.PassedExams ??= new ObservableCollection<Grade>();
-            Student.FailedExams ??= new ObservableCollection<FailedExam>();
-
-            DataContext = this;
-            UpdateConfirm();
+            get => _selectedGrade;
+            set { _selectedGrade = value; OnPropertyChanged(); }
         }
+        private Grade _selectedGrade;
+
+        public FailedExam SelectedFailedExam
+        {
+            get => _selectedFailedExam;
+            set { _selectedFailedExam = value; OnPropertyChanged(); }
+        }
+        private FailedExam _selectedFailedExam;
+
+        public double AverageGrade
+        {
+            get => _averageGrade;
+            set { _averageGrade = value; OnPropertyChanged(); }
+        }
+        private double _averageGrade;
+
+        public int TotalEspb
+        {
+            get => _totalEspb;
+            set { _totalEspb = value; OnPropertyChanged(); }
+        }
+        private int _totalEspb;
 
         public UpdateStudent(
             StudentController studentController,
@@ -45,59 +59,181 @@ namespace GUI.View.StudentView
             GradeController gradeController,
             FailedExamController failedExamController,
             SubjectController subjectController)
-            : this(studentController, addressController, model)
         {
-            _gradeController = gradeController;
-            _failedExamController = failedExamController;
-            _subjectController = subjectController;
+            InitializeComponent();
+            _studentController = studentController ?? throw new ArgumentNullException(nameof(studentController));
+            _addressController = addressController ?? throw new ArgumentNullException(nameof(addressController));
+            _gradeController = gradeController ?? throw new ArgumentNullException(nameof(gradeController));
+            _failedExamController = failedExamController ?? throw new ArgumentNullException(nameof(failedExamController));
+            _subjectController = subjectController ?? throw new ArgumentNullException(nameof(subjectController));
+
+            Student = new StudentDTO(model);
+            Address = new AddressDTO(model.Address ?? new Address());
+            GradesForStudent = new ObservableCollection<Grade>(_gradeController.ForStudent(Student.Id));
+            FailedExams = new ObservableCollection<FailedExam>(_failedExamController.getFaieldExamsForStudent(Student.Id));
+            UpdateAverageGradeAndEspb();
+
+            GradesForStudent.CollectionChanged += (s, e) => UpdateAverageGradeAndEspb();
+            DataContext = this;
         }
 
-        private void OnAnyChanged(object sender, RoutedEventArgs e) => UpdateConfirm();
-
-        private void UpdateConfirm()
+        // Passed Exams logic
+        private void PonistiOcenu_Click(object sender, RoutedEventArgs e)
         {
-            var confirm = FindName("Confirm") as Button;
-            if (confirm == null) return;
+            if (SelectedGrade == null)
+            {
+                MessageBox.Show("Select a grade to remove.");
+                return;
+            }
 
-            var okStudent = string.IsNullOrEmpty(Student?.IsValid);
-            var okAddress = string.IsNullOrEmpty(Address?.IsValid);
-            confirm.IsEnabled = okStudent && okAddress;
+            var studentId = Student.Id;
+            var gradeId = SelectedGrade.Id;
+            var subject = SelectedGrade.Subject;
+
+            _gradeController.Remove(gradeId);
+            var failed = _failedExamController.Add(_studentController.FindById(studentId), subject);
+            FailedExams.Add(failed);
+            GradesForStudent.Remove(SelectedGrade);
+
+            var studentToUpdate = _studentController.FindById(studentId);
+            if (studentToUpdate != null)
+            {
+                var gradeToRemove = studentToUpdate.PassedExams?.FirstOrDefault(g => g.Id == gradeId);
+                if (gradeToRemove != null)
+                    studentToUpdate.PassedExams.Remove(gradeToRemove);
+
+                studentToUpdate.RecalculateAvgGrade();
+                studentToUpdate.RecalculateTotalESPB();
+            }
+
+            SelectedGrade = null;
         }
 
+        private void UpdateAverageGradeAndEspb()
+        {
+            if (GradesForStudent == null || GradesForStudent.Count == 0)
+            {
+                AverageGrade = 0;
+                TotalEspb = 0;
+                return;
+            }
+            AverageGrade = Math.Round(GradesForStudent.Average(g => g.ValueOfGrade), 2);
+            TotalEspb = GradesForStudent.Sum(g => g.Subject.Espb);
+        }
+
+        // Failed Exams logic
+
+        private void AddFailed_Click(object sender, RoutedEventArgs e)
+        {
+            var allSubjects = _subjectController.All();
+            var passedSubjects = _gradeController.ForStudent(Student.Id);
+            var failedSubjects = _failedExamController.getFaieldExamsForStudent(Student.Id);
+            var filtered = allSubjects
+                .Where(s => !passedSubjects.Any(p => p.Subject.Id == s.Id)
+                        && !failedSubjects.Any(f => f.Subject.Id == s.Id)
+                        && s.YearOfStudy <= Student.CurrentYearBinding)
+                .ToList();
+
+            var dialog = new AddFailedExamDialog(new ObservableCollection<Subject>(filtered));
+            if (dialog.ShowDialog() == true)
+            {
+                Subject selectedSubject = dialog.GetSelectedSubject();
+                FailedExam failedExam = _failedExamController.Add(_studentController.FindById(Student.Id), selectedSubject);
+                FailedExams.Add(failedExam);
+            }
+        }
+
+        private void DeleteFailed_Click(object sender, RoutedEventArgs e)
+        {
+            if (SelectedFailedExam == null)
+            {
+                MessageBox.Show("Select a subject to remove.");
+                return;
+            }
+
+            if (MessageBox.Show("Remove selected subject?", "Confirm", MessageBoxButton.YesNo) == MessageBoxResult.Yes)
+            {
+                _failedExamController.Remove(SelectedFailedExam.Id);
+                FailedExams.Remove(SelectedFailedExam);
+                SelectedFailedExam = null;
+            }
+        }
+
+        private void AddGrade_Click(object sender, RoutedEventArgs e)
+        {
+            if (SelectedFailedExam == null)
+            {
+                MessageBox.Show("Select a failed exam to grade.");
+                return;
+            }
+
+            var dialog = new AddGradeDialog(SelectedFailedExam.Subject);
+            dialog.Owner = this;
+            if (dialog.ShowDialog() == true && dialog.Confirmed)
+            {
+                int gradeValue = dialog.GetGradeValue();
+                DateOnly? examDate = dialog.GetExamDate();
+                Grade newGrade = new Grade
+                {
+                    Student = _studentController.FindById(Student.Id),
+                    Subject = SelectedFailedExam.Subject,
+                    ValueOfGrade = gradeValue,
+                    ExamDate = (DateOnly)examDate
+                };
+                _gradeController.Add(newGrade.Student, newGrade.Subject, gradeValue, (DateOnly)examDate);
+                GradesForStudent.Add(newGrade);
+
+                _failedExamController.Remove(SelectedFailedExam.Id);
+                FailedExams.Remove(SelectedFailedExam);
+                SelectedFailedExam = null;
+            }
+        }
+
+        // Save/Close/Validation
         private void Save_Click(object sender, RoutedEventArgs e)
         {
-            if (Student == null || Address == null)
+            var errors = new List<string>();
+            foreach (var prop in new[] { "Name", "Surname", "DateOfBirth", "Indeks", "Email" })
             {
-                MessageBox.Show("Unexpected null data.", "Error", MessageBoxButton.OK, MessageBoxImage.Error);
+                var error = Student[prop];
+                if (!string.IsNullOrEmpty(error))
+                    errors.Add(error);
+            }
+
+            if (!string.IsNullOrEmpty(Student.IsValid) || !string.IsNullOrEmpty(Address["AddressBinding"]))
+            {
+                MessageBox.Show(Student.IsValid + "\n" + Address["AddressBinding"], "Error", MessageBoxButton.OK, MessageBoxImage.Warning);
                 return;
             }
 
-            if (!string.IsNullOrEmpty(Student.IsValid) || !string.IsNullOrEmpty(Address.IsValid))
+            if (errors.Count > 0)
             {
-                MessageBox.Show($"{Student.IsValid}\n{Address.IsValid}", "Validation", MessageBoxButton.OK, MessageBoxImage.Warning);
+                MessageBox.Show(string.Join("\n", errors), "Validation Errors", MessageBoxButton.OK, MessageBoxImage.Warning);
                 return;
             }
 
-            try
-            {
-                var updated = Student.ToStudent();
-                var addr = Address.ToAddress();
-                addr.Id = Address.Id;
+            var updated = Student.ToStudent();
+            var addr = Address.ToAddress();
+            addr.Id = Address.Id;
+            var savedAddr = _addressController.Update(addr) ?? addr;
+            updated.Address = savedAddr;
 
-                var savedAddr = _addressController.Update(addr) ?? addr;
-                updated.Address = savedAddr;
-
-                _studentController.Update(updated);
-
-                DialogResult = true;
-                Close();
-            }
-            catch (Exception ex)
-            {
-                MessageBox.Show($"Save failed.\n{ex.Message}", "Error", MessageBoxButton.OK, MessageBoxImage.Error);
-            }
+            _studentController.Update(updated);
+            DialogResult = true;
+            Close();
         }
 
         private void Close_Click(object sender, RoutedEventArgs e) => Close();
+
+        // Tab Selection Unused
+        private void TabControl_SelectionChanged(object sender, System.Windows.Controls.SelectionChangedEventArgs e)
+        {
+            // Not used, but left for completeness
+        }
+
+        // Data binding helpers
+        public event PropertyChangedEventHandler PropertyChanged;
+        protected virtual void OnPropertyChanged([CallerMemberName] string name = null)
+            => PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(name));
     }
 }
