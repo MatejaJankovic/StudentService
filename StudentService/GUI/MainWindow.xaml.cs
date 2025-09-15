@@ -373,7 +373,7 @@ namespace GUI
             else if (tab == nameof(TabProfessors))
             {
                 if (SelectedProfessor == null) { MessageBox.Show("Izaberite profesora."); return; }
-                var win = new UpgradeProfessor(_professorController, _addressController, _departmentController, SelectedProfessor);
+                var win = new UpgradeProfessor(_professorController, SelectedProfessor, _subjectController, _studentController, _addressController);
                 win.ShowDialog();
                 LoadAll();
             }

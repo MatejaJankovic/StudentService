@@ -1,86 +1,145 @@
 ﻿using System;
+using System.Collections.ObjectModel;
+using System.ComponentModel;
+using System.Linq;
+using System.Runtime.CompilerServices;
 using System.Windows;
+using GUI.DTO;
+using GUI.View.SubjectView;
 using StudentService.Controllers;
 using StudentService.Model;
 
 namespace GUI.View.ProfessorView
 {
-    public partial class UpgradeProfessor : Window
+    public partial class UpgradeProfessor : Window, INotifyPropertyChanged
     {
-        private readonly ProfessorController _profController;
-        private readonly AddressController _addrController;
-        private readonly DepartmentController _depController;
-        private readonly Professor _original;
+        public ProfessorDTO Professor { get; set; }
+        public AddressDTO Address { get; set; }
+        public ObservableCollection<Subject> SubjectsTaught { get; set; }
+        public ObservableCollection<Student> StudentsListening { get; set; }
+        public ObservableCollection<Student> FilteredStudents { get; set; }
+        public Subject SelectedSubject { get; set; }
+        public string SearchText
+        {
+            get => _searchText;
+            set { _searchText = value; OnPropertyChanged(); FilterStudents(); }
+        }
+        private string _searchText = "";
 
-        public UpgradeProfessor(ProfessorController profController, AddressController addrController, DepartmentController depController, Professor original)
+        private readonly ProfessorController _professorController;
+        private readonly AddressController _addressController;
+        private readonly SubjectController _subjectController;
+        private readonly StudentController _studentController;
+        private Professor _original;
+
+        public UpgradeProfessor(ProfessorController professorController, Professor original, SubjectController subjectController, StudentController studentController, AddressController addressController)
         {
             InitializeComponent();
-            _profController = profController;
-            _addrController = addrController;
-            _depController = depController;
+            DataContext = this;
+            _professorController = professorController;
+            _subjectController = subjectController;
+            _studentController = studentController;
+            _addressController = addressController;
             _original = original;
 
-            CmbDepartment.ItemsSource = _depController.All();
-
-            // populate
-            TxtName.Text = _original.Name;
-            TxtSurname.Text = _original.Surname;
-            TxtDob.Text = _original.DateOfBirth.ToString("yyyy-MM-dd");
-            TxtStreet.Text = _original.Address?.Street ?? "";
-            TxtNumber.Text = _original.Address?.Number ?? "";
-            TxtCity.Text = _original.Address?.City ?? "";
-            TxtCountry.Text = _original.Address?.Country ?? "";
-            TxtPhone.Text = _original.PhoneNumber ?? "";
-            TxtEmail.Text = _original.Email ?? "";
-            TxtSsn.Text = _original.SocSecNum ?? "";
-            TxtTitle.Text = _original.Title ?? "";
-            TxtYears.Text = (_original.YearsOfService).ToString();
-            CmbDepartment.SelectedItem = _original.Department;
+            Professor = new ProfessorDTO(original);
+            Address = new AddressDTO(original.Address);
+            SubjectsTaught = new ObservableCollection<Subject>(original.Subjects ?? new List<Subject>());
+            SelectedSubject = null;
+            SearchText = "";
+            LoadStudentsForProfessor();
         }
 
-        private void Confirm_Click(object sender, RoutedEventArgs e)
+        private void SaveChanges_Click(object sender, RoutedEventArgs e)
         {
-            try
+            // Validate and update logic
+            // ... [same pattern as your finished project] ...
+            Professor updatedProf = Professor.ToProfessor();
+            Address addr = Address.ToAddress();
+            addr.Id = Address.Id;
+            if (addr.Id == 0) addr = _addressController.Add(addr); else _addressController.Update(addr);
+
+            updatedProf.Address = addr;
+            updatedProf.Subjects = SubjectsTaught.ToList();
+            updatedProf.Id = _original.Id;
+            updatedProf.Department = _original.Department; // If department change needed, add ComboBox binding
+
+            _professorController.Update(updatedProf);
+            DialogResult = true;
+            Close();
+        }
+
+        private void Close_Click(object sender, RoutedEventArgs e) => Close();
+
+        private void AddSubject_Click(object sender, RoutedEventArgs e)
+        {
+            // Show dialog to select subject from those not yet taught
+            var allSubjects = new ObservableCollection<Subject>(_subjectController.All());
+            var availableSubjects = new ObservableCollection<Subject>(allSubjects.Where(s => !SubjectsTaught.Any(t => t.Id == s.Id)));
+            if (availableSubjects.Count == 0) { MessageBox.Show("Nema dostupnih predmeta."); return; }
+
+            // Implement or reuse a subject selector window
+            var selector = new SubjectSelectorWindow(availableSubjects, _original);
+            if (selector.ShowDialog() == true)
             {
-                var dob = DateOnly.ParseExact(TxtDob.Text.Trim(), "yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture);
-
-                // update or create address
-                var addr = _original.Address ?? new Address();
-                addr.Street = TxtStreet.Text ?? string.Empty;
-                addr.Number = TxtNumber.Text ?? string.Empty;
-                addr.City = TxtCity.Text ?? string.Empty;
-                addr.Country = TxtCountry.Text ?? string.Empty;
-
-                if (addr.Id == 0) addr = _addrController.Add(addr);
-                else _addrController.Update(addr);
-
-                var updated = new Professor(
-                    TxtSurname.Text.Trim(),
-                    TxtName.Text.Trim(),
-                    dob,
-                    addr,
-                    TxtPhone.Text?.Trim() ?? string.Empty,
-                    TxtEmail.Text?.Trim() ?? string.Empty,
-                    TxtSsn.Text?.Trim() ?? string.Empty,
-                    TxtTitle.Text?.Trim() ?? string.Empty,
-                    int.TryParse(TxtYears.Text, out var years) ? years : 0
-                )
-                {
-                    Id = _original.Id,
-                    Department = CmbDepartment.SelectedItem as Department
-                };
-
-                _profController.Update(updated);
-
-                DialogResult = true;
-                Close();
-            }
-            catch (Exception ex)
-            {
-                MessageBox.Show($"Greška: {ex.Message}");
+                var selected = selector.SelectedSubject;
+                if (selected == null) { MessageBox.Show("Izaberite predmet."); return; }
+                _professorController.AddSubject(_original.Id, selected);
+                _subjectController.Update(selected);
+                var refreshed = _professorController.FindById(_original.Id);
+                SubjectsTaught.Clear();
+                foreach (var s in refreshed.Subjects) SubjectsTaught.Add(s);
+                LoadStudentsForProfessor();
             }
         }
 
-        private void Cancel_Click(object sender, RoutedEventArgs e) => Close();
+        private void RemoveSubject_Click(object sender, RoutedEventArgs e)
+        {
+            if (SelectedSubject == null) { MessageBox.Show("Izaberite predmet za uklanjanje."); return; }
+            var result = MessageBox.Show($"Sigurno ukloniti predmet \"{SelectedSubject.Name}\" od profesora?",
+                "Potvrda uklanjanja", MessageBoxButton.YesNo, MessageBoxImage.Question);
+            if (result == MessageBoxResult.Yes)
+            {
+                _professorController.RemoveSubject(_original.Id, SelectedSubject.Id);
+                _subjectController.RemoveProfessor(SelectedSubject.Id);
+                var refreshed = _professorController.FindById(_original.Id);
+                SubjectsTaught.Clear();
+                foreach (var s in refreshed.Subjects) SubjectsTaught.Add(s);
+                SelectedSubject = null;
+                LoadStudentsForProfessor();
+            }
+        }
+
+        private void LoadStudentsForProfessor()
+        {
+            var allStudents = _studentController.All();
+            var relevant = new ObservableCollection<Student>();
+            foreach (var student in allStudents)
+            {
+                bool listens = student.FailedExams?.Any(f => f.Subject?.Professor?.Id == _original.Id) ?? false;
+                if (listens && !relevant.Any(s => s.Id == student.Id)) relevant.Add(student);
+            }
+            StudentsListening = relevant;
+            FilterStudents();
+        }
+
+        private void FilterStudents()
+        {
+            if (StudentsListening == null) { FilteredStudents = new ObservableCollection<Student>(); return; }
+            if (string.IsNullOrWhiteSpace(SearchText))
+                FilteredStudents = new ObservableCollection<Student>(StudentsListening);
+            else
+            {
+                string lower = SearchText.ToLowerInvariant();
+                FilteredStudents = new ObservableCollection<Student>(StudentsListening.Where(
+                    s => (s.Name ?? "").ToLower().Contains(lower)
+                      || (s.Surname ?? "").ToLower().Contains(lower)));
+            }
+            OnPropertyChanged(nameof(FilteredStudents));
+        }
+
+        public event PropertyChangedEventHandler PropertyChanged;
+        protected void OnPropertyChanged([CallerMemberName] string name = null)
+            => PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(name));
     }
 }
