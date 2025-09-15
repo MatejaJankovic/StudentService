@@ -11,6 +11,8 @@ namespace GUI.View.ProfessorView
         private readonly ProfessorController _profController;
         private readonly AddressController _addrController;
         private readonly DepartmentController _depController;
+        private readonly SubjectController _subjectController;
+        private readonly StudentController _studentController;
 
         public ObservableCollection<Professor> Professors { get; set; } = new();
         public Professor? SelectedProfessor { get; set; }
@@ -18,14 +20,18 @@ namespace GUI.View.ProfessorView
         public ProfessorListView(
             ProfessorController professorController,
             AddressController addressController,
-            DepartmentController departmentController)
+            DepartmentController departmentController,
+            SubjectController subjectController,
+            StudentController studentController)
         {
             InitializeComponent();
             _profController = professorController;
             _addrController = addressController;
             _depController = departmentController;
+            _subjectController = subjectController;
             DataContext = this;
             LoadAll();
+            _studentController = studentController;
         }
 
         private void LoadAll()
@@ -49,7 +55,7 @@ namespace GUI.View.ProfessorView
                 MessageBox.Show("Selektujte profesora.");
                 return;
             }
-            var win = new UpgradeProfessor(_profController, _addrController, _depController, SelectedProfessor);
+            var win = new UpgradeProfessor(_profController, SelectedProfessor, _subjectController,  _studentController, _addrController);
             win.Owner = this;
             if (win.ShowDialog() == true) LoadAll();
         }
