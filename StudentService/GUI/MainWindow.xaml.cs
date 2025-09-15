@@ -16,7 +16,7 @@ namespace GUI
 {
     public partial class MainWindow : Window
     {
-        // Controllers
+        // --- Controllers ---
         private readonly StudentController _studentController = new();
         private readonly ProfessorController _professorController = new();
         private readonly SubjectController _subjectController = new();
@@ -25,74 +25,284 @@ namespace GUI
         private readonly AddressController _addressController = new();
         private readonly FailedExamController _failedExamController = new();
 
-        // Data for tabs
+        // --- Observable Data (for grids) ---
         public ObservableCollection<Student> Students { get; } = new();
         public ObservableCollection<Professor> Professors { get; } = new();
         public ObservableCollection<Subject> Subjects { get; } = new();
         public ObservableCollection<Department> Departments { get; } = new();
 
-        // Selected items
+        // --- Selection ---
         public Student? SelectedStudent { get; set; }
         public Professor? SelectedProfessor { get; set; }
         public Subject? SelectedSubject { get; set; }
         public Department? SelectedDepartment { get; set; }
 
-        // Clock
+        // --- Clock ---
         private readonly DispatcherTimer _clock = new();
+
+        // --- Pagination State and Cache ---
+        private const int PageSize = 16;
+        private int StudentsPage = 1, ProfessorsPage = 1, SubjectsPage = 1, DepartmentsPage = 1;
+        private int StudentsTotalPages = 1, ProfessorsTotalPages = 1, SubjectsTotalPages = 1, DepartmentsTotalPages = 1;
+
+        private List<Student> _studentsBacking = new();
+        private List<Professor> _professorsBacking = new();
+        private List<Subject> _subjectsBacking = new();
+        private List<Department> _departmentsBacking = new();
+
+        private string _studentsSearch = "", _professorsSearch = "", _subjectsSearch = "", _departmentsSearch = "";
+        private string _studentsSort = "Index", _professorsSort = "Name", _subjectsSort = "id", _departmentsSort = "DepartmentID";
+        private bool _studentsDesc = false, _professorsDesc = false, _subjectsDesc = false, _departmentsDesc = false;
 
         public MainWindow()
         {
             InitializeComponent();
-
-            // Window sizing (¾ of screen) and center
             Width = SystemParameters.PrimaryScreenWidth * 0.75;
             Height = SystemParameters.PrimaryScreenHeight * 0.75;
             WindowStartupLocation = WindowStartupLocation.CenterScreen;
-
             DataContext = this;
 
-            // Load data
             LoadAll();
 
-            // Status + clock
             MainTabs.SelectionChanged += OnTabChanged;
             UpdateStatusAppAndTab();
+
             _clock.Interval = TimeSpan.FromSeconds(1);
             _clock.Tick += (_, __) => UpdateClock();
             _clock.Start();
             UpdateClock();
         }
 
+        // --------------- LOAD and REFRESH ---------------
         private void LoadAll()
         {
-            // Base lists
-            RefreshCollection(Students, _studentController.All());
-            RefreshCollection(Professors, _professorController.All());
-            RefreshCollection(Subjects, _subjectController.All());
-            RefreshCollection(Departments, _departmentController.All());
+            _studentsBacking = _studentController.All();
+            _professorsBacking = _professorController.All();
+            _subjectsBacking = _subjectController.All();
+            _departmentsBacking = _departmentController.All();
 
-            // Optional: resolve relationships (professor on subject, department boss, etc.)
-            // If DepartmentDAO stores only boss Ids, resolve via controller call:
-            _departmentController.ResolveDepartmentBosses(Professors.ToList());
+            _departmentController.ResolveDepartmentBosses(_professorsBacking);
 
-            // If subjects keep only professor Id, rebind to live instances:
-            foreach (var s in Subjects)
+            _studentsSearch = _professorsSearch = _subjectsSearch = _departmentsSearch = "";
+            _studentsSort = "Index"; _studentsDesc = false; StudentsPage = 1;
+            _professorsSort = "Name"; _professorsDesc = false; ProfessorsPage = 1;
+            _subjectsSort = "id"; _subjectsDesc = false; SubjectsPage = 1;
+            _departmentsSort = "DepartmentID"; _departmentsDesc = false; DepartmentsPage = 1;
+
+            UpdateStudentsPage();
+            UpdateProfessorsPage();
+            UpdateSubjectsPage();
+            UpdateDepartmentsPage();
+        }
+
+        // --- Paging methods for each tab ---
+        private void UpdateStudentsPage()
+        {
+            var filtered = _studentsBacking.Where(s =>
+                _studentsSearch == "" ||
+                (s.Surname ?? "").ToLower().Contains(_studentsSearch) ||
+                (s.Name ?? "").ToLower().Contains(_studentsSearch) ||
+                (s.Index?.ToString() ?? "").ToLower().Contains(_studentsSearch));
+            var sorted = _studentsDesc
+                ? filtered.OrderByDescending(s => GetComparable(s, _studentsSort))
+                : filtered.OrderBy(s => GetComparable(s, _studentsSort));
+            var total = sorted.Count();
+            StudentsTotalPages = Math.Max(1, (total + PageSize - 1) / PageSize);
+            StudentsPage = Math.Min(StudentsPage, StudentsTotalPages);
+            var pageItems = sorted.Skip((StudentsPage - 1) * PageSize).Take(PageSize).ToList();
+            Students.Clear();
+            foreach (var s in pageItems) Students.Add(s);
+
+            if (StudentsPageInfo != null)
+                StudentsPageInfo.Text = $"{StudentsPage} / {StudentsTotalPages}";
+        }
+
+        private void UpdateProfessorsPage()
+        {
+            var filtered = _professorsBacking.Where(p =>
+                _professorsSearch == "" ||
+                (p.Surname ?? "").ToLower().Contains(_professorsSearch) ||
+                (p.Name ?? "").ToLower().Contains(_professorsSearch) ||
+                (p.Email ?? "").ToLower().Contains(_professorsSearch));
+            var sorted = _professorsDesc
+                ? filtered.OrderByDescending(p => GetComparable(p, _professorsSort))
+                : filtered.OrderBy(p => GetComparable(p, _professorsSort));
+            var total = sorted.Count();
+            ProfessorsTotalPages = Math.Max(1, (total + PageSize - 1) / PageSize);
+            ProfessorsPage = Math.Min(ProfessorsPage, ProfessorsTotalPages);
+            var pageItems = sorted.Skip((ProfessorsPage - 1) * PageSize).Take(PageSize).ToList();
+            Professors.Clear();
+            foreach (var p in pageItems) Professors.Add(p);
+
+            if (ProfessorsPageInfo != null)
+                ProfessorsPageInfo.Text = $"{ProfessorsPage} / {ProfessorsTotalPages}";
+        }
+
+        private void UpdateSubjectsPage()
+        {
+            var filtered = _subjectsBacking.Where(s =>
+                _subjectsSearch == "" ||
+                (s.Name ?? "").ToLower().Contains(_subjectsSearch) ||
+                (s.id ?? "").ToLower().Contains(_subjectsSearch));
+            var sorted = _subjectsDesc
+                ? filtered.OrderByDescending(s => GetComparable(s, _subjectsSort))
+                : filtered.OrderBy(s => GetComparable(s, _subjectsSort));
+            var total = sorted.Count();
+            SubjectsTotalPages = Math.Max(1, (total + PageSize - 1) / PageSize);
+            SubjectsPage = Math.Min(SubjectsPage, SubjectsTotalPages);
+            var pageItems = sorted.Skip((SubjectsPage - 1) * PageSize).Take(PageSize).ToList();
+            Subjects.Clear();
+            foreach (var s in pageItems) Subjects.Add(s);
+
+            if (SubjectsPageInfo != null)
+                SubjectsPageInfo.Text = $"{SubjectsPage} / {SubjectsTotalPages}";
+        }
+
+        private void UpdateDepartmentsPage()
+        {
+            var filtered = _departmentsBacking.Where(d =>
+                _departmentsSearch == "" ||
+                (d.DepartmentID ?? "").ToLower().Contains(_departmentsSearch) ||
+                (d.DepartmentName ?? "").ToLower().Contains(_departmentsSearch) ||
+                (((d.DepartmentBoss?.Name ?? "") + " " + (d.DepartmentBoss?.Surname ?? "")).ToLower().Contains(_departmentsSearch)));
+            var sorted = _departmentsDesc
+                ? filtered.OrderByDescending(d => GetComparable(d, _departmentsSort))
+                : filtered.OrderBy(d => GetComparable(d, _departmentsSort));
+            var total = sorted.Count();
+            DepartmentsTotalPages = Math.Max(1, (total + PageSize - 1) / PageSize);
+            DepartmentsPage = Math.Min(DepartmentsPage, DepartmentsTotalPages);
+            var pageItems = sorted.Skip((DepartmentsPage - 1) * PageSize).Take(PageSize).ToList();
+            Departments.Clear();
+            foreach (var d in pageItems) Departments.Add(d);
+
+            if (DepartmentsPageInfo != null)
+                DepartmentsPageInfo.Text = $"{DepartmentsPage} / {DepartmentsTotalPages}";
+        }
+
+        // --- Paging controls handlers ---
+        private void OnNextPageClick(object sender, RoutedEventArgs e)
+        {
+            var tab = (MainTabs.SelectedItem as TabItem)?.Name;
+            switch (tab)
             {
-                if (s.Professor != null)
-                {
-                    var p = Professors.FirstOrDefault(pp => pp.Id == s.Professor.Id);
-                    if (p != null) s.Professor = p;
-                }
+                case "TabStudents":
+                    if (StudentsPage < StudentsTotalPages) { StudentsPage++; UpdateStudentsPage(); }
+                    break;
+                case "TabProfessors":
+                    if (ProfessorsPage < ProfessorsTotalPages) { ProfessorsPage++; UpdateProfessorsPage(); }
+                    break;
+                case "TabSubjects":
+                    if (SubjectsPage < SubjectsTotalPages) { SubjectsPage++; UpdateSubjectsPage(); }
+                    break;
+                case "TabDepartments":
+                    if (DepartmentsPage < DepartmentsTotalPages) { DepartmentsPage++; UpdateDepartmentsPage(); }
+                    break;
+            }
+        }
+        private void OnPrevPageClick(object sender, RoutedEventArgs e)
+        {
+            var tab = (MainTabs.SelectedItem as TabItem)?.Name;
+            switch (tab)
+            {
+                case "TabStudents":
+                    if (StudentsPage > 1) { StudentsPage--; UpdateStudentsPage(); }
+                    break;
+                case "TabProfessors":
+                    if (ProfessorsPage > 1) { ProfessorsPage--; UpdateProfessorsPage(); }
+                    break;
+                case "TabSubjects":
+                    if (SubjectsPage > 1) { SubjectsPage--; UpdateSubjectsPage(); }
+                    break;
+                case "TabDepartments":
+                    if (DepartmentsPage > 1) { DepartmentsPage--; UpdateDepartmentsPage(); }
+                    break;
             }
         }
 
-        private static void RefreshCollection<T>(ObservableCollection<T> target, System.Collections.Generic.List<T> source)
+        // ------------ Search handler: apply to paging lists -----------
+        private void OnSearchClick(object sender, RoutedEventArgs e)
         {
-            target.Clear();
-            foreach (var item in source) target.Add(item);
+            var q = (SearchBox.Text ?? string.Empty).Trim().ToLowerInvariant();
+            var tab = (MainTabs.SelectedItem as TabItem)?.Name;
+            if (string.IsNullOrWhiteSpace(q)) q = "";
+
+            switch (tab)
+            {
+                case "TabStudents":
+                    _studentsSearch = q;
+                    StudentsPage = 1;
+                    UpdateStudentsPage();
+                    break;
+                case "TabProfessors":
+                    _professorsSearch = q;
+                    ProfessorsPage = 1;
+                    UpdateProfessorsPage();
+                    break;
+                case "TabSubjects":
+                    _subjectsSearch = q;
+                    SubjectsPage = 1;
+                    UpdateSubjectsPage();
+                    break;
+                case "TabDepartments":
+                    _departmentsSearch = q;
+                    DepartmentsPage = 1;
+                    UpdateDepartmentsPage();
+                    break;
+            }
         }
 
-        // Status bar
+        // ---------------- Sorting handler: all tabs -------------
+        private void OnGridSorting(object sender, DataGridSortingEventArgs e)
+        {
+            e.Handled = true;
+            var sortMember = e.Column.SortMemberPath ?? e.Column.Header?.ToString() ?? "";
+            var descending = e.Column.SortDirection == ListSortDirection.Ascending;
+            e.Column.SortDirection = descending ? ListSortDirection.Descending : ListSortDirection.Ascending;
+
+            if (sender == GridStudents)
+            {
+                _studentsSort = sortMember;
+                _studentsDesc = descending;
+                StudentsPage = 1;
+                UpdateStudentsPage();
+            }
+            else if (sender == GridProfessors)
+            {
+                _professorsSort = sortMember;
+                _professorsDesc = descending;
+                ProfessorsPage = 1;
+                UpdateProfessorsPage();
+            }
+            else if (sender == GridSubjects)
+            {
+                _subjectsSort = sortMember;
+                _subjectsDesc = descending;
+                SubjectsPage = 1;
+                UpdateSubjectsPage();
+            }
+            else if (sender == GridDepartments)
+            {
+                _departmentsSort = sortMember;
+                _departmentsDesc = descending;
+                DepartmentsPage = 1;
+                UpdateDepartmentsPage();
+            }
+        }
+
+        // ----------- Tab change updates status (leave as is) ----------
+        private void OnTabChanged(object sender, SelectionChangedEventArgs e)
+        {
+            if (e.Source is TabControl)
+                UpdateStatusAppAndTab();
+        }
+
+        // ------------ Status bar, clock, help (leave as is) -----------
+        private void UpdateStatusAppAndTab()
+        {
+            if (MainTabs.SelectedItem is TabItem tab)
+                StatusAppAndTab.Text = $"Studentska služba - {tab.Header}";
+        }
+
         private void UpdateClock()
         {
             var now = DateTime.Now;
@@ -100,44 +310,18 @@ namespace GUI
             StatusTime.Text = now.ToString("HH:mm:ss");
         }
 
-        private void UpdateStatusAppAndTab()
+        // ------------- ADD, EDIT, DELETE, etc. -------------
+        private static void RefreshCollection(ObservableCollection<object> target, System.Collections.Generic.List<object> source)
         {
-            if (MainTabs.SelectedItem is TabItem tab)
-                StatusAppAndTab.Text = $"Studentska služba - {tab.Header}";
+            target.Clear();
+            foreach (var item in source) target.Add(item);
         }
 
-        private void OnTabChanged(object sender, SelectionChangedEventArgs e)
-        {
-            if (e.Source is TabControl)
-                UpdateStatusAppAndTab();
-        }
-
-        // File -> Open -> Switch tabs or open management windows
         private void OnOpenStudents(object sender, RoutedEventArgs e) => MainTabs.SelectedItem = TabStudents;
+        private void OnOpenProfessors(object sender, RoutedEventArgs e) => MainTabs.SelectedItem = TabProfessors;
         private void OnOpenSubjects(object sender, RoutedEventArgs e) => MainTabs.SelectedItem = TabSubjects;
+        private void OnOpenDepartments(object sender, RoutedEventArgs e) => MainTabs.SelectedItem = TabDepartments;
 
-        // These open full-featured management windows (optional).
-        // If you prefer to stay within tabs only, comment these and just switch to tabs.
-        private void OnOpenProfessors(object sender, RoutedEventArgs e)
-        {
-            // Either: switch to tab
-            MainTabs.SelectedItem = TabProfessors;
-            // Or open separate window:
-            // var win = new ProfessorListView(_professorController, _addressController, _departmentController);
-            // win.Owner = this;
-            // win.Show();
-        }
-
-        private void OnOpenDepartments(object sender, RoutedEventArgs e)
-        {
-            MainTabs.SelectedItem = TabDepartments;
-            // Or open separate window:
-            // var win = new DepartmentView(_departmentController, _professorController);
-            // win.Owner = this;
-            // win.Show();
-        }
-
-        // File -> Save (DAOs already persist on mutation; keep for UX)
         private void OnSaveClick(object sender, RoutedEventArgs e)
         {
             MessageBox.Show("Stanje je sačuvano (persistira se pri svakoj izmeni).", "Save",
@@ -146,7 +330,6 @@ namespace GUI
 
         private void OnCloseClick(object sender, RoutedEventArgs e) => Application.Current.Shutdown();
 
-        // New/Edit/Delete — routed by active tab
         private void OnNewClick(object sender, RoutedEventArgs e)
         {
             var tab = (MainTabs.SelectedItem as TabItem)?.Name;
@@ -157,7 +340,6 @@ namespace GUI
             }
             else if (tab == nameof(TabProfessors))
             {
-                // If your AddProfessor has (ProfessorController, AddressController, DepartmentController), pass all three.
                 var win = new AddProfessor(_professorController, _addressController, _departmentController);
                 if (win.ShowDialog() == true) LoadAll();
             }
@@ -195,14 +377,15 @@ namespace GUI
                 win.ShowDialog();
                 LoadAll();
             }
-            /*
+            /* Uncomment if you have the UpdateSubject functionality
             else if (tab == nameof(TabSubjects))
             {
                 if (SelectedSubject == null) { MessageBox.Show("Izaberite predmet."); return; }
                 var win = new UpdateSubject(_subjectController, SelectedSubject);
                 win.ShowDialog();
                 LoadAll();
-            }*/
+            }
+            */
             else if (tab == nameof(TabDepartments))
             {
                 if (SelectedDepartment == null) { MessageBox.Show("Izaberite katedru."); return; }
@@ -257,108 +440,18 @@ namespace GUI
             }
         }
 
-        // Search across active tab (simple contains)
-        private void OnSearchClick(object sender, RoutedEventArgs e)
-        {
-            var q = (SearchBox.Text ?? string.Empty).Trim().ToLowerInvariant();
-            var tab = (MainTabs.SelectedItem as TabItem)?.Name;
-            if (string.IsNullOrWhiteSpace(q))
-            {
-                LoadAll();
-                return;
-            }
-
-            if (tab == nameof(TabStudents))
-            {
-                var all = _studentController.All();
-                var filtered = all.Where(s =>
-                    (s.Surname ?? "").ToLower().Contains(q) ||
-                    (s.Name ?? "").ToLower().Contains(q) ||
-                    (s.Index?.ToString() ?? "").ToLower().Contains(q)).ToList();
-                RefreshCollection(Students, filtered);
-            }
-            else if (tab == nameof(TabProfessors))
-            {
-                var all = _professorController.All();
-                var filtered = all.Where(p =>
-                    (p.Surname ?? "").ToLower().Contains(q) ||
-                    (p.Name ?? "").ToLower().Contains(q) ||
-                    (p.Email ?? "").ToLower().Contains(q)).ToList();
-                RefreshCollection(Professors, filtered);
-            }
-            else if (tab == nameof(TabSubjects))
-            {
-                var all = _subjectController.All();
-                var filtered = all.Where(s =>
-                    (s.Name ?? "").ToLower().Contains(q) ||
-                    (s.id ?? "").ToLower().Contains(q)).ToList();
-                RefreshCollection(Subjects, filtered);
-            }
-            else if (tab == nameof(TabDepartments))
-            {
-                var all = _departmentController.All();
-                var filtered = all.Where(d =>
-                    (d.DepartmentID ?? "").ToLower().Contains(q) ||
-                    (d.DepartmentName ?? "").ToLower().Contains(q) ||
-                    (((d.DepartmentBoss?.Name ?? "") + " " + (d.DepartmentBoss?.Surname ?? "")).ToLower().Contains(q))
-                ).ToList();
-                RefreshCollection(Departments, filtered);
-            }
-        }
-
-        // Sorting handler for all grids
-        private void OnGridSorting(object sender, DataGridSortingEventArgs e)
-        {
-            e.Handled = true;
-            var descending = e.Column.SortDirection == ListSortDirection.Ascending;
-            e.Column.SortDirection = descending ? ListSortDirection.Descending : ListSortDirection.Ascending;
-            var sortMember = e.Column.SortMemberPath ?? e.Column.Header?.ToString() ?? "";
-
-            if (sender == GridStudents)
-            {
-                var sorted = descending
-                    ? Students.OrderByDescending(s => GetComparable(s, sortMember)).ToList()
-                    : Students.OrderBy(s => GetComparable(s, sortMember)).ToList();
-                RefreshCollection(Students, sorted);
-            }
-            else if (sender == GridProfessors)
-            {
-                var sorted = descending
-                    ? Professors.OrderByDescending(p => GetComparable(p, sortMember)).ToList()
-                    : Professors.OrderBy(p => GetComparable(p, sortMember)).ToList();
-                RefreshCollection(Professors, sorted);
-            }
-            else if (sender == GridSubjects)
-            {
-                var sorted = descending
-                    ? Subjects.OrderByDescending(s => GetComparable(s, sortMember)).ToList()
-                    : Subjects.OrderBy(s => GetComparable(s, sortMember)).ToList();
-                RefreshCollection(Subjects, sorted);
-            }
-            else if (sender == GridDepartments)
-            {
-                var sorted = descending
-                    ? Departments.OrderByDescending(d => GetComparable(d, sortMember)).ToList()
-                    : Departments.OrderBy(d => GetComparable(d, sortMember)).ToList();
-                RefreshCollection(Departments, sorted);
-            }
-        }
-
         private IComparable? GetComparable(object obj, string property)
         {
-            // Special case: Student.Index is complex; sort by tuple (prefix, number, year)
+            // Special case: Student.Index is complex tuple
             if (obj is Student s && (property == "Index" || property == "index"))
             {
                 var tuple = ParseIndexTuple(s);
-                return tuple; // Tuple implements IComparable
+                return tuple;
             }
-
             var prop = obj.GetType().GetProperty(property);
             var val = prop?.GetValue(obj);
             if (val is null) return string.Empty;
             if (val is IComparable cmp) return cmp;
-
-            // Fallback: string representation
             return val.ToString();
         }
 
@@ -368,14 +461,12 @@ namespace GUI
             if (string.IsNullOrWhiteSpace(text)) return Tuple.Create("", 0, 0);
             var parts = text.Split('/');
             if (parts.Length != 3) return Tuple.Create(text.ToLowerInvariant(), 0, 0);
-
             var prefix = parts[0].ToLowerInvariant();
             _ = int.TryParse(parts[1], out var num);
             _ = int.TryParse(parts[2], out var year);
             return Tuple.Create(prefix, num, year);
         }
 
-        // Help
         private void OnAboutClick(object sender, RoutedEventArgs e)
         {
             MessageBox.Show(

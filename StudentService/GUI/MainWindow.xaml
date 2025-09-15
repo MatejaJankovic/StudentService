@@ -104,7 +104,7 @@
                               SelectionMode="Single"
                               IsReadOnly="True"
                               Sorting="OnGridSorting"
-                              Margin="8">
+                              Margin="8,43,8,8">
                         <DataGrid.Columns>
                             <DataGridTextColumn Header="Index" Binding="{Binding Index}" Width="*"/>
                             <DataGridTextColumn Header="Name" Binding="{Binding Name}" Width="*"/>
@@ -114,6 +114,17 @@
                             <DataGridTextColumn Header="AvgGrade" Binding="{Binding AvgGrade, StringFormat=F2}" Width="*"/>
                         </DataGrid.Columns>
                     </DataGrid>
+                    <StackPanel Orientation="Horizontal"
+                    HorizontalAlignment="Right"
+                    Margin="0,364,40,10" RenderTransformOrigin="0.529,0.496">
+                        <Button Content="⟨" Width="26" Click="OnPrevPageClick" Height="31"/>
+                        <TextBlock Name="StudentsPageInfo"
+                       VerticalAlignment="Center"
+                       Margin="8,0"
+                       FontWeight="Bold"/>
+                        <Button Content="⟩" Width="26" Click="OnNextPageClick" Height="31
+                                "/>
+                    </StackPanel>
                 </Grid>
             </TabItem>
 
@@ -127,7 +138,7 @@
                               SelectionMode="Single"
                               IsReadOnly="True"
                               Sorting="OnGridSorting"
-                              Margin="8">
+                              Margin="8,43,8,8">
                         <DataGrid.Columns>
                             <DataGridTextColumn Header="Name" Binding="{Binding Name}" Width="*"/>
                             <DataGridTextColumn Header="Surname" Binding="{Binding Surname}" Width="*"/>
@@ -136,6 +147,17 @@
                             <DataGridTextColumn Header="Years" Binding="{Binding YearsOfService}" Width="*"/>
                         </DataGrid.Columns>
                     </DataGrid>
+                    <StackPanel Orientation="Horizontal"
+                    HorizontalAlignment="Right"
+                    Margin="0,364,40,10" RenderTransformOrigin="0.529,0.496">
+                        <Button Content="⟨" Width="26" Click="OnPrevPageClick" Height="31"/>
+                        <TextBlock Name="ProfessorsPageInfo"
+                       VerticalAlignment="Center"
+                       Margin="8,0"
+                       FontWeight="Bold"/>
+                        <Button Content="⟩" Width="26" Click="OnNextPageClick" Height="31
+                                "/>
+                    </StackPanel>
                 </Grid>
             </TabItem>
 
@@ -158,6 +180,17 @@
                             <DataGridTextColumn Header="Semestar" Binding="{Binding Semester}" Width="*"/>
                         </DataGrid.Columns>
                     </DataGrid>
+                    <StackPanel Orientation="Horizontal"
+                    HorizontalAlignment="Right"
+                    Margin="0,364,40,10" RenderTransformOrigin="0.529,0.496">
+                        <Button Content="⟨" Width="26" Click="OnPrevPageClick" Height="31"/>
+                        <TextBlock Name="SubjectsPageInfo"
+                       VerticalAlignment="Center"
+                       Margin="8,0"
+                       FontWeight="Bold"/>
+                        <Button Content="⟩" Width="26" Click="OnNextPageClick" Height="31
+                                "/>
+                    </StackPanel>
                 </Grid>
             </TabItem>
 
@@ -191,6 +224,17 @@
                             </DataGridTemplateColumn>
                         </DataGrid.Columns>
                     </DataGrid>
+                    <StackPanel Orientation="Horizontal"
+                    HorizontalAlignment="Right"
+                    Margin="0,364,40,10" RenderTransformOrigin="0.529,0.496">
+                        <Button Content="⟨" Width="26" Click="OnPrevPageClick" Height="31"/>
+                        <TextBlock Name="DepartmentsPageInfo"
+                       VerticalAlignment="Center"
+                       Margin="8,0"
+                       FontWeight="Bold"/>
+                        <Button Content="⟩" Width="26" Click="OnNextPageClick" Height="31
+                                "/>
+                    </StackPanel>
                 </Grid>
             </TabItem>
         </TabControl>
