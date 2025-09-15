@@ -112,13 +112,21 @@ namespace GUI.View.ProfessorView
 
         private void LoadStudentsForProfessor()
         {
+            var subjectIds = SubjectsTaught.Select(s => s.Id).ToHashSet();
             var allStudents = _studentController.All();
             var relevant = new ObservableCollection<Student>();
+
             foreach (var student in allStudents)
             {
-                bool listens = student.FailedExams?.Any(f => f.Subject?.Professor?.Id == _original.Id) ?? false;
-                if (listens && !relevant.Any(s => s.Id == student.Id)) relevant.Add(student);
+                // Does the student have a failed exam for any subject taught by this professor?
+                bool failedOne = student.FailedExams != null &&
+                                 student.FailedExams.Any(fail => fail.Subject != null && subjectIds.Contains(fail.Subject.Id));
+                if (failedOne && !relevant.Any(s => s.Id == student.Id))
+                {
+                    relevant.Add(student);
+                }
             }
+
             StudentsListening = relevant;
             FilterStudents();
         }
