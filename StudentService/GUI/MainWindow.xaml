@@ -1,13 +1,11 @@
 ﻿<Window x:Class="GUI.MainWindow"
-        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        xmlns:properties="clr-namespace:GUI.Properties"
-        Title="Studentska služba"
-        WindowStartupLocation="CenterScreen"
-        Height="650" Width="1050">
-
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:properties="clr-namespace:GUI.Properties"
+    Title="{x:Static properties:Resources.MainWindowTitle}"
+    WindowStartupLocation="CenterScreen"
+    Height="650" Width="1050">
     <Window.Resources>
-        <!-- Toolbar 'spring' to push following items to the right -->
         <Style x:Key="ToolBarSpring" TargetType="Separator">
             <Setter Property="Template">
                 <Setter.Value>
@@ -24,64 +22,56 @@
             <Setter Property="Opacity" Value="0"/>
         </Style>
     </Window.Resources>
-
     <DockPanel LastChildFill="True">
-
-        <!-- Meni -->
+        <!-- Menu -->
         <Menu DockPanel.Dock="Top">
             <MenuItem Header="{x:Static properties:Resources.MenuFile}">
-                <MenuItem Header="_Novi" Click="OnNewClick" InputGestureText="Ctrl+N"/>
-                <MenuItem Header="_Sačuvaj" Click="OnSaveClick" InputGestureText="Ctrl+S"/>
-                <MenuItem Header="_Otvori">
-                    <MenuItem Header="_Studenti" Click="OnOpenStudents"/>
-                    <MenuItem Header="_Profesori" Click="OnOpenProfessors"/>
-                    <MenuItem Header="_Predmeti" Click="OnOpenSubjects"/>
-                    <MenuItem Header="_Katedre" Click="OnOpenDepartments"/>
+                <MenuItem Header="{x:Static properties:Resources.MenuNew}" Click="OnNewClick" InputGestureText="Ctrl+N"/>
+                <MenuItem Header="{x:Static properties:Resources.MenuSave}" Click="OnSaveClick" InputGestureText="Ctrl+S"/>
+                <MenuItem Header="{x:Static properties:Resources.MenuOpen}">
+                    <MenuItem Header="{x:Static properties:Resources.MenuOpenStudents}" Click="OnOpenStudents"/>
+                    <MenuItem Header="{x:Static properties:Resources.MenuOpenProfessors}" Click="OnOpenProfessors"/>
+                    <MenuItem Header="{x:Static properties:Resources.MenuOpenSubjects}" Click="OnOpenSubjects"/>
+                    <MenuItem Header="{x:Static properties:Resources.MenuOpenDepartments}" Click="OnOpenDepartments"/>
                 </MenuItem>
                 <Separator/>
-                <MenuItem Header="_Zatvori" Click="OnCloseClick" InputGestureText="Alt+F4"/>
+                <MenuItem Header="{x:Static properties:Resources.MenuClose}" Click="OnCloseClick" InputGestureText="Alt+F4"/>
                 <MenuItem Header="{x:Static properties:Resources.MenuLanguage}">
                     <MenuItem Header="{x:Static properties:Resources.MenuEnglish}" Click="SetLanguage_En"/>
                     <MenuItem Header="{x:Static properties:Resources.MenuSerbian}" Click="SetLanguage_Sr"/>
                 </MenuItem>
             </MenuItem>
-
-            <MenuItem Header="_Uredi">
-                <MenuItem Header="_Izmeni" Click="OnEditClick" InputGestureText="Ctrl+E"/>
-                <MenuItem Header="_Obriši" Click="OnDeleteClick" InputGestureText="Del"/>
+            <MenuItem Header="{x:Static properties:Resources.MenuEdit}">
+                <MenuItem Header="{x:Static properties:Resources.MenuEditModify}" Click="OnEditClick" InputGestureText="Ctrl+E"/>
+                <MenuItem Header="{x:Static properties:Resources.MenuEditDelete}" Click="OnDeleteClick" InputGestureText="Del"/>
             </MenuItem>
-
-            <MenuItem Header="_Pomoć">
-                <MenuItem Header="_O aplikaciji" Click="OnAboutClick"/>
+            <MenuItem Header="{x:Static properties:Resources.MenuHelp}">
+                <MenuItem Header="{x:Static properties:Resources.MenuHelpAbout}" Click="OnAboutClick"/>
             </MenuItem>
         </Menu>
-
         <!-- Toolbar -->
         <ToolBarTray DockPanel.Dock="Top">
             <ToolBar>
-                <Button Name="BtnNew" Click="OnNewClick" ToolTip="Novi (Ctrl+N)">
+                <Button Name="BtnNew" Click="OnNewClick" ToolTip="{x:Static properties:Resources.BtnNewTooltip}">
                     <StackPanel Orientation="Horizontal">
                         <Image Width="16" Height="16" Source="/new.png"/>
                     </StackPanel>
                 </Button>
-                <Button Name="BtnEdit" Click="OnEditClick" ToolTip="Izmeni (Ctrl+E)">
+                <Button Name="BtnEdit" Click="OnEditClick" ToolTip="{x:Static properties:Resources.BtnEditTooltip}">
                     <StackPanel Orientation="Horizontal">
                         <Image Width="16" Height="16" Source="/edit.png"/>
                     </StackPanel>
                 </Button>
-                <Button Name="BtnDelete" Click="OnDeleteClick" ToolTip="Obriši (Del)">
+                <Button Name="BtnDelete" Click="OnDeleteClick" ToolTip="{x:Static properties:Resources.BtnDeleteTooltip}">
                     <StackPanel Orientation="Horizontal">
                         <Image Width="16" Height="16" Source="/delete.png"/>
                     </StackPanel>
                 </Button>
-
-                <!-- SPRING: gura pretragu udesno -->
                 <Separator Style="{StaticResource ToolBarSpring}"/>
-
                 <DockPanel Width="225">
                     <TextBox Name="SearchBox" DockPanel.Dock="Left" Width="185" Margin="0,0,6,0"
-                             ToolTip="Pretraga (aktivan tab)"/>
-                    <Button Name="BtnSearch" Click="OnSearchClick" ToolTip="Pretraži" Width="28">
+                             ToolTip="{x:Static properties:Resources.SearchBoxTooltip}"/>
+                    <Button Name="BtnSearch" Click="OnSearchClick" ToolTip="{x:Static properties:Resources.BtnSearchTooltip}" Width="28">
                         <StackPanel Orientation="Horizontal">
                             <Image Width="16" Height="16" Source="/search.png"/>
                         </StackPanel>
@@ -89,22 +79,15 @@
                 </DockPanel>
             </ToolBar>
         </ToolBarTray>
-
-        <!-- Glavni TabControl (fiksiran iznad status bara) -->
+        <!-- Tabs -->
         <TabControl Name="MainTabs" DockPanel.Dock="Top">
-
-            <!-- STUDENTI -->
-            <TabItem Header="Studenti" Name="TabStudents">
+            <TabItem Header="{x:Static properties:Resources.TabStudents}" Name="TabStudents">
                 <DockPanel LastChildFill="True" Background="#FFF6FD">
-                    <!-- Paginacija (uvek pri dnu, iznad status bara) -->
-                    <StackPanel Orientation="Horizontal" DockPanel.Dock="Bottom"
-                                HorizontalAlignment="Right" Margin="0,6,8,8">
+                    <StackPanel Orientation="Horizontal" DockPanel.Dock="Bottom" HorizontalAlignment="Right" Margin="0,6,8,8">
                         <Button Content="⟨" Width="26" Click="OnPrevPageClick" Height="31"/>
                         <TextBlock Name="StudentsPageInfo" VerticalAlignment="Center" Margin="8,0" FontWeight="Bold"/>
                         <Button Content="⟩" Width="26" Click="OnNextPageClick" Height="31"/>
                     </StackPanel>
-
-                    <!-- Tabela -->
                     <DataGrid Name="GridStudents" Margin="8"
                               AutoGenerateColumns="False"
                               ItemsSource="{Binding Students}"
@@ -112,27 +95,23 @@
                               SelectionMode="Single" IsReadOnly="True"
                               Sorting="OnGridSorting">
                         <DataGrid.Columns>
-                            <DataGridTextColumn Header="Indeks" Binding="{Binding Index}" Width="*"/>
-                            <DataGridTextColumn Header="Ime" Binding="{Binding Name}" Width="*"/>
-                            <DataGridTextColumn Header="Prezime" Binding="{Binding Surname}" Width="*"/>
-                            <DataGridTextColumn Header="Trenutna godina" Binding="{Binding CurrentYear}" Width="*"/>
-                            <DataGridTextColumn Header="Status" Binding="{Binding Status}" Width="*"/>
-                            <DataGridTextColumn Header="Prosek" Binding="{Binding AvgGrade, StringFormat=F2}" Width="*"/>
+                            <DataGridTextColumn Header="{x:Static properties:Resources.GridStudents_Index}" Binding="{Binding Index}" Width="*"/>
+                            <DataGridTextColumn Header="{x:Static properties:Resources.GridStudents_Name}" Binding="{Binding Name}" Width="*"/>
+                            <DataGridTextColumn Header="{x:Static properties:Resources.GridStudents_Surname}" Binding="{Binding Surname}" Width="*"/>
+                            <DataGridTextColumn Header="{x:Static properties:Resources.GridStudents_CurrentYear}" Binding="{Binding CurrentYear}" Width="*"/>
+                            <DataGridTextColumn Header="{x:Static properties:Resources.GridStudents_Status}" Binding="{Binding Status}" Width="*"/>
+                            <DataGridTextColumn Header="{x:Static properties:Resources.GridStudents_AvgGrade}" Binding="{Binding AvgGrade, StringFormat=F2}" Width="*"/>
                         </DataGrid.Columns>
                     </DataGrid>
                 </DockPanel>
             </TabItem>
-
-            <!-- PROFESORI -->
-            <TabItem Header="Profesori" Name="TabProfessors">
+            <TabItem Header="{x:Static properties:Resources.TabProfessors}" Name="TabProfessors">
                 <DockPanel LastChildFill="True" Background="#FFF6FD">
-                    <StackPanel Orientation="Horizontal" DockPanel.Dock="Bottom"
-                                HorizontalAlignment="Right" Margin="0,6,8,8">
+                    <StackPanel Orientation="Horizontal" DockPanel.Dock="Bottom" HorizontalAlignment="Right" Margin="0,6,8,8">
                         <Button Content="⟨" Width="26" Click="OnPrevPageClick" Height="31"/>
                         <TextBlock Name="ProfessorsPageInfo" VerticalAlignment="Center" Margin="8,0" FontWeight="Bold"/>
                         <Button Content="⟩" Width="26" Click="OnNextPageClick" Height="31"/>
                     </StackPanel>
-
                     <DataGrid Name="GridProfessors" Margin="8"
                               AutoGenerateColumns="False"
                               ItemsSource="{Binding Professors}"
@@ -140,26 +119,22 @@
                               SelectionMode="Single" IsReadOnly="True"
                               Sorting="OnGridSorting">
                         <DataGrid.Columns>
-                            <DataGridTextColumn Header="Ime" Binding="{Binding Name}" Width="*"/>
-                            <DataGridTextColumn Header="Prezime" Binding="{Binding Surname}" Width="*"/>
-                            <DataGridTextColumn Header="Zvanje" Binding="{Binding Title}" Width="*"/>
-                            <DataGridTextColumn Header="E-pošta" Binding="{Binding Email}" Width="*"/>
-                            <DataGridTextColumn Header="Staž (god.)" Binding="{Binding YearsOfService}" Width="*"/>
+                            <DataGridTextColumn Header="{x:Static properties:Resources.GridProfessors_Name}" Binding="{Binding Name}" Width="*"/>
+                            <DataGridTextColumn Header="{x:Static properties:Resources.GridProfessors_Surname}" Binding="{Binding Surname}" Width="*"/>
+                            <DataGridTextColumn Header="{x:Static properties:Resources.GridProfessors_Title}" Binding="{Binding Title}" Width="*"/>
+                            <DataGridTextColumn Header="{x:Static properties:Resources.GridProfessors_Email}" Binding="{Binding Email}" Width="*"/>
+                            <DataGridTextColumn Header="{x:Static properties:Resources.GridProfessors_YearsOfService}" Binding="{Binding YearsOfService}" Width="*"/>
                         </DataGrid.Columns>
                     </DataGrid>
                 </DockPanel>
             </TabItem>
-
-            <!-- PREDMETI -->
-            <TabItem Header="Predmeti" Name="TabSubjects">
+            <TabItem Header="{x:Static properties:Resources.TabSubjects}" Name="TabSubjects">
                 <DockPanel LastChildFill="True" Background="#FFF6FD">
-                    <StackPanel Orientation="Horizontal" DockPanel.Dock="Bottom"
-                                HorizontalAlignment="Right" Margin="0,6,8,8">
+                    <StackPanel Orientation="Horizontal" DockPanel.Dock="Bottom" HorizontalAlignment="Right" Margin="0,6,8,8">
                         <Button Content="⟨" Width="26" Click="OnPrevPageClick" Height="31"/>
                         <TextBlock Name="SubjectsPageInfo" VerticalAlignment="Center" Margin="8,0" FontWeight="Bold"/>
                         <Button Content="⟩" Width="26" Click="OnNextPageClick" Height="31"/>
                     </StackPanel>
-
                     <DataGrid Name="GridSubjects" Margin="8"
                               AutoGenerateColumns="False"
                               ItemsSource="{Binding Subjects}"
@@ -167,18 +142,16 @@
                               SelectionMode="Single" IsReadOnly="True"
                               Sorting="OnGridSorting">
                         <DataGrid.Columns>
-                            <DataGridTextColumn Header="Šifra" Binding="{Binding id}" Width="*"/>
-                            <DataGridTextColumn Header="Naziv" Binding="{Binding Name}" Width="*"/>
-                            <DataGridTextColumn Header="ESPB" Binding="{Binding Espb}" Width="*"/>
-                            <DataGridTextColumn Header="Godina" Binding="{Binding YearOfStudy}" Width="*"/>
-                            <DataGridTextColumn Header="Semestar" Binding="{Binding Semester}" Width="*"/>
+                            <DataGridTextColumn Header="{x:Static properties:Resources.GridSubjects_Code}" Binding="{Binding id}" Width="*"/>
+                            <DataGridTextColumn Header="{x:Static properties:Resources.GridSubjects_Name}" Binding="{Binding Name}" Width="*"/>
+                            <DataGridTextColumn Header="{x:Static properties:Resources.GridSubjects_Espb}" Binding="{Binding Espb}" Width="*"/>
+                            <DataGridTextColumn Header="{x:Static properties:Resources.GridSubjects_YearOfStudy}" Binding="{Binding YearOfStudy}" Width="*"/>
+                            <DataGridTextColumn Header="{x:Static properties:Resources.GridSubjects_Semester}" Binding="{Binding Semester}" Width="*"/>
                         </DataGrid.Columns>
                     </DataGrid>
                 </DockPanel>
             </TabItem>
-
-            <!-- KATEDRE -->
-            <TabItem x:Name="TabDepartments" Header="Katedra">
+            <TabItem Header="{x:Static properties:Resources.TabDepartments}" Name="TabDepartments">
                 <DockPanel LastChildFill="True">
                     <StackPanel Orientation="Horizontal" DockPanel.Dock="Bottom"
                             HorizontalAlignment="Right" Margin="0,6,8,8">
@@ -186,16 +159,15 @@
                         <TextBlock Name="DepartmentsPageInfo" VerticalAlignment="Center" Margin="8,0" FontWeight="Bold"/>
                         <Button Content="⟩" Width="26" Click="OnNextPageClick" Height="31"/>
                     </StackPanel>
-
                     <DataGrid x:Name="GridDepartments" Margin="8"
                               ItemsSource="{Binding Departments}"
                               SelectedItem="{Binding SelectedDepartment, Mode=TwoWay}"
                               AutoGenerateColumns="False" IsReadOnly="True"
                               CanUserAddRows="False" Sorting="OnGridSorting">
                         <DataGrid.Columns>
-                            <DataGridTextColumn Header="Šifra" Binding="{Binding DepartmentID}" SortMemberPath="DepartmentID" Width="140"/>
-                            <DataGridTextColumn Header="Naziv" Binding="{Binding DepartmentName}" SortMemberPath="DepartmentName" Width="*"/>
-                            <DataGridTemplateColumn Header="Šef" Width="220">
+                            <DataGridTextColumn Header="{x:Static properties:Resources.GridDepartments_ID}" Binding="{Binding DepartmentID}" SortMemberPath="DepartmentID" Width="140"/>
+                            <DataGridTextColumn Header="{x:Static properties:Resources.GridDepartments_Name}" Binding="{Binding DepartmentName}" SortMemberPath="DepartmentName" Width="*"/>
+                            <DataGridTemplateColumn Header="{x:Static properties:Resources.GridDepartments_Boss}" Width="220">
                                 <DataGridTemplateColumn.CellTemplate>
                                     <DataTemplate>
                                         <TextBlock>
@@ -214,17 +186,14 @@
                 </DockPanel>
             </TabItem>
         </TabControl>
-
-        <!-- STATUS BAR (fiksan; datum/vreme se setuju jednom u code-behind) -->
         <StatusBar Background="#FFF6FD" DockPanel.Dock="Bottom" VerticalAlignment="Bottom" HorizontalAlignment="Stretch">
             <DockPanel Name="Panel" Width="1000" Height="25" VerticalAlignment="Bottom" HorizontalAlignment="Stretch">
                 <StatusBarItem Width="200">
-                    <TextBlock x:Name="StatusAppAndTab" Text="Studentska služba - Student"/>
+                    <TextBlock x:Name="StatusAppAndTab" Text="{x:Static properties:Resources.StatusBar_Main}"/>
                 </StatusBarItem>
-                <Label Name="Date" Content="Datum" DockPanel.Dock="Right" Width="90" Height="25" HorizontalAlignment="Right"/>
-                <Label Name="Time" Content="Vreme" Width="60" Height="25" HorizontalAlignment="Right"/>
+                <Label Name="Date" Content="{x:Static properties:Resources.StatusBar_Date}" DockPanel.Dock="Right" Width="90" Height="25" HorizontalAlignment="Right"/>
+                <Label Name="Time" Content="{x:Static properties:Resources.StatusBar_Time}" Width="60" Height="25" HorizontalAlignment="Right"/>
             </DockPanel>
         </StatusBar>
-
     </DockPanel>
 </Window>

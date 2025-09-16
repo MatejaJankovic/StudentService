@@ -117,64 +117,151 @@
   <resheader name="writer">
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
-  <data name="BtnDeleteTooltip" xml:space="preserve">
-    <value>Obriši (Del)</value>
-  </data>
-  <data name="BtnEditTooltip" xml:space="preserve">
-    <value>Izmeni (Ctrl+E)</value>
-  </data>
-  <data name="BtnNewTooltip" xml:space="preserve">
-    <value>Novi (Ctrl+N)</value>
-  </data>
-  <data name="MenuClose" xml:space="preserve">
-    <value>Zatvori</value>
-  </data>
-  <data name="MenuEdit" xml:space="preserve">
-    <value>Uredi</value>
-  </data>
-  <data name="MenuEditDelete" xml:space="preserve">
-    <value>Obriši</value>
-  </data>
-  <data name="MenuEditModify" xml:space="preserve">
-    <value>Izmeni</value>
-  </data>
-  <data name="MenuEnglish" xml:space="preserve">
-    <value>Engleski</value>
-  </data>
-  <data name="MenuFile" xml:space="preserve">
-    <value>Datoteka</value>
-  </data>
-  <data name="MenuHelp" xml:space="preserve">
-    <value>Pomoć</value>
-  </data>
-  <data name="MenuHelpAbout" xml:space="preserve">
-    <value>O aplikaciji</value>
-  </data>
-  <data name="MenuLanguage" xml:space="preserve">
-    <value>Jezik</value>
-  </data>
-  <data name="MenuNew" xml:space="preserve">
-    <value>Novi</value>
-  </data>
-  <data name="MenuOpen" xml:space="preserve">
-    <value>Otvori</value>
-  </data>
-  <data name="MenuOpenDepartments" xml:space="preserve">
-    <value>Katedre</value>
-  </data>
-  <data name="MenuOpenProfessors" xml:space="preserve">
-    <value>Profesori</value>
-  </data>
-  <data name="MenuOpenStudents" xml:space="preserve">
-    <value>Studenti</value>
-  </data>
-  <data name="MenuOpenSubjects" xml:space="preserve">
-    <value>Predmeti</value>
-  </data>
-  <data name="MenuSave" xml:space="preserve">
-    <value>Sačuvaj</value>
-  </data>
-  <data name="MenuSerbian" xml:space="preserve">
-    <value>Srpski</value>
-  </data>
+  <data name="MainWindowTitle" xml:space="preserve">
+  <value>Studentska služba</value>
+</data>
+<data name="MenuFile" xml:space="preserve">
+  <value>Datoteka</value>
+</data>
+<data name="MenuNew" xml:space="preserve">
+  <value>Novi</value>
+</data>
+<data name="MenuSave" xml:space="preserve">
+  <value>Sačuvaj</value>
+</data>
+<data name="MenuOpen" xml:space="preserve">
+  <value>Otvori</value>
+</data>
+<data name="MenuOpenStudents" xml:space="preserve">
+  <value>Studenti</value>
+</data>
+<data name="MenuOpenProfessors" xml:space="preserve">
+  <value>Profesori</value>
+</data>
+<data name="MenuOpenSubjects" xml:space="preserve">
+  <value>Predmeti</value>
+</data>
+<data name="MenuOpenDepartments" xml:space="preserve">
+  <value>Katedre</value>
+</data>
+<data name="MenuClose" xml:space="preserve">
+  <value>Zatvori</value>
+</data>
+<data name="MenuLanguage" xml:space="preserve">
+  <value>Jezik</value>
+</data>
+<data name="MenuEnglish" xml:space="preserve">
+  <value>Engleski</value>
+</data>
+<data name="MenuSerbian" xml:space="preserve">
+  <value>Srpski</value>
+</data>
+<data name="MenuEdit" xml:space="preserve">
+  <value>Uredi</value>
+</data>
+<data name="MenuEditModify" xml:space="preserve">
+  <value>Izmeni</value>
+</data>
+<data name="MenuEditDelete" xml:space="preserve">
+  <value>Obriši</value>
+</data>
+<data name="MenuHelp" xml:space="preserve">
+  <value>Pomoć</value>
+</data>
+<data name="MenuHelpAbout" xml:space="preserve">
+  <value>O aplikaciji</value>
+</data>
+<data name="BtnNewTooltip" xml:space="preserve">
+  <value>Novi (Ctrl+N)</value>
+</data>
+<data name="BtnEditTooltip" xml:space="preserve">
+  <value>Izmeni (Ctrl+E)</value>
+</data>
+<data name="BtnDeleteTooltip" xml:space="preserve">
+  <value>Obriši (Del)</value>
+</data>
+<data name="BtnSearchTooltip" xml:space="preserve">
+  <value>Pretraži</value>
+</data>
+<data name="SearchBoxTooltip" xml:space="preserve">
+  <value>Pretraga (aktivan tab)</value>
+</data>
+<data name="TabStudents" xml:space="preserve">
+  <value>Studenti</value>
+</data>
+<data name="TabProfessors" xml:space="preserve">
+  <value>Profesori</value>
+</data>
+<data name="TabSubjects" xml:space="preserve">
+  <value>Predmeti</value>
+</data>
+<data name="TabDepartments" xml:space="preserve">
+  <value>Katedre</value>
+</data>
+<data name="GridStudents_Index" xml:space="preserve">
+  <value>Indeks</value>
+</data>
+<data name="GridStudents_Name" xml:space="preserve">
+  <value>Ime</value>
+</data>
+<data name="GridStudents_Surname" xml:space="preserve">
+  <value>Prezime</value>
+</data>
+<data name="GridStudents_CurrentYear" xml:space="preserve">
+  <value>Trenutna godina</value>
+</data>
+<data name="GridStudents_Status" xml:space="preserve">
+  <value>Status</value>
+</data>
+<data name="GridStudents_AvgGrade" xml:space="preserve">
+  <value>Prosek</value>
+</data>
+<data name="GridProfessors_Name" xml:space="preserve">
+  <value>Ime</value>
+</data>
+<data name="GridProfessors_Surname" xml:space="preserve">
+  <value>Prezime</value>
+</data>
+<data name="GridProfessors_Title" xml:space="preserve">
+  <value>Zvanje</value>
+</data>
+<data name="GridProfessors_Email" xml:space="preserve">
+  <value>E-pošta</value>
+</data>
+<data name="GridProfessors_YearsOfService" xml:space="preserve">
+  <value>Staž (god.)</value>
+</data>
+<data name="GridSubjects_Code" xml:space="preserve">
+  <value>Šifra</value>
+</data>
+<data name="GridSubjects_Name" xml:space="preserve">
+  <value>Naziv</value>
+</data>
+<data name="GridSubjects_Espb" xml:space="preserve">
+  <value>ESPB</value>
+</data>
+<data name="GridSubjects_YearOfStudy" xml:space="preserve">
+  <value>Godina</value>
+</data>
+<data name="GridSubjects_Semester" xml:space="preserve">
+  <value>Semestar</value>
+</data>
+<data name="GridDepartments_ID" xml:space="preserve">
+  <value>Šifra</value>
+</data>
+<data name="GridDepartments_Name" xml:space="preserve">
+  <value>Naziv</value>
+</data>
+<data name="GridDepartments_Boss" xml:space="preserve">
+  <value>Šef</value>
+</data>
+<data name="StatusBar_Main" xml:space="preserve">
+  <value>Studentska služba - Student</value>
+</data>
+<data name="StatusBar_Date" xml:space="preserve">
+  <value>Datum</value>
+</data>
+<data name="StatusBar_Time" xml:space="preserve">
+  <value>Vreme</value>
+</data>
 </root>

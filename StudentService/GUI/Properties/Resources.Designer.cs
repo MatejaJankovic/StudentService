@@ -88,6 +88,195 @@ namespace GUI.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Search.
+        /// </summary>
+        public static string BtnSearchTooltip {
+            get {
+                return ResourceManager.GetString("BtnSearchTooltip", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Boss.
+        /// </summary>
+        public static string GridDepartments_Boss {
+            get {
+                return ResourceManager.GetString("GridDepartments_Boss", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Code.
+        /// </summary>
+        public static string GridDepartments_ID {
+            get {
+                return ResourceManager.GetString("GridDepartments_ID", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Name.
+        /// </summary>
+        public static string GridDepartments_Name {
+            get {
+                return ResourceManager.GetString("GridDepartments_Name", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Email.
+        /// </summary>
+        public static string GridProfessors_Email {
+            get {
+                return ResourceManager.GetString("GridProfessors_Email", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Name.
+        /// </summary>
+        public static string GridProfessors_Name {
+            get {
+                return ResourceManager.GetString("GridProfessors_Name", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Surname.
+        /// </summary>
+        public static string GridProfessors_Surname {
+            get {
+                return ResourceManager.GetString("GridProfessors_Surname", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Title.
+        /// </summary>
+        public static string GridProfessors_Title {
+            get {
+                return ResourceManager.GetString("GridProfessors_Title", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Years of service.
+        /// </summary>
+        public static string GridProfessors_YearsOfService {
+            get {
+                return ResourceManager.GetString("GridProfessors_YearsOfService", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Average grade.
+        /// </summary>
+        public static string GridStudents_AvgGrade {
+            get {
+                return ResourceManager.GetString("GridStudents_AvgGrade", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Current year.
+        /// </summary>
+        public static string GridStudents_CurrentYear {
+            get {
+                return ResourceManager.GetString("GridStudents_CurrentYear", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Index.
+        /// </summary>
+        public static string GridStudents_Index {
+            get {
+                return ResourceManager.GetString("GridStudents_Index", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Name.
+        /// </summary>
+        public static string GridStudents_Name {
+            get {
+                return ResourceManager.GetString("GridStudents_Name", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Status.
+        /// </summary>
+        public static string GridStudents_Status {
+            get {
+                return ResourceManager.GetString("GridStudents_Status", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Surname.
+        /// </summary>
+        public static string GridStudents_Surname {
+            get {
+                return ResourceManager.GetString("GridStudents_Surname", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Code.
+        /// </summary>
+        public static string GridSubjects_Code {
+            get {
+                return ResourceManager.GetString("GridSubjects_Code", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to ESPB.
+        /// </summary>
+        public static string GridSubjects_Espb {
+            get {
+                return ResourceManager.GetString("GridSubjects_Espb", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Name.
+        /// </summary>
+        public static string GridSubjects_Name {
+            get {
+                return ResourceManager.GetString("GridSubjects_Name", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Semester.
+        /// </summary>
+        public static string GridSubjects_Semester {
+            get {
+                return ResourceManager.GetString("GridSubjects_Semester", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Year.
+        /// </summary>
+        public static string GridSubjects_YearOfStudy {
+            get {
+                return ResourceManager.GetString("GridSubjects_YearOfStudy", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Student Service.
+        /// </summary>
+        public static string MainWindowTitle {
+            get {
+                return ResourceManager.GetString("MainWindowTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Close.
         /// </summary>
         public static string MenuClose {
@@ -237,6 +426,78 @@ namespace GUI.Properties {
         public static string MenuSerbian {
             get {
                 return ResourceManager.GetString("MenuSerbian", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Search (active tab).
+        /// </summary>
+        public static string SearchBoxTooltip {
+            get {
+                return ResourceManager.GetString("SearchBoxTooltip", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Date.
+        /// </summary>
+        public static string StatusBar_Date {
+            get {
+                return ResourceManager.GetString("StatusBar_Date", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Student Service - Student.
+        /// </summary>
+        public static string StatusBar_Main {
+            get {
+                return ResourceManager.GetString("StatusBar_Main", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Time.
+        /// </summary>
+        public static string StatusBar_Time {
+            get {
+                return ResourceManager.GetString("StatusBar_Time", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Departments.
+        /// </summary>
+        public static string TabDepartments {
+            get {
+                return ResourceManager.GetString("TabDepartments", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Professors.
+        /// </summary>
+        public static string TabProfessors {
+            get {
+                return ResourceManager.GetString("TabProfessors", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Students.
+        /// </summary>
+        public static string TabStudents {
+            get {
+                return ResourceManager.GetString("TabStudents", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Subjects.
+        /// </summary>
+        public static string TabSubjects {
+            get {
+                return ResourceManager.GetString("TabSubjects", resourceCulture);
             }
         }
     }
