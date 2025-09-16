@@ -20,6 +20,7 @@ namespace GUI.View.ProfessorView
         public ObservableCollection<Student> StudentsListening { get; set; }
         public ObservableCollection<Student> FilteredStudents { get; set; }
         public Subject SelectedSubject { get; set; }
+        public ObservableCollection<string> AvailableTitles { get; set; }
         public string SearchText
         {
             get => _searchText;
@@ -36,6 +37,11 @@ namespace GUI.View.ProfessorView
         public UpgradeProfessor(ProfessorController professorController, Professor original, SubjectController subjectController, StudentController studentController, AddressController addressController)
         {
             InitializeComponent();
+            AvailableTitles = new ObservableCollection<string> {
+            "Redovni profesor",
+            "Vanredni profesor",
+            "Docent"
+            };
             DataContext = this;
             _professorController = professorController;
             _subjectController = subjectController;

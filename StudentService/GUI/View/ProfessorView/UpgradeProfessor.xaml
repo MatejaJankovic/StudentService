@@ -5,51 +5,81 @@
     <TabControl Margin="10" SelectionChanged="TabControl_SelectionChanged">
         <!-- Info Tab -->
         <TabItem Header="Info">
-            <Grid>
-                <Grid Width="300" Height="450">
-                    <Grid.RowDefinitions>
-                        <RowDefinition/>
-                        <RowDefinition/>
-                        <RowDefinition/>
-                        <RowDefinition/>
-                        <RowDefinition/>
-                        <RowDefinition/>
-                        <RowDefinition/>
-                        <RowDefinition/>
-                        <RowDefinition/>
-                        <RowDefinition/>
-                    </Grid.RowDefinitions>
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition/>
-                        <ColumnDefinition/>
-                    </Grid.ColumnDefinitions>
-                    <Label Grid.Row="0" Grid.Column="0">Ime</Label>
-                    <Label Grid.Row="1" Grid.Column="0">Prezime</Label>
-                    <Label Grid.Row="2" Grid.Column="0">Datum rođenja</Label>
-                    <Label Grid.Row="3" Grid.Column="0">Adresa</Label>
-                    <Label Grid.Row="4" Grid.Column="0">Telefon</Label>
-                    <Label Grid.Row="5" Grid.Column="0">E-mail</Label>
-                    <Label Grid.Row="6" Grid.Column="0">Br. lične karte</Label>
-                    <Label Grid.Row="7" Grid.Column="0">Zvanje</Label>
-                    <Label Grid.Row="8" Grid.Column="0">Godine staža</Label>
-                    <TextBox Grid.Row="0" Grid.Column="1" Text="{Binding Professor.Name, UpdateSourceTrigger=PropertyChanged}" Height="20"/>
-                    <TextBox Grid.Row="1" Grid.Column="1" Text="{Binding Professor.Surname, UpdateSourceTrigger=PropertyChanged}" Height="20"/>
-                    <TextBox Grid.Row="2" Grid.Column="1" Text="{Binding Professor.DateOfBirth, UpdateSourceTrigger=PropertyChanged, StringFormat={}{0:yyyy-MM-dd}}" Height="20"/>
-                    <TextBox Grid.Row="3" Grid.Column="1" Text="{Binding Address.AddressBinding, UpdateSourceTrigger=PropertyChanged}" Height="20"/>
-                    <TextBox Grid.Row="4" Grid.Column="1" Text="{Binding Professor.PhoneNumber, UpdateSourceTrigger=PropertyChanged}" Height="20"/>
-                    <TextBox Grid.Row="5" Grid.Column="1" Text="{Binding Professor.Email, UpdateSourceTrigger=PropertyChanged}" Height="20"/>
-                    <TextBox Grid.Row="6" Grid.Column="1" Text="{Binding Professor.SocSecNum, UpdateSourceTrigger=PropertyChanged}" Height="20"/>
-                    <ComboBox Grid.Row="7" Grid.Column="1" SelectedValue="{Binding Professor.Title, UpdateSourceTrigger=PropertyChanged}" Height="20">
-                        <ComboBoxItem Content="Redovni profesor" />
-                        <ComboBoxItem Content="Vanredni profesor" />
-                        <ComboBoxItem Content="Docent" />
-                    </ComboBox>
-                    <TextBox Grid.Row="8" Grid.Column="1" Text="{Binding Professor.YearsOfService, UpdateSourceTrigger=PropertyChanged}" Height="20"/>
-                    <DockPanel Grid.Row="9" Height="40" Grid.ColumnSpan="2" VerticalAlignment="Bottom" Margin="-48,0,48,0">
-                        <Button Content="Potvrdi" HorizontalAlignment="Center" Margin="120,5,5,5" Width="100" Click="SaveChanges_Click"/>
-                        <Button Content="Odustani" HorizontalAlignment="Center" Margin="0,5,5,5" Width="100" Click="Close_Click"/>
-                    </DockPanel>
-                </Grid>
+            <Grid Margin="10">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="2*"/>
+                    <ColumnDefinition Width="3*"/>
+                </Grid.ColumnDefinitions>
+
+                <!-- Left fields -->
+                <Label Grid.Row="0" Grid.Column="0" VerticalAlignment="Center">Ime</Label>
+                <TextBox Grid.Row="0" Grid.Column="1" Text="{Binding Professor.Name, UpdateSourceTrigger=PropertyChanged}" Height="20"/>
+
+                <Label Grid.Row="1" Grid.Column="0" VerticalAlignment="Center">Prezime</Label>
+                <TextBox Grid.Row="1" Grid.Column="1" Text="{Binding Professor.Surname, UpdateSourceTrigger=PropertyChanged}" Height="20"/>
+
+                <Label Grid.Row="2" Grid.Column="0" VerticalAlignment="Center">Datum rođenja</Label>
+                <TextBox Grid.Row="2" Grid.Column="1" Text="{Binding Professor.DateOfBirth, UpdateSourceTrigger=PropertyChanged, StringFormat={}{0:yyyy-MM-dd}}" Height="20"/>
+
+                <Label Grid.Row="3" Grid.Column="0" VerticalAlignment="Center">Telefon</Label>
+                <TextBox Grid.Row="3" Grid.Column="1" Text="{Binding Professor.PhoneNumber, UpdateSourceTrigger=PropertyChanged}" Height="20"/>
+
+                <Label Grid.Row="4" Grid.Column="0" VerticalAlignment="Center">E-mail</Label>
+                <TextBox Grid.Row="4" Grid.Column="1" Text="{Binding Professor.Email, UpdateSourceTrigger=PropertyChanged}" Height="20"/>
+
+                <Label Grid.Row="5" Grid.Column="0" VerticalAlignment="Center">Br. lične karte</Label>
+                <TextBox Grid.Row="5" Grid.Column="1" Text="{Binding Professor.SocSecNum, UpdateSourceTrigger=PropertyChanged}" Height="20"/>
+
+                <Label Grid.Row="6" Grid.Column="0" VerticalAlignment="Center">Zvanje</Label>
+                <ComboBox Grid.Row="6" Grid.Column="1"
+                  ItemsSource="{Binding AvailableTitles}"
+                  SelectedItem="{Binding Professor.Title, UpdateSourceTrigger=PropertyChanged}"
+                  Height="20"/>
+
+                <Label Grid.Row="7" Grid.Column="0" VerticalAlignment="Center">Godine staža</Label>
+                <TextBox Grid.Row="7" Grid.Column="1" Text="{Binding Professor.YearsOfService, UpdateSourceTrigger=PropertyChanged}" Height="20"/>
+
+                <!-- Address group: spans several rows in the right column (starts in row 0) -->
+                <GroupBox Header="Adresa" Grid.Row="8" Grid.Column="1" Margin="20,18,0,0" VerticalAlignment="Top">
+                    <Grid Margin="8">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                        </Grid.RowDefinitions>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="70"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Text="Ulica:" Grid.Row="0" Grid.Column="0" VerticalAlignment="Center"/>
+                        <TextBox Text="{Binding Address.Street, UpdateSourceTrigger=PropertyChanged}" Grid.Row="0" Grid.Column="1"/>
+                        <TextBlock Text="Broj:" Grid.Row="1" Grid.Column="0" VerticalAlignment="Center"/>
+                        <TextBox Text="{Binding Address.Number, UpdateSourceTrigger=PropertyChanged}" Grid.Row="1" Grid.Column="1"/>
+                        <TextBlock Text="Grad:" Grid.Row="2" Grid.Column="0" VerticalAlignment="Center"/>
+                        <TextBox Text="{Binding Address.City, UpdateSourceTrigger=PropertyChanged}" Grid.Row="2" Grid.Column="1"/>
+                        <TextBlock Text="Država:" Grid.Row="3" Grid.Column="0" VerticalAlignment="Center"/>
+                        <TextBox Text="{Binding Address.Country, UpdateSourceTrigger=PropertyChanged}" Grid.Row="3" Grid.Column="1"/>
+                    </Grid>
+                </GroupBox>
+
+                <!-- Buttons, bottom right -->
+                <StackPanel Grid.Row="9" Grid.Column="1" Grid.ColumnSpan="2" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,12,0,0">
+                    <Button Content="Potvrdi" Width="100" Margin="0,0,8,0" Click="SaveChanges_Click"/>
+                    <Button Content="Odustani" Width="100" Click="Close_Click"/>
+                </StackPanel>
             </Grid>
         </TabItem>
 
