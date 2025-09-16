@@ -1,6 +1,8 @@
 ﻿using System;
+using System.Text.RegularExpressions;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Input;
 using GUI.DTO;
 using StudentService.Controllers;
 
@@ -20,30 +22,25 @@ namespace GUI.View.SubjectView
             Subject = new SubjectDTO();
             DataContext = this;
 
-            UpdateConfirm();
+            Loaded += (_, __) => UpdateConfirm();
         }
 
         private void OnAnyChanged(object sender, RoutedEventArgs e) => UpdateConfirm();
 
         private void UpdateConfirm()
         {
-            var confirm = FindName("Confirm") as Button;
-            if (confirm == null) return;
-
-            confirm.IsEnabled = string.IsNullOrEmpty(Subject?.IsValid);
+            if (Confirm == null) return;
+            Confirm.IsEnabled = string.IsNullOrEmpty(Subject?.IsValid);
         }
 
         private void Add_Click(object sender, RoutedEventArgs e)
         {
-            if (Subject == null)
-            {
-                MessageBox.Show("Unexpected null data.", "Error", MessageBoxButton.OK, MessageBoxImage.Error);
-                return;
-            }
+            if (Subject == null) return;
 
-            if (!string.IsNullOrEmpty(Subject.IsValid))
+            var err = Subject.IsValid;
+            if (!string.IsNullOrEmpty(err))
             {
-                MessageBox.Show(Subject.IsValid, "Validation", MessageBoxButton.OK, MessageBoxImage.Warning);
+                MessageBox.Show(err, "Validation", MessageBoxButton.OK, MessageBoxImage.Warning);
                 return;
             }
 
@@ -53,5 +50,10 @@ namespace GUI.View.SubjectView
         }
 
         private void Close_Click(object sender, RoutedEventArgs e) => Close();
+
+        // samo cifre u ESPB
+        private static readonly Regex OnlyDigitsRegex = new(@"^\d+$");
+        private void OnlyDigits(object sender, TextCompositionEventArgs e)
+            => e.Handled = !OnlyDigitsRegex.IsMatch(e.Text);
     }
 }

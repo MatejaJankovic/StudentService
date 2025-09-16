@@ -354,6 +354,13 @@ namespace GUI
                 win.ShowDialog();
                 LoadAll();
             }
+            else if (tab == nameof(TabSubjects))
+            {
+                // >>> DODATO: otvaranje UpdateSubject za karticu Predmeti
+                if (SelectedSubject == null) { MessageBox.Show("Izaberite predmet."); return; }
+                var win = new UpdateSubject(SelectedSubject, _subjectController) { Owner = this };
+                if (win.ShowDialog() == true) LoadAll();
+            }
             else if (tab == nameof(TabDepartments))
             {
                 if (SelectedDepartment == null) { MessageBox.Show("Izaberite katedru."); return; }
