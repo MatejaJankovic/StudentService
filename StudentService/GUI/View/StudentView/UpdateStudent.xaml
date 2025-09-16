@@ -14,7 +14,7 @@
         </Style>
     </Window.Resources>
     <Grid>
-        <TabControl>
+        <TabControl SelectionChanged="TabControl_SelectionChanged">
             <!-- Informations Tab -->
             <TabItem Header="Informations">
                 <Grid Width="400" Height="450">

@@ -225,10 +225,62 @@ namespace GUI.View.StudentView
 
         private void Close_Click(object sender, RoutedEventArgs e) => Close();
 
-        // Tab Selection Unused
         private void TabControl_SelectionChanged(object sender, System.Windows.Controls.SelectionChangedEventArgs e)
         {
-            // Not used, but left for completeness
+            if (e.Source is System.Windows.Controls.TabControl)
+            {
+                var tab = ((System.Windows.Controls.TabControl)sender).SelectedItem as System.Windows.Controls.TabItem;
+                if (tab != null && (tab.Header.ToString() == "Failed Exams" || tab.Header.ToString().Contains("Failed")))
+                {
+                    RefreshFailedExamsFromFiles();
+                }
+            }
+        }
+
+        private void RefreshFailedExamsFromFiles()
+        {
+            // Get all failed exam records for this student from failedexams.txt
+            var failedExams = new List<FailedExam>();
+            var subjectDict = System.IO.File.ReadAllLines("Data/subjects.txt")
+                .Select(line => line.Split('|'))
+                .Where(parts => parts.Length >= 2)
+                .ToDictionary(
+                    parts => int.Parse(parts[0]), // int ID
+                    parts => new Subject
+                    {
+                        Id = int.Parse(parts[0]),
+                        id = parts[1],
+                        Name = parts[2],
+                        Semester = parts[3],
+                        YearOfStudy = int.Parse(parts[4]),
+                        // If you want ESPB and more, parse parts[6], etc.
+                        Espb = parts.Length > 6 ? int.Parse(parts[6]) : 0,
+                    });
+
+            foreach (var line in System.IO.File.ReadAllLines("Data/failedexams.txt"))
+            {
+                var parts = line.Split('|');
+                if (parts.Length < 3)
+                    continue;
+
+                int studentId = int.Parse(parts[1]);
+                int subjectId = int.Parse(parts[2]);
+                int failedExamId = int.Parse(parts[0]);
+                if (studentId == Student.Id)
+                {
+                    if (subjectDict.TryGetValue(subjectId, out var subject))
+                    {
+                        failedExams.Add(new FailedExam
+                        {
+                            Id = failedExamId,
+                            Student = _studentController.FindById(studentId),
+                            Subject = subject
+                        });
+                    }
+                }
+            }
+            FailedExams = new ObservableCollection<FailedExam>(failedExams);
+            OnPropertyChanged(nameof(FailedExams));
         }
 
         // Data binding helpers
