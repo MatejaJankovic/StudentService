@@ -91,6 +91,13 @@ namespace GUI.View.SubjectView
             SubjectProfessor = null;
         }
 
+        private void CompareSubjects_Click(object sender, RoutedEventArgs e)
+        {
+            var selectWindow = new CompareSubjectsSelectorWindow(Subject.Id);
+            selectWindow.Owner = this;
+            selectWindow.ShowDialog();
+        }
+
         private void Close_Click(object sender, RoutedEventArgs e) => Close();
 
         public event PropertyChangedEventHandler? PropertyChanged;

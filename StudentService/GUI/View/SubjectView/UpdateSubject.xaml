@@ -21,6 +21,7 @@
     <DockPanel LastChildFill="True" Margin="12">
         <!-- Dugmad -->
         <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,12,0,0">
+            <Button Content="Compare subjects" Width="140" Margin="0,0,16,0" Click="CompareSubjects_Click" HorizontalAlignment="Left"/>
             <Button Content="Sačuvaj" Width="100" Margin="0,0,8,0" Click="SaveChanges_Click"/>
             <Button Content="Otkaži" Width="100" Click="Close_Click"/>
         </StackPanel>
