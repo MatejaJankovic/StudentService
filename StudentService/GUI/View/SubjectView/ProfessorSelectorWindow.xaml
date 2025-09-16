@@ -1,0 +1,36 @@
+﻿<Window x:Class="GUI.View.SubjectView.ProfessorSelectorWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Odaberi profesora" Height="360" Width="520"
+        WindowStartupLocation="CenterOwner" ResizeMode="NoResize">
+    <Grid Margin="12" Background="#FFF6FD">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <TextBlock Text="Izaberite profesora koji će držati predmet:"
+                   FontWeight="Bold" FontSize="16" Margin="0,0,0,8"/>
+
+        <DataGrid x:Name="ProfessorsGrid"
+                  Grid.Row="1"
+                  AutoGenerateColumns="False"
+                  IsReadOnly="True"
+                  SelectionMode="Single"
+                  ItemsSource="{Binding Professors}"
+                  SelectedItem="{Binding SelectedProfessor}">
+            <DataGrid.Columns>
+                <DataGridTextColumn Header="Ime" Binding="{Binding Name}" Width="*"/>
+                <DataGridTextColumn Header="Prezime" Binding="{Binding Surname}" Width="*"/>
+                <DataGridTextColumn Header="Zvanje" Binding="{Binding Title}" Width="*"/>
+                <DataGridTextColumn Header="E-pošta" Binding="{Binding Email}" Width="*"/>
+            </DataGrid.Columns>
+        </DataGrid>
+
+        <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,10,0,0">
+            <Button Content="Potvrdi" Width="100" Margin="0,0,8,0" Click="Confirm_Click"/>
+            <Button Content="Otkaži" Width="100" Click="Cancel_Click"/>
+        </StackPanel>
+    </Grid>
+</Window>
