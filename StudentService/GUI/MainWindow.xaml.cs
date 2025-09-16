@@ -37,8 +37,9 @@ namespace GUI
         public Subject? SelectedSubject { get; set; }
         public Department? SelectedDepartment { get; set; }
 
-        // --- Clock ---
+        // --- Status bar clock (minute refresh) ---
         private readonly DispatcherTimer _clock = new();
+        private const string AppName = "StudentskaSluzba";
 
         // --- Pagination State and Cache ---
         private const int PageSize = 16;
@@ -62,11 +63,23 @@ namespace GUI
             WindowStartupLocation = WindowStartupLocation.CenterScreen;
             DataContext = this;
 
-            var now = DateTime.Now;
-            Date.Content = now.ToString("dd.MM.yyyy");
-            Time.Content = now.ToString("HH:mm:ss");
+            // Status bar: inicijalno popuni + osvežavaj svake minute
+            UpdateClock();
+            _clock.Interval = TimeSpan.FromMinutes(1);
+            _clock.Tick += (_, __) => UpdateClock();
+            _clock.Start();
+
+            // Tekst levo: naziv aplikacije + aktivna kartica
+            MainTabs.SelectionChanged += OnTabChanged;
+            UpdateStatusAppAndTab();
 
             LoadAll();
+        }
+
+        protected override void OnClosed(EventArgs e)
+        {
+            _clock.Stop();
+            base.OnClosed(e);
         }
 
         // --------------- LOAD and REFRESH---------------
@@ -261,9 +274,26 @@ namespace GUI
             }
         }
 
+        // ----------- Tab change -> status ----------
+        private void OnTabChanged(object sender, SelectionChangedEventArgs e)
+        {
+            if (e.Source is TabControl) UpdateStatusAppAndTab();
+        }
 
+        private void UpdateStatusAppAndTab()
+        {
+            if (MainTabs.SelectedItem is TabItem tab)
+                StatusAppAndTab.Text = $"{AppName} - {tab.Header}";
+        }
 
-        // ------------- ADD, EDIT, DELETE, etc. -------------
+        private void UpdateClock()
+        {
+            var now = DateTime.Now;
+            Date.Content = now.ToString("dd.MM.yyyy");
+            Time.Content = now.ToString("HH:mm");
+        }
+
+        // ------------- OPEN/SAVE/NEW/EDIT/DELETE -------------
         private void OnOpenStudents(object sender, RoutedEventArgs e) => MainTabs.SelectedItem = TabStudents;
         private void OnOpenProfessors(object sender, RoutedEventArgs e) => MainTabs.SelectedItem = TabProfessors;
         private void OnOpenSubjects(object sender, RoutedEventArgs e) => MainTabs.SelectedItem = TabSubjects;
@@ -324,24 +354,14 @@ namespace GUI
                 win.ShowDialog();
                 LoadAll();
             }
-            /*
-            else if (tab == nameof(TabSubjects))
-            {
-                if (SelectedSubject == null) { MessageBox.Show("Izaberite predmet."); return; }
-                var win = new UpdateSubject(_subjectController, SelectedSubject);
-                win.ShowDialog();
-                LoadAll();
-            }
-            */
             else if (tab == nameof(TabDepartments))
             {
                 if (SelectedDepartment == null) { MessageBox.Show("Izaberite katedru."); return; }
 
                 var win = new EditDepartment(
                     SelectedDepartment,
-                    _departmentController,   
-                    _professorController
-                )
+                    _departmentController,
+                    _professorController)
                 {
                     Owner = this
                 };
@@ -349,7 +369,6 @@ namespace GUI
                 win.ShowDialog();
                 LoadAll();
             }
-
         }
 
         private void OnDeleteClick(object sender, RoutedEventArgs e)
@@ -389,20 +408,23 @@ namespace GUI
             else if (tab == nameof(TabDepartments))
             {
                 if (SelectedDepartment == null) { MessageBox.Show("Izaberite katedru."); return; }
-                var win = new EditDepartment(SelectedDepartment, _departmentController, _professorController)
-                { Owner = this };
-                win.ShowDialog();
+                _departmentController.Remove(SelectedDepartment.Id);
                 LoadAll();
             }
         }
 
         private IComparable? GetComparable(object obj, string property)
         {
-            // Special case: Student.Index is complex tuple
             if (obj is Student s && (property == "Index" || property == "index"))
             {
-                var tuple = ParseIndexTuple(s);
-                return tuple;
+                var text = s.Index?.ToString() ?? "";
+                if (string.IsNullOrWhiteSpace(text)) return Tuple.Create("", 0, 0);
+                var parts = text.Split('/');
+                if (parts.Length != 3) return Tuple.Create(text.ToLowerInvariant(), 0, 0);
+                var prefix = parts[0].ToLowerInvariant();
+                _ = int.TryParse(parts[1], out var num);
+                _ = int.TryParse(parts[2], out var year);
+                return Tuple.Create(prefix, num, year);
             }
             var prop = obj.GetType().GetProperty(property);
             var val = prop?.GetValue(obj);
@@ -411,37 +433,19 @@ namespace GUI
             return val.ToString();
         }
 
-        private Tuple<string, int, int> ParseIndexTuple(Student s)
-        {
-            var text = s.Index?.ToString() ?? "";
-            if (string.IsNullOrWhiteSpace(text)) return Tuple.Create("", 0, 0);
-            var parts = text.Split('/');
-            if (parts.Length != 3) return Tuple.Create(text.ToLowerInvariant(), 0, 0);
-            var prefix = parts[0].ToLowerInvariant();
-            _ = int.TryParse(parts[1], out var num);
-            _ = int.TryParse(parts[2], out var year);
-            return Tuple.Create(prefix, num, year);
-        }
-
         private void OnAboutClick(object sender, RoutedEventArgs e)
         {
             MessageBox.Show(
-                "Studentska služba — WPF\nVerzija: 1.0\n\nAutori:\n- Mateja Janković | Godište: 2003. | Bačka Palanka\n-Dejan Mihajlović | Godište: 2003. | Doboj ",
+                "Studentska služba — WPF\nVerzija: 1.0\n\nAutori:\n- Mateja Janković | Godište: 2003. | Bačka Palanka\n- Dejan Mihajlović | Godište: 2003. | Doboj",
                 "O aplikaciji",
                 MessageBoxButton.OK,
                 MessageBoxImage.Information
             );
         }
 
-        private void SetLanguage_En(object sender, RoutedEventArgs e)
-        {
-            SetLanguage("en");
-        }
-
-        private void SetLanguage_Sr(object sender, RoutedEventArgs e)
-        {
-            SetLanguage("sr");
-        }
+        // (opciono) menjanje jezika ostaje, bez izmene status bara
+        private void SetLanguage_En(object sender, RoutedEventArgs e) => SetLanguage("en");
+        private void SetLanguage_Sr(object sender, RoutedEventArgs e) => SetLanguage("sr");
 
         public void SetLanguage(string cultureCode)
         {
@@ -449,10 +453,8 @@ namespace GUI
             System.Threading.Thread.CurrentThread.CurrentCulture = culture;
             System.Threading.Thread.CurrentThread.CurrentUICulture = culture;
             Properties.Resources.Culture = culture;
-            // To force update:
             new MainWindow().Show();
-            this.Close();
-            // or re-initialize the relevant UI elements
+            Close();
         }
     }
 }
