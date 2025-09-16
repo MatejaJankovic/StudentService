@@ -358,7 +358,7 @@ namespace GUI
             {
                 // >>> DODATO: otvaranje UpdateSubject za karticu Predmeti
                 if (SelectedSubject == null) { MessageBox.Show("Izaberite predmet."); return; }
-                var win = new UpdateSubject(SelectedSubject, _subjectController) { Owner = this };
+                var win = new UpdateSubject(SelectedSubject, _subjectController, _professorController) { Owner = this };
                 if (win.ShowDialog() == true) LoadAll();
             }
             else if (tab == nameof(TabDepartments))
