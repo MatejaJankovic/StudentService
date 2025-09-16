@@ -70,8 +70,9 @@
                         <ComboBoxItem>Self-financing</ComboBoxItem>
                     </ComboBox>
                     <DockPanel Grid.Row="9" Height="40" VerticalAlignment="Bottom" Grid.ColumnSpan="2">
-                        <Button Content="Save" HorizontalAlignment="Center" Margin="120,5,5,5" Width="80" Click="Save_Click"/>
-                        <Button Content="Cancel" HorizontalAlignment="Center" Margin="0,5,5,5" Width="80" Click="Close_Click"/>
+                        <Button Content="Current Professors" HorizontalAlignment="Center" Width="140" Margin="5,5,0,5" Click="ShowCurrentProfessors_Click"/>
+                        <Button Content="Save" Margin="120,5,5,5" Width="71" Click="Save_Click"/>
+                        <Button Content="Cancel" Margin="0,5,5,5" Width="48" Click="Close_Click"/>
                     </DockPanel>
                 </Grid>
             </TabItem>

@@ -283,6 +283,74 @@ namespace GUI.View.StudentView
             OnPropertyChanged(nameof(FailedExams));
         }
 
+        private void ShowCurrentProfessors_Click(object sender, RoutedEventArgs e)
+        {
+            int studentId = Student.Id;
+
+            // --- 1. Gather all failed exam subject IDs for this student ---
+            var failedSubjectIds = new HashSet<int>();
+            foreach (var line in System.IO.File.ReadAllLines("Data/failedexams.txt"))
+            {
+                var parts = line.Split('|');
+                if (parts.Length < 3) continue;
+                int failedStudentId = int.Parse(parts[1]);
+                if (failedStudentId == studentId)
+                {
+                    int subjectId = int.Parse(parts[2]);
+                    failedSubjectIds.Add(subjectId);
+                }
+            }
+            if (failedSubjectIds.Count == 0)
+            {
+                MessageBox.Show("This student has no failed exams.", "Current Professors", MessageBoxButton.OK, MessageBoxImage.Information);
+                return;
+            }
+
+            // --- 2. For these subject IDs, collect all professor IDs from subjects.txt ---
+            var professorIds = new HashSet<int>();
+            foreach (var line in System.IO.File.ReadAllLines("Data/subjects.txt"))
+            {
+                var parts = line.Split('|');
+                if (parts.Length < 6) continue;
+                int subjectId = int.Parse(parts[0]);
+                if (failedSubjectIds.Contains(subjectId))
+                {
+                    int profId;
+                    if (int.TryParse(parts[5], out profId))
+                        professorIds.Add(profId);
+                }
+            }
+            if (professorIds.Count == 0)
+            {
+                MessageBox.Show("This student has failed exams, but none have an assigned professor.", "Current Professors", MessageBoxButton.OK, MessageBoxImage.Information);
+                return;
+            }
+
+            // --- 3. For these professor IDs, collect names and surnames from professors.txt ---
+            var professorNames = new HashSet<string>();
+            foreach (var line in System.IO.File.ReadAllLines("Data/professors.txt"))
+            {
+                var parts = line.Split('|');
+                if (parts.Length < 3) continue;
+                int profId = int.Parse(parts[0]);
+                if (professorIds.Contains(profId))
+                {
+                    // Adjust indexes: assuming 1 = surname, 2 = name, swap if needed
+                    string fullName = parts[2].Trim() + " " + parts[1].Trim();
+                    professorNames.Add(fullName);
+                }
+            }
+            if (professorNames.Count == 0)
+            {
+                MessageBox.Show("This student has failed exams, but professor info could not be found.", "Current Professors", MessageBoxButton.OK, MessageBoxImage.Warning);
+                return;
+            }
+
+            // --- 4. Show the pop-up ---
+            string list = string.Join("\n", professorNames.OrderBy(x => x));
+            MessageBox.Show($"Current professors:\n{list}", "Current Professors", MessageBoxButton.OK, MessageBoxImage.Information);
+        }
+
         // Data binding helpers
         public event PropertyChangedEventHandler PropertyChanged;
         protected virtual void OnPropertyChanged([CallerMemberName] string name = null)
