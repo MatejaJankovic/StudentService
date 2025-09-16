@@ -1,72 +1,72 @@
 ﻿<Window x:Class="GUI.View.SubjectView.UpdateSubject"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="Update Subject" Height="460" Width="480" WindowStartupLocation="CenterScreen">
+        Title="Update Subject" Height="320" Width="560"
+        WindowStartupLocation="CenterScreen">
     <Window.Resources>
         <Style TargetType="TextBox">
             <Style.Triggers>
-                <Trigger Property="Validation.HasError" Value="True">
-                    <Setter Property="ToolTip"
-                        Value="{Binding RelativeSource={RelativeSource Self}, Path=(Validation.Errors)[0].ErrorContent}" />
+                <Trigger Property="Validation.HasError" Value="true">
                     <Setter Property="BorderBrush" Value="Red"/>
                     <Setter Property="BorderThickness" Value="2"/>
+                    <Setter Property="ToolTip"
+                            Value="{Binding (Validation.Errors)[0].ErrorContent,
+                                            RelativeSource={RelativeSource Self},
+                                            FallbackValue=''}"/>
                 </Trigger>
             </Style.Triggers>
         </Style>
     </Window.Resources>
 
-    <Grid Margin="10">
-        <Grid.RowDefinitions>
-            <RowDefinition Height="*"/>
-            <RowDefinition Height="Auto"/>
-        </Grid.RowDefinitions>
+    <DockPanel Margin="14" LastChildFill="True">
+        <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal"
+                    HorizontalAlignment="Right" Margin="0,12,0,0">
+            <Button Content="Save" Width="100" Margin="0,0,10,0" Click="Save_Click"/>
+            <Button Content="Cancel" Width="100" Click="Close_Click"/>
+        </StackPanel>
 
         <Grid>
-            <Grid.RowDefinitions>
-                <RowDefinition/>
-                <RowDefinition/>
-                <RowDefinition/>
-                <RowDefinition/>
-                <RowDefinition/>
-            </Grid.RowDefinitions>
             <Grid.ColumnDefinitions>
-                <ColumnDefinition/>
-                <ColumnDefinition/>
+                <ColumnDefinition Width="180"/>
+                <ColumnDefinition Width="*"/>
             </Grid.ColumnDefinitions>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+            </Grid.RowDefinitions>
 
-            <Label Grid.Row="0" Grid.Column="0">Code</Label>
-            <!-- tipično se code ne menja, pa je ReadOnly -->
-            <TextBox Grid.Row="0" Grid.Column="1" Height="24"
-                     Text="{Binding Path=Subject.id, UpdateSourceTrigger=PropertyChanged}" IsEnabled="False"/>
+            <TextBlock Grid.Row="0" Grid.Column="0" Margin="0,2">Code</TextBlock>
+            <TextBox   Grid.Row="0" Grid.Column="1" Height="24"
+                       Text="{Binding Subject.Code, UpdateSourceTrigger=PropertyChanged, ValidatesOnDataErrors=True}"/>
 
-            <Label Grid.Row="1" Grid.Column="0">Name</Label>
-            <TextBox Grid.Row="1" Grid.Column="1" Height="24"
-                     Text="{Binding Path=Subject.Name, UpdateSourceTrigger=PropertyChanged, ValidatesOnDataErrors=True}"/>
+            <TextBlock Grid.Row="1" Grid.Column="0" Margin="0,6,0,2">Name</TextBlock>
+            <TextBox   Grid.Row="1" Grid.Column="1" Height="24" Margin="0,4,0,0"
+                       Text="{Binding Subject.Name, UpdateSourceTrigger=PropertyChanged, ValidatesOnDataErrors=True}"/>
 
-            <Label Grid.Row="2" Grid.Column="0">ESPB</Label>
-            <TextBox Grid.Row="2" Grid.Column="1" Height="24"
-                     Text="{Binding Path=Subject.Espb, UpdateSourceTrigger=PropertyChanged, ValidatesOnDataErrors=True}"/>
+            <TextBlock Grid.Row="2" Grid.Column="0" Margin="0,6,0,2">ESPB</TextBlock>
+            <TextBox   Grid.Row="2" Grid.Column="1" Height="24" Margin="0,4,0,0"
+                       Text="{Binding Subject.Espb, UpdateSourceTrigger=PropertyChanged, ValidatesOnDataErrors=True}"/>
 
-            <Label Grid.Row="3" Grid.Column="0">Semester</Label>
-            <ComboBox Grid.Row="3" Grid.Column="1" Height="24"
-                      SelectedIndex="{Binding Path=Subject.Semester, Mode=TwoWay}">
-                <ComboBoxItem>Zimski</ComboBoxItem>
-                <ComboBoxItem>Letnji</ComboBoxItem>
+            <TextBlock Grid.Row="3" Grid.Column="0" Margin="0,6,0,2">Semester</TextBlock>
+            <ComboBox  Grid.Row="3" Grid.Column="1" Height="26" Margin="0,4,0,0"
+                       SelectedValuePath="Content"
+                       SelectedValue="{Binding Subject.Semester, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}">
+                <ComboBoxItem Content="Zimski"/>
+                <ComboBoxItem Content="Letnji"/>
             </ComboBox>
 
-            <Label Grid.Row="4" Grid.Column="0">Year of study</Label>
-            <ComboBox Grid.Row="4" Grid.Column="1" Height="24"
-                      SelectedIndex="{Binding Path=Subject.YearOfStudy, Mode=TwoWay}">
-                <ComboBoxItem>1</ComboBoxItem>
-                <ComboBoxItem>2</ComboBoxItem>
-                <ComboBoxItem>3</ComboBoxItem>
-                <ComboBoxItem>4</ComboBoxItem>
+            <TextBlock Grid.Row="4" Grid.Column="0" Margin="0,6,0,2">Year of study</TextBlock>
+            <ComboBox  Grid.Row="4" Grid.Column="1" Height="26" Margin="0,4,0,0"
+                       SelectedIndex="{Binding Subject.YearOfStudyBinding, Mode=TwoWay}">
+                <ComboBoxItem Content="1"/>
+                <ComboBoxItem Content="2"/>
+                <ComboBoxItem Content="3"/>
+                <ComboBoxItem Content="4"/>
             </ComboBox>
         </Grid>
-
-        <DockPanel Grid.Row="1" Margin="0,14,0,0">
-            <Button Content="Save" Width="90" Margin="0,0,8,0" Click="Save_Click"/>
-            <Button Content="Cancel" Width="90" Click="Close_Click"/>
-        </DockPanel>
-    </Grid>
+    </DockPanel>
 </Window>

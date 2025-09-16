@@ -30,8 +30,7 @@ namespace GUI.View.SubjectView
                 return;
             }
 
-            var s = Subject.ToSubject();
-            _subjectController.Update(s);
+            _subjectController.Update(Subject.ToSubject());
             DialogResult = true;
             Close();
         }

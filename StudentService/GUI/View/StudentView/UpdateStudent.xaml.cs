@@ -5,6 +5,7 @@ using System.ComponentModel;
 using System.Linq;
 using System.Runtime.CompilerServices;
 using System.Windows;
+using System.Windows.Controls;
 using GUI.DTO;
 using StudentService.Controllers;
 using StudentService.Model;
@@ -69,15 +70,20 @@ namespace GUI.View.StudentView
 
             Student = new StudentDTO(model);
             Address = new AddressDTO(model.Address ?? new Address());
+
             GradesForStudent = new ObservableCollection<Grade>(_gradeController.ForStudent(Student.Id));
             FailedExams = new ObservableCollection<FailedExam>(_failedExamController.getFaieldExamsForStudent(Student.Id));
             UpdateAverageGradeAndEspb();
 
             GradesForStudent.CollectionChanged += (s, e) => UpdateAverageGradeAndEspb();
+
             DataContext = this;
+
+            // inicijalni enable Save
+            Loaded += (_, __) => RecalcSave();
         }
 
-        // Passed Exams logic
+        // ===== Passed Exams =====
         private void PonistiOcenu_Click(object sender, RoutedEventArgs e)
         {
             if (SelectedGrade == null)
@@ -121,8 +127,7 @@ namespace GUI.View.StudentView
             TotalEspb = GradesForStudent.Sum(g => g.Subject.Espb);
         }
 
-        // Failed Exams logic
-
+        // ===== Failed Exams =====
         private void AddFailed_Click(object sender, RoutedEventArgs e)
         {
             var allSubjects = _subjectController.All();
@@ -189,48 +194,50 @@ namespace GUI.View.StudentView
             }
         }
 
-        // Save/Close/Validation
+        // ===== Info tab: validacija & Save =====
+        private void OnAnyTextChanged(object sender, RoutedEventArgs e) => RecalcSave();
+
+        private void RecalcSave()
+        {
+            if (BtnSave == null) return;
+            var sOk = string.IsNullOrEmpty(Student?.IsValid);
+            var aOk = string.IsNullOrEmpty(Address?.IsValid);
+            BtnSave.IsEnabled = sOk && aOk;
+        }
+
         private void Save_Click(object sender, RoutedEventArgs e)
         {
-            var errors = new List<string>();
-            foreach (var prop in new[] { "Name", "Surname", "DateOfBirth", "Indeks", "Email" })
+            var sErr = Student?.IsValid ?? "";
+            var aErr = Address?.IsValid ?? "";
+            if (!string.IsNullOrEmpty(sErr) || !string.IsNullOrEmpty(aErr))
             {
-                var error = Student[prop];
-                if (!string.IsNullOrEmpty(error))
-                    errors.Add(error);
-            }
-
-            if (!string.IsNullOrEmpty(Student.IsValid) || !string.IsNullOrEmpty(Address["AddressBinding"]))
-            {
-                MessageBox.Show(Student.IsValid + "\n" + Address["AddressBinding"], "Error", MessageBoxButton.OK, MessageBoxImage.Warning);
+                MessageBox.Show($"{sErr}\n{aErr}", "Validation", MessageBoxButton.OK, MessageBoxImage.Warning);
                 return;
             }
 
-            if (errors.Count > 0)
-            {
-                MessageBox.Show(string.Join("\n", errors), "Validation Errors", MessageBoxButton.OK, MessageBoxImage.Warning);
-                return;
-            }
-
+            // upis iz DTO-ova nazad u model (preko kontrolera)
             var updated = Student.ToStudent();
             var addr = Address.ToAddress();
             addr.Id = Address.Id;
+
             var savedAddr = _addressController.Update(addr) ?? addr;
             updated.Address = savedAddr;
 
             _studentController.Update(updated);
+
             DialogResult = true;
             Close();
         }
 
         private void Close_Click(object sender, RoutedEventArgs e) => Close();
 
-        private void TabControl_SelectionChanged(object sender, System.Windows.Controls.SelectionChangedEventArgs e)
+        // ===== Ostalo (tvoj postojeći kod) =====
+        private void TabControl_SelectionChanged(object sender, SelectionChangedEventArgs e)
         {
-            if (e.Source is System.Windows.Controls.TabControl)
+            if (e.Source is TabControl)
             {
-                var tab = ((System.Windows.Controls.TabControl)sender).SelectedItem as System.Windows.Controls.TabItem;
-                if (tab != null && (tab.Header.ToString() == "Failed Exams" || tab.Header.ToString().Contains("Failed")))
+                var tab = ((TabControl)sender).SelectedItem as TabItem;
+                if (tab != null && (tab.Header?.ToString() == "Failed Exams" || tab.Header?.ToString()?.Contains("Failed") == true))
                 {
                     RefreshFailedExamsFromFiles();
                 }
@@ -239,13 +246,12 @@ namespace GUI.View.StudentView
 
         private void RefreshFailedExamsFromFiles()
         {
-            // Get all failed exam records for this student from failedexams.txt
             var failedExams = new List<FailedExam>();
             var subjectDict = System.IO.File.ReadAllLines("Data/subjects.txt")
                 .Select(line => line.Split('|'))
                 .Where(parts => parts.Length >= 2)
                 .ToDictionary(
-                    parts => int.Parse(parts[0]), // int ID
+                    parts => int.Parse(parts[0]),
                     parts => new Subject
                     {
                         Id = int.Parse(parts[0]),
@@ -253,7 +259,6 @@ namespace GUI.View.StudentView
                         Name = parts[2],
                         Semester = parts[3],
                         YearOfStudy = int.Parse(parts[4]),
-                        // If you want ESPB and more, parse parts[6], etc.
                         Espb = parts.Length > 6 ? int.Parse(parts[6]) : 0,
                     });
 
@@ -287,7 +292,6 @@ namespace GUI.View.StudentView
         {
             int studentId = Student.Id;
 
-            // --- 1. Gather all failed exam subject IDs for this student ---
             var failedSubjectIds = new HashSet<int>();
             foreach (var line in System.IO.File.ReadAllLines("Data/failedexams.txt"))
             {
@@ -306,7 +310,6 @@ namespace GUI.View.StudentView
                 return;
             }
 
-            // --- 2. For these subject IDs, collect all professor IDs from subjects.txt ---
             var professorIds = new HashSet<int>();
             foreach (var line in System.IO.File.ReadAllLines("Data/subjects.txt"))
             {
@@ -315,8 +318,7 @@ namespace GUI.View.StudentView
                 int subjectId = int.Parse(parts[0]);
                 if (failedSubjectIds.Contains(subjectId))
                 {
-                    int profId;
-                    if (int.TryParse(parts[5], out profId))
+                    if (int.TryParse(parts[5], out var profId))
                         professorIds.Add(profId);
                 }
             }
@@ -326,7 +328,6 @@ namespace GUI.View.StudentView
                 return;
             }
 
-            // --- 3. For these professor IDs, collect names and surnames from professors.txt ---
             var professorNames = new HashSet<string>();
             foreach (var line in System.IO.File.ReadAllLines("Data/professors.txt"))
             {
@@ -335,7 +336,6 @@ namespace GUI.View.StudentView
                 int profId = int.Parse(parts[0]);
                 if (professorIds.Contains(profId))
                 {
-                    // Adjust indexes: assuming 1 = surname, 2 = name, swap if needed
                     string fullName = parts[2].Trim() + " " + parts[1].Trim();
                     professorNames.Add(fullName);
                 }
@@ -346,13 +346,13 @@ namespace GUI.View.StudentView
                 return;
             }
 
-            // --- 4. Show the pop-up ---
-            string list = string.Join("\n", professorNames.OrderBy(x => x));
-            MessageBox.Show($"Current professors:\n{list}", "Current Professors", MessageBoxButton.OK, MessageBoxImage.Information);
+            string list = string.Join(Environment.NewLine, professorNames.OrderBy(x => x));
+            MessageBox.Show($"Current professors:\n{list}",
+                            "Current Professors", MessageBoxButton.OK, MessageBoxImage.Information);
         }
 
-        // Data binding helpers
-        public event PropertyChangedEventHandler PropertyChanged;
+        // INotifyPropertyChanged
+        public event PropertyChangedEventHandler? PropertyChanged;
         protected virtual void OnPropertyChanged([CallerMemberName] string name = null)
             => PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(name));
     }

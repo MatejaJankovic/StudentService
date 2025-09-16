@@ -11,8 +11,8 @@ namespace GUI.View.StudentView
         private readonly StudentController _studentController;
         private readonly AddressController _addressController;
 
-        public StudentDTO? Student { get; set; }
-        public AddressDTO? Address { get; set; }
+        public StudentDTO Student { get; set; }
+        public AddressDTO Address { get; set; }
 
         public AddStudent(StudentController studentController, AddressController addressController)
         {
@@ -25,32 +25,30 @@ namespace GUI.View.StudentView
             Address = new AddressDTO();
 
             DataContext = this;
-            UpdateConfirm();
+
+            // inicijalni enable
+            Loaded += (_, __) => UpdateConfirm();
         }
 
         private void OnAnyTextChanged(object sender, RoutedEventArgs e) => UpdateConfirm();
 
         private void UpdateConfirm()
         {
-            var confirm = FindName("Confirm") as Button;
-            if (confirm == null) return;
+            if (Confirm == null) return;
 
-            var studentOk = string.IsNullOrEmpty(Student?.IsValid);
-            var addressOk = string.IsNullOrEmpty(Address?.IsValid);
-            confirm.IsEnabled = studentOk && addressOk;
+            bool studentOk = string.IsNullOrEmpty(Student?.IsValid);
+            bool addressOk = string.IsNullOrEmpty(Address?.IsValid);
+
+            Confirm.IsEnabled = studentOk && addressOk;
         }
 
         private void Add_Click(object sender, RoutedEventArgs e)
         {
-            if (Student == null || Address == null)
-            {
-                MessageBox.Show("Unexpected null data.", "Error", MessageBoxButton.OK, MessageBoxImage.Error);
-                return;
-            }
-
             if (!string.IsNullOrEmpty(Student.IsValid) || !string.IsNullOrEmpty(Address.IsValid))
             {
-                MessageBox.Show($"{Student.IsValid}\n{Address.IsValid}", "Validation", MessageBoxButton.OK, MessageBoxImage.Warning);
+                var sErr = string.IsNullOrEmpty(Student.IsValid) ? "" : Student.IsValid + "\n";
+                var aErr = string.IsNullOrEmpty(Address.IsValid) ? "" : Address.IsValid;
+                MessageBox.Show(sErr + aErr, "Proverite unos", MessageBoxButton.OK, MessageBoxImage.Warning);
                 return;
             }
 

@@ -1,18 +1,40 @@
-﻿using System;
-using System.ComponentModel;
+﻿using System.ComponentModel;
 using System.Globalization;
 using StudentService.Model;
 
 namespace GUI.DTO
 {
-    public class AddressDTO : IDataErrorInfo
+    public class AddressDTO : IDataErrorInfo, INotifyPropertyChanged
     {
         public int Id { get; set; }
 
-        public string Street { get; set; } = string.Empty;
-        public string Number { get; set; } = string.Empty; 
-        public string City { get; set; } = string.Empty;
-        public string Country { get; set; } = string.Empty;
+        private string _street = string.Empty;
+        public string Street
+        {
+            get => _street;
+            set { if (value != _street) { _street = value ?? string.Empty; OnPropertyChanged(nameof(Street)); } }
+        }
+
+        private string _number = string.Empty;
+        public string Number
+        {
+            get => _number;
+            set { if (value != _number) { _number = value ?? string.Empty; OnPropertyChanged(nameof(Number)); } }
+        }
+
+        private string _city = string.Empty;
+        public string City
+        {
+            get => _city;
+            set { if (value != _city) { _city = value ?? string.Empty; OnPropertyChanged(nameof(City)); } }
+        }
+
+        private string _country = string.Empty;
+        public string Country
+        {
+            get => _country;
+            set { if (value != _country) { _country = value ?? string.Empty; OnPropertyChanged(nameof(Country)); } }
+        }
 
         public AddressDTO() { }
 
@@ -21,24 +43,21 @@ namespace GUI.DTO
             if (a == null) return;
             Id = a.Id;
             Street = a.Street ?? string.Empty;
-            Number = a.Number.ToString(CultureInfo.InvariantCulture);
+            Number = a.Number ?? string.Empty;
             City = a.City ?? string.Empty;
             Country = a.Country ?? string.Empty;
         }
 
-        public Address ToAddress()
+        public Address ToAddress() => new Address
         {
-            return new Address
-            {
-                Id = Id,
-                Street = Street ?? string.Empty,
-                Number = Number ?? string.Empty,
-                City = City ?? string.Empty,
-                Country = Country ?? string.Empty
-            };
-        }
+            Id = Id,
+            Street = Street ?? string.Empty,
+            Number = Number ?? string.Empty,
+            City = City ?? string.Empty,
+            Country = Country ?? string.Empty
+        };
 
-
+        // ---- Validation ----
         public string Error => string.Empty;
 
         public string this[string columnName]
@@ -48,27 +67,19 @@ namespace GUI.DTO
                 switch (columnName)
                 {
                     case nameof(Street):
-                        return string.IsNullOrWhiteSpace(Street) ? "Street is required." : string.Empty;
+                        return string.IsNullOrWhiteSpace(Street) ? "Ulica je obavezna." : string.Empty;
 
                     case nameof(Number):
-                        return string.IsNullOrWhiteSpace(Number) ? "Number is required." : string.Empty;
+                        if (string.IsNullOrWhiteSpace(Number)) return "Broj je obavezan.";
+                        // ako želiš striktno broj: otkomentariši sledeću liniju
+                        // if (!int.TryParse(Number, NumberStyles.Integer, CultureInfo.InvariantCulture, out _)) return "Broj mora biti numerički.";
+                        return string.Empty;
 
                     case nameof(City):
-                        return string.IsNullOrWhiteSpace(City) ? "City is required." : string.Empty;
+                        return string.IsNullOrWhiteSpace(City) ? "Grad je obavezan." : string.Empty;
 
                     case nameof(Country):
-                        return string.IsNullOrWhiteSpace(Country) ? "Country is required." : string.Empty;
-
-
-                    case "AddressBinding":
-                        if (string.IsNullOrWhiteSpace(Street) ||
-                            !int.TryParse(Number, NumberStyles.Integer, CultureInfo.InvariantCulture, out _) ||
-                            string.IsNullOrWhiteSpace(City) ||
-                            string.IsNullOrWhiteSpace(Country))
-                        {
-                            return "Enter address as: Street Number, City, Country";
-                        }
-                        return string.Empty;
+                        return string.IsNullOrWhiteSpace(Country) ? "Država je obavezna." : string.Empty;
 
                     default:
                         return string.Empty;
@@ -80,15 +91,17 @@ namespace GUI.DTO
         {
             get
             {
-                foreach (var prop in new[] { nameof(Street), nameof(Number), nameof(City), nameof(Country) })
+                foreach (var p in new[] { nameof(Street), nameof(Number), nameof(City), nameof(Country) })
                 {
-                    var err = this[prop];
+                    var err = this[p];
                     if (!string.IsNullOrEmpty(err)) return err;
                 }
-
-                var composite = this["AddressBinding"];
-                return string.IsNullOrEmpty(composite) ? string.Empty : composite;
+                return string.Empty;
             }
         }
+
+        public event PropertyChangedEventHandler? PropertyChanged;
+        private void OnPropertyChanged(string name) =>
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(name));
     }
 }
