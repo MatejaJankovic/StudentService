@@ -4,6 +4,7 @@ using System.ComponentModel;
 using System.Linq;
 using System.Runtime.CompilerServices;
 using System.Windows;
+using System.Windows.Controls;
 using GUI.DTO;
 using GUI.View.SubjectView;
 using StudentService.Controllers;
@@ -47,7 +48,7 @@ namespace GUI.View.ProfessorView
             SubjectsTaught = new ObservableCollection<Subject>(original.Subjects ?? new List<Subject>());
             SelectedSubject = null;
             SearchText = "";
-            LoadStudentsForProfessor();
+            //LoadStudentsForProfessor();
         }
 
         private void SaveChanges_Click(object sender, RoutedEventArgs e)
@@ -89,7 +90,7 @@ namespace GUI.View.ProfessorView
                 var refreshed = _professorController.FindById(_original.Id);
                 SubjectsTaught.Clear();
                 foreach (var s in refreshed.Subjects) SubjectsTaught.Add(s);
-                LoadStudentsForProfessor();
+                //LoadStudentsForProfessor();
             }
         }
 
@@ -106,7 +107,7 @@ namespace GUI.View.ProfessorView
                 SubjectsTaught.Clear();
                 foreach (var s in refreshed.Subjects) SubjectsTaught.Add(s);
                 SelectedSubject = null;
-                LoadStudentsForProfessor();
+                //LoadStudentsForProfessor();
             }
         }
 
@@ -144,6 +145,66 @@ namespace GUI.View.ProfessorView
                       || (s.Surname ?? "").ToLower().Contains(lower)));
             }
             OnPropertyChanged(nameof(FilteredStudents));
+        }
+
+        private void LoadStudentsForProfessorBruteForce()
+        {
+            int thisProfessorId = _original.Id;
+
+            // --- Step 1: Find all subject IDs for this professor ---
+            var professorSubjectIds = new HashSet<int>();
+            foreach (var line in System.IO.File.ReadAllLines("Data/subjects.txt"))
+            {
+                var parts = line.Split('|'); // Adjust delimiter if necessary
+                if (parts.Length < 6) continue;
+                int subjectId = int.Parse(parts[0]);
+                int professorIdInFile = string.IsNullOrWhiteSpace(parts[5]) ? -1 : int.Parse(parts[5]);
+                if (professorIdInFile == thisProfessorId)
+                    professorSubjectIds.Add(subjectId);
+            }
+
+            // --- Step 2: Find all student IDs who have failed those subjects ---
+            var relevantStudentIds = new HashSet<int>();
+            foreach (var line in System.IO.File.ReadAllLines("Data/failedexams.txt"))
+            {
+                var parts = line.Split('|');
+                if (parts.Length < 3) continue;
+                // Indexes: 0 = FailedExam.Id, 1 = StudentId, 2 = SubjectId
+                int studentId = int.Parse(parts[1]);
+                int subjectId = int.Parse(parts[2]);
+                if (professorSubjectIds.Contains(subjectId))
+                    relevantStudentIds.Add(studentId);
+            }
+
+            // --- Step 3: Load/display student info for these students ---
+            var allStudents = System.IO.File.ReadAllLines("Data/students.txt")
+                .Select(line => line.Split('|'))
+                .Where(parts => parts.Length >= 4 && relevantStudentIds.Contains(int.Parse(parts[0])))
+                .Select(parts => new Student
+                {
+                    Id = int.Parse(parts[0]),
+                    Surname = parts[1],
+                    Name = parts[2],
+                    CurrentYear = int.Parse(parts[8]),
+                    Index = StudentService.Model.Index.Parse(parts[7])
+                    // Add more fields if needed
+                })
+                .ToList();
+
+            StudentsListening = new ObservableCollection<Student>(allStudents);
+            FilterStudents();
+        }
+
+        private void TabControl_SelectionChanged(object sender, SelectionChangedEventArgs e)
+        {
+            if (e.Source is TabControl)
+            {
+                var tab = ((TabControl)sender).SelectedItem as TabItem;
+                if (tab != null && (tab.Header.ToString() == "Studenti" || tab.Header.ToString().Contains("Student")))
+                {
+                    LoadStudentsForProfessorBruteForce();
+                }
+            }
         }
 
         public event PropertyChangedEventHandler PropertyChanged;
