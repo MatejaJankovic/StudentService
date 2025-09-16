@@ -432,5 +432,27 @@ namespace GUI
                 MessageBoxImage.Information
             );
         }
+
+        private void SetLanguage_En(object sender, RoutedEventArgs e)
+        {
+            SetLanguage("en");
+        }
+
+        private void SetLanguage_Sr(object sender, RoutedEventArgs e)
+        {
+            SetLanguage("sr");
+        }
+
+        public void SetLanguage(string cultureCode)
+        {
+            var culture = new System.Globalization.CultureInfo(cultureCode);
+            System.Threading.Thread.CurrentThread.CurrentCulture = culture;
+            System.Threading.Thread.CurrentThread.CurrentUICulture = culture;
+            Properties.Resources.Culture = culture;
+            // To force update:
+            new MainWindow().Show();
+            this.Close();
+            // or re-initialize the relevant UI elements
+        }
     }
 }
